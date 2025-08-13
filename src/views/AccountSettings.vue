@@ -1,0 +1,1076 @@
+<template>
+  <div class="account-settings-container">
+    <!-- 顶部导航栏 -->
+    <TopNavbar 
+      @account-settings="handleAccountSettings"
+      @transaction="handleTransaction"
+      @user-name="handleUserName"
+      @logout="handleLogout"
+    />
+    
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+      <!-- 页面标题 -->
+      <div class="page-header">
+        <h1 class="page-title">Account Settings</h1>
+      </div>
+      
+      <!-- 导航标签 -->
+      <div class="nav-tabs">
+        <div 
+          class="tab" 
+          :class="{ active: activeTab === 'account' }"
+          @click="activeTab = 'account'"
+        >
+          Account
+        </div>
+        <div 
+          class="tab" 
+          :class="{ active: activeTab === 'password' }"
+          @click="activeTab = 'password'"
+        >
+          Change Password
+        </div>
+        <div 
+          class="tab" 
+          :class="{ active: activeTab === 'wallet' }"
+          @click="activeTab = 'wallet'"
+        >
+          Change Wallet
+        </div>
+      </div>
+      
+      <!-- 设置卡片 -->
+      <div class="settings-card">
+        <div class="card-content">
+          <!-- Account 标签内容 -->
+          <div v-if="activeTab === 'account'" class="tab-content">
+            <!-- 个人信息部分 -->
+            <div class="form-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Name</label>
+                  </div>
+                  <div class="input-container name-input-container">
+                    <input 
+                      type="text" 
+                      class="form-input" 
+                      v-model="userInfo.username"
+                      :placeholder="userInfo.username ? '' : 'Username'"
+                      :readonly="!isEditingName"
+                      ref="nameInput"
+                      @click="startNameEdit($event)"
+                      @keydown="handleKeyDown"
+                      maxlength="12"
+                    >
+                    <div class="action-container" @click.stop>
+                      <!-- 显示保存成功消息 -->
+                      <span v-if="showSavedMessage" class="saved-message">Saved successfully</span>
+                      
+                      <!-- 显示编辑/保存按钮，但仅当未保存过或正在编辑时 -->
+                      <button 
+                        v-else-if="!hasNameBeenSaved || isEditingName"
+                        class="edit-button" 
+                        @click="isEditingName ? saveNameEdit($event) : startNameEdit($event)"
+                      >
+                        <template v-if="!isEditingName">
+                          <img src="../assets/images/Vector.png" alt="Edit" class="edit-icon">
+                        </template>
+                        <template v-else>
+                          <span class="save-text">Save</span>
+                        </template>
+                      </button>
+                      
+                      <!-- 保存成功后且消息消失后，不显示任何内容 -->
+                      <span v-else></span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Email</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="email" 
+                      class="form-input" 
+                      v-model="userInfo.email"
+                      placeholder="email@example.com"
+                      readonly
+                    >
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Linked Wallet Address</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="text" 
+                      class="form-input" 
+                      v-model="userInfo.walletAddress"
+                      placeholder="0x..."
+                      readonly
+                    >
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Referrer</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="text" 
+                      class="form-input" 
+                      v-model="userInfo.referrer"
+                      placeholder="Enter referral code"
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- KYC验证部分 -->
+            <div class="form-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">KYC Verification</label>
+                  </div>
+                  <div class="kyc-container">
+                    <div class="kyc-status">
+                      <div class="status-icon">
+                        <img src="../assets/images/Group 77.png" alt="Unverified Icon" />
+                      </div>
+                      <span class="status-text">Unverified</span>
+                    </div>
+                    <button class="verify-button" @click="handleKYCVerification">
+                      <span class="button-text">Verify Now</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Password 标签内容 -->
+          <div v-if="activeTab === 'password'" class="tab-content">
+            <div class="form-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Current Password</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="password" 
+                      class="form-input" 
+                      placeholder="Enter current password"
+                    >
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">New Password</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="password" 
+                      class="form-input" 
+                      placeholder="Enter new password"
+                    >
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Confirm Password</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="password" 
+                      class="form-input" 
+                      placeholder="Confirm new password"
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Wallet 标签内容 -->
+          <div v-if="activeTab === 'wallet'" class="tab-content">
+            <div class="form-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">New Wallet Address</label>
+                  </div>
+                  <div class="input-container">
+                    <input 
+                      type="text" 
+                      class="form-input" 
+                      placeholder="Enter new wallet address"
+                    >
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Email Verification Code</label>
+                  </div>
+                  <div class="input-container verification-container">
+                    <input 
+                      type="text" 
+                      class="form-input verification-input" 
+                      placeholder="Enter email verification code"
+                    >
+                    <button class="verification-button">
+                      Get Email Verification
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 保存按钮 -->
+          <div class="actions-section">
+            <button 
+              class="save-button"
+              @click="saveSettings"
+              :disabled="isSaving"
+            >
+              <span class="button-text">{{ isSaving ? 'Saving...' : 'Save Changes' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 底部导航 -->
+    <BottomNavbar />
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import TopNavbar from '../components/TopNavbar.vue'
+import BottomNavbar from '../components/BottomNavbar.vue'
+import { useScrollMemory } from '../utils/scrollMemory'
+
+// 使用滚动记忆功能
+useScrollMemory('account-settings')
+
+// 获取路由实例
+const router = useRouter()
+
+// 响应式数据
+const isSaving = ref(false)
+const isEditingName = ref(false)
+const nameInput = ref(null)
+const showSavedMessage = ref(false)
+const hasNameBeenSaved = ref(false) // 跟踪昵称是否已保存过
+let originalUsername = '' // 保存原始用户名，用于取消编辑
+let savedMessageTimeout = null // 用于控制成功消息的显示时间
+const activeTab = ref('account') // 当前激活的标签
+const userInfo = ref({
+  username: '',
+  email: '',
+  walletAddress: '',
+  referrer: ''
+})
+
+// 加载用户数据
+const loadUserData = () => {
+  // 从localStorage获取用户邮箱
+  const savedEmail = localStorage.getItem('userEmail') || 'email@example.com'
+  
+  // 从localStorage获取已保存的用户名
+  const savedUserName = localStorage.getItem('userName') || ''
+  
+  // 模拟加载用户数据
+  userInfo.value = {
+    username: savedUserName, // 使用保存的用户名
+    email: savedEmail, // 使用保存的邮箱
+    walletAddress: '0x1234...5678',
+    referrer: ''
+  }
+}
+
+// 保存设置
+const saveSettings = async () => {
+  isSaving.value = true
+
+  try {
+    // 模拟API调用
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    
+    // 显示成功消息
+    console.log('设置保存成功！')
+    
+  } catch (error) {
+    console.error('保存失败，请重试')
+  } finally {
+    isSaving.value = false
+  }
+}
+
+// 导航处理方法
+const handleAccountSettings = () => {
+  // 已经在Account Settings页面，无需操作
+}
+
+const handleTransaction = () => {
+  router.push('/dashboard')
+}
+
+const handleKYCVerification = () => {
+  router.push('/kyc-verification')
+}
+
+const handleUserName = () => {
+  // 处理用户名点击事件
+}
+
+const handleLogout = () => {
+  // 清空滚动位置数据
+  sessionStorage.removeItem('account-settings-scroll-position')
+  sessionStorage.removeItem('dashboard-scroll-position')
+  
+  // 滚动到页面顶部
+  window.scrollTo(0, 0)
+  
+  // 跳转到登录页面
+  router.push('/login')
+}
+
+// 开始编辑名称
+const startNameEdit = (event) => {
+  // 防止事件冒泡，避免触发handleClickOutside
+  if (event) {
+    event.stopPropagation()
+  }
+  
+  if (!isEditingName.value) {
+    // 保存原始值，以便取消时恢复
+    originalUsername = userInfo.value.username
+    isEditingName.value = true
+    
+    // 重置保存状态，允许再次编辑
+    hasNameBeenSaved.value = false
+    
+    // 聚焦输入框并选中所有文本
+    setTimeout(() => {
+      nameInput.value.focus()
+      if (userInfo.value.username) {
+        nameInput.value.select()
+      }
+    }, 0)
+  }
+}
+
+// 保存名称编辑
+const saveNameEdit = (event) => {
+  // 防止事件冒泡，避免触发handleClickOutside
+  if (event) {
+    event.stopPropagation()
+  }
+  
+  isEditingName.value = false
+  
+  // 标记昵称已保存
+  hasNameBeenSaved.value = true
+  
+  // 保存用户名到localStorage
+  localStorage.setItem('userName', userInfo.value.username)
+  
+  // 触发自定义事件，通知其他组件用户名已更新
+  window.dispatchEvent(new CustomEvent('userNameUpdated', {
+    detail: { userName: userInfo.value.username }
+  }))
+  
+  // 显示保存成功消息
+  showSavedMessage.value = true
+  
+  // 清除之前的定时器（如果存在）
+  if (savedMessageTimeout) {
+    clearTimeout(savedMessageTimeout)
+  }
+  
+  // 1.5秒后隐藏成功消息
+  savedMessageTimeout = setTimeout(() => {
+    showSavedMessage.value = false
+  }, 1500)
+  
+  // 这里可以添加保存到服务器的逻辑
+  console.log('名称已保存:', userInfo.value.username)
+}
+
+// 取消名称编辑（如果需要）
+const cancelNameEdit = () => {
+  isEditingName.value = false
+  userInfo.value.username = originalUsername
+}
+
+// 处理键盘事件
+const handleKeyDown = (event) => {
+  // 确保删除键（Backspace和Delete）正常工作
+  if (event.key === 'Backspace' || event.key === 'Delete') {
+    // 允许默认的删除行为
+    return true
+  }
+  
+  // 确保Ctrl+A（全选）正常工作
+  if (event.ctrlKey && event.key === 'a') {
+    // 允许默认的全选行为
+    return true
+  }
+  
+  // 确保Ctrl+X（剪切）正常工作
+  if (event.ctrlKey && event.key === 'x') {
+    return true
+  }
+  
+  // 确保Ctrl+C（复制）正常工作
+  if (event.ctrlKey && event.key === 'c') {
+    return true
+  }
+  
+  // 确保Ctrl+V（粘贴）正常工作
+  if (event.ctrlKey && event.key === 'v') {
+    return true
+  }
+  
+  // 确保Enter键正常工作
+  if (event.key === 'Enter') {
+    saveNameEdit(event)
+    return false // 阻止默认行为，因为我们自己处理保存
+  }
+  
+  // 确保Escape键正常工作
+  if (event.key === 'Escape') {
+    cancelNameEdit()
+    return false
+  }
+}
+
+// 处理点击外部区域
+const handleClickOutside = (event) => {
+  // 如果正在编辑名称，且点击的不是名称输入框或其子元素
+  if (isEditingName.value && nameInput.value && !nameInput.value.contains(event.target)) {
+    // 如果用户没有输入任何内容，恢复到原始状态
+    if (!userInfo.value.username.trim()) {
+      userInfo.value.username = originalUsername
+    }
+    
+    // 取消编辑状态
+    isEditingName.value = false
+    showSavedMessage.value = false
+  }
+}
+
+// 组件挂载时加载数据和添加事件监听器
+onMounted(() => {
+  loadUserData()
+  
+  // 添加点击事件监听器
+  document.addEventListener('click', handleClickOutside)
+})
+
+// 组件卸载时移除事件监听器
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  
+  // 清除任何可能存在的定时器
+  if (savedMessageTimeout) {
+    clearTimeout(savedMessageTimeout)
+  }
+})
+</script>
+
+<style scoped>
+.account-settings-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #0A0A0A;
+  width: 100%;
+}
+
+/* 主要内容区域 - 使用flex布局，占据剩余空间 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+          padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 页面标题 */
+.page-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 32px;
+  width: 100%;
+}
+
+
+
+      .page-title {
+        font-family: 'Geist', sans-serif;
+        font-weight: 400;
+        font-size: 30px;
+        /* line-height: 1.2; */
+        background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+        text-align: center;
+      }
+
+/* 导航标签 */
+.nav-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 47px;
+  margin-bottom: 32px;
+  padding: 6px 0;
+  width: 100%;
+}
+
+.tab {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 10px 16px;
+  border-radius: 999px;
+  position: relative;
+}
+
+.tab.active {
+  color: #FFED8A;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 2px;
+  background-color: #FFD700;
+  border-radius: 1px;
+}
+
+.tab:hover:not(.active) {
+  color: #FFFFFF;
+}
+
+/* 标签内容样式 */
+.tab-content {
+  width: 100%;
+  min-height: 400px; /* 确保所有标签页内容有相同的最小高度 */
+  animation: fadeIn 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 验证码容器样式 */
+.verification-container {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.verification-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.verification-button {
+  width: 204px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  color: #000000;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.verification-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* 设置卡片 */
+.settings-card {
+  width: 768px;
+  height:650px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  backdrop-filter: blur(100px);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-content {
+  flex: 1;
+  padding: 40px 40px 100px 40px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+        /* 表单部分 */
+        .form-section {
+            margin-bottom: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            flex: 1; /* 让表单部分占据剩余空间 */
+        }
+
+.form-row {
+  margin-bottom: 24px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  gap: 20px;
+}
+
+.form-group {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.label-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+
+
+.form-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+}
+
+.input-container {
+  width: 100%;
+  position: relative;
+}
+
+.name-input-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.action-container {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.edit-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  min-width: 20px;
+  height: 20px;
+  transition: all 0.3s ease;
+}
+
+.edit-button:hover .save-text {
+  opacity: 0.8;
+}
+
+.edit-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.save-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFED8A;
+  white-space: nowrap;
+}
+
+.saved-message {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #4CEFA8;
+  white-space: nowrap;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.form-input {
+  width: 100%;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #FFD700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.form-input:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.form-input[readonly] {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 特别为name输入框设置样式，移除禁用标识符 */
+.name-input-container .form-input[readonly] {
+  cursor: text;
+}
+
+.form-input[readonly]:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* KYC验证部分 */
+.kyc-container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.kyc-status {
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+}
+
+.status-icon img {
+  width: 33px;
+  height: 33px;
+  object-fit: contain;
+}
+
+.status-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #D1D5DB;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verify-button {
+  width: 200px;
+  height: 50px;
+  background: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  /* 计算位置：让按钮左对齐与Save Changes按钮，向左多调整25px */
+  margin-left: calc(50% - 318px);
+  box-sizing: border-box;
+}
+
+.verify-button:hover {
+  background: #F3F4F6;
+  transform: translateY(-1px);
+}
+
+.verify-button .button-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+  /* 操作部分 */
+  .actions-section {
+    margin-top: auto; /* 让保存按钮始终在底部 */
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+.save-button {
+  width: 250px;
+  height: 48px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.5);
+  transition: all 0.3s ease;
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.save-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 20px 0px rgba(255, 215, 0, 0.7);
+}
+
+.save-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0px 2px 10px 0px rgba(255, 215, 0, 0.6);
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.3);
+}
+
+.save-button .button-text {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #000000;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .main-content {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  
+  .settings-card {
+    width: 100%;
+    max-width: 768px;
+    height: 800px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 60px 20px 120px 20px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .nav-tabs {
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .tab {
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+  
+  .card-content {
+    padding: 24px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .form-group {
+    width: 100%;
+  }
+  
+  .kyc-container {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+  }
+  
+  .verify-button {
+    width: 100%;
+    margin-left: 0;
+    box-sizing: border-box;
+  }
+  
+  .save-button {
+    width: 100%;
+  }
+  
+  .settings-card {
+    height: auto;
+    min-height: 800px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 50px 16px 100px 16px;
+  }
+  
+  .page-title {
+    font-size: 20px;
+  }
+  
+  .nav-tabs {
+    gap: 16px;
+  }
+  
+  .tab {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  
+  .card-content {
+    padding: 20px;
+  }
+  
+  .form-row {
+    gap: 12px;
+  }
+  
+  .form-input {
+    height: 44px;
+    font-size: 14px;
+  }
+  
+  .kyc-status {
+    height: 44px;
+  }
+  
+  .verify-button {
+    height: 44px;
+    margin-left: 0;
+  }
+  
+  .save-button {
+    height: 44px;
+  }
+}
+</style> 

@@ -1,0 +1,671 @@
+<template>
+  <div class="forgot-password-container">
+    <!-- 背景模糊圆形 -->
+    <div class="background-blur"></div>
+    
+    <!-- 背景多边形装饰 -->
+    <div class="polygon-decoration">
+      <svg width="736" height="546" viewBox="0 0 736 546" fill="none">
+        <polygon points="368,0 736,200 600,546 136,546 0,200" fill="#FFD700" />
+      </svg>
+    </div>
+    
+    <!-- 背景模糊层 -->
+    <div class="backdrop-blur"></div>
+    
+    <!-- 主忘记密码卡片 -->
+    <div class="forgot-card">
+      <!-- 卡片背景遮罩 -->
+      <div class="card-mask">
+        <div class="card-background"></div>
+        <!-- 装饰性背景元素 -->
+        <div class="decoration-group">
+          <div class="polygon-yellow"></div>
+          <div class="polygon-light"></div>
+          <div class="ellipse-1"></div>
+          <div class="ellipse-2"></div>
+        </div>
+      </div>
+      
+      <!-- 顶部logo区域 -->
+      <div class="logo-section">
+        <div class="logo-container">
+          <div class="logo-bg"></div>
+          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo-image" />
+        </div>
+      </div>
+      
+      <!-- 忘记密码表单 -->
+      <div class="forgot-form">
+        <!-- Email输入框 -->
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-container">
+            <div class="input-background"></div>
+            <input 
+              type="email" 
+              class="form-input" 
+              placeholder="Please enter your email address"
+              v-model="email"
+            />
+          </div>
+        </div>
+        
+        <!-- Email Verification Code输入框 -->
+        <div class="form-group">
+          <label class="form-label">Email Verification Code</label>
+          <div class="input-container verification-container">
+            <div class="input-background"></div>
+            <input 
+              type="text" 
+              class="form-input" 
+              placeholder="Please enter the email verification code"
+              v-model="verificationCode"
+            />
+            <button class="verification-button" @click="getVerification">
+              <div class="verification-bg"></div>
+              <span class="verification-text">Get email verification</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- 验证码支持链接 -->
+        <div class="verification-support">
+          <span class="link" @click="goToSupport">Can't verify? Contact Support</span>
+        </div>
+        
+        <!-- Reset password输入框 -->
+        <div class="form-group">
+          <label class="form-label">Reset password</label>
+          <div class="input-container password-wrapper">
+            <div class="input-background"></div>
+            <input 
+              :type="showPassword ? 'text' : 'password'"
+              class="form-input" 
+              placeholder="Please enter your login password"
+              v-model="newPassword"
+            />
+            <button class="toggle-password" @click="togglePassword">
+              <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
+            </button>
+          </div>
+        </div>
+        
+        <!-- Re-enter password输入框 -->
+        <div class="form-group">
+          <label class="form-label">Re-enter password</label>
+          <div class="input-container password-wrapper">
+            <div class="input-background"></div>
+            <input 
+              :type="showConfirmPassword ? 'text' : 'password'"
+              class="form-input" 
+              placeholder="Re-enter password"
+              v-model="confirmPassword"
+            />
+            <button class="toggle-password" @click="toggleConfirmPassword">
+              <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Done按钮 -->
+      <div class="action-section">
+        <button class="done-button" @click="handleDone">
+          <div class="button-background"></div>
+          <span class="button-text">Done</span>
+        </button>
+      </div>
+      
+      <!-- 辅助链接 -->
+      <div class="helper-links">
+        <span class="link" @click="goToLogin">Got an account? Sign in here</span>
+      </div>
+    </div>
+    
+    <!-- 版权信息 -->
+    <div class="copyright">
+      版权隐私协议    © 2024 GOLD Pegged. All rights reserved
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import hideIcon from '../assets/hide-icon.svg'
+import showIcon from '../assets/show-icon.svg'
+
+const router = useRouter()
+
+// 响应式数据
+const email = ref('')
+const newPassword = ref('')
+const confirmPassword = ref('')
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+const verificationCode = ref('')
+
+// 方法
+const getVerification = () => {
+  if (!email.value) {
+    alert('请先输入邮箱地址')
+    return
+  }
+  // 获取验证码逻辑
+  console.log('获取验证码:', email.value)
+  alert('验证码已发送到您的邮箱')
+}
+
+const togglePassword = () => {
+  showPassword.value = !showPassword.value
+}
+
+const toggleConfirmPassword = () => {
+  showConfirmPassword.value = !showConfirmPassword.value
+}
+
+const handleDone = () => {
+  if (!email.value || !newPassword.value || !confirmPassword.value || !verificationCode.value) {
+    alert('请填写完整信息')
+    return
+  }
+  if (newPassword.value !== confirmPassword.value) {
+    alert('两次输入的密码不一致')
+    return
+  }
+  console.log('重置密码信息:', {
+    email: email.value,
+    newPassword: newPassword.value,
+    verificationCode: verificationCode.value
+  })
+  // 直接返回登录页
+  router.push('/login')
+}
+
+const goToLogin = () => {
+  router.push('/login')
+}
+
+const goToSupport = () => {
+  // 暂时禁用客服链接功能
+  console.log('客服功能暂时不可用')
+}
+
+</script>
+
+<style scoped>
+.forgot-password-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #0A0A0A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.background-blur {
+  position: absolute;
+  left: 28px;
+  top: 376px;
+  width: 490px;
+  height: 490px;
+  background: linear-gradient(135deg, #00BFFF 0%, #FFD700 100%);
+  border-radius: 50%;
+  filter: blur(200px);
+  opacity: 0.4;
+}
+
+.polygon-decoration {
+  position: absolute;
+  right: -200px;
+  top: -273.02px;
+  width: 735.46px;
+  height: 545.7px;
+  z-index: 1;
+}
+
+.backdrop-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(300px);
+  z-index: 2;
+}
+
+.forgot-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 586px;
+  min-height: 700px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.card-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 586px;
+  height: 700px;
+  border-radius: 40px;
+  overflow: hidden;
+}
+
+.card-background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 586px;
+  height: 700px;
+  background: transparent;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.decoration-group {
+  position: absolute;
+  left: -242px;
+  top: -237px;
+  width: 698px;
+  height: 1005px;
+  opacity: 0.32;
+}
+
+.polygon-yellow {
+  position: absolute;
+  left: 402px;
+  top: 155px;
+  width: 296px;
+  height: 337.5px;
+  background: #FFED8A;
+  filter: blur(100.62px);
+}
+
+.polygon-light {
+  position: absolute;
+  left: 452.84px;
+  top: 158.55px;
+  width: 237.68px;
+  height: 262.02px;
+  background: #FFFDF0;
+  filter: blur(100.62px);
+}
+
+.ellipse-1 {
+  position: absolute;
+  left: 290px;
+  top: 0;
+  width: 344px;
+  height: 343px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  filter: blur(165.4px);
+}
+
+.ellipse-2 {
+  position: absolute;
+  left: 0;
+  top: 662px;
+  width: 344px;
+  height: 343px;
+  background: #00BFFF;
+  border-radius: 50%;
+  filter: blur(165.4px);
+}
+
+.logo-section {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  width: 175px;
+  height: 200px;
+}
+
+.logo-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 175px;
+  height: 24px;
+  background: #121212;
+  border-radius: 21px;
+  border: 1px solid #FFFFFF;
+}
+
+.logo-image {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  transform: translateX(-50%);
+  max-width: 120px;
+  max-height: 40px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  z-index: 10;
+}
+
+.title-section {
+  position: absolute;
+  left: 50%;
+  top: 130px;
+  width: 200px;
+  height: 30px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+
+
+.forgot-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.21;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.forgot-form {
+  position: absolute;
+  left: 64px;
+  top: 150px;
+  width: 458px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5.98px;
+}
+
+.form-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14.95px;
+  line-height: 1.21;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.input-container {
+  position: relative;
+  width: 458px;
+  height: 34px;
+}
+
+.verification-container {
+  display: flex;
+  align-items: center;
+}
+
+.input-background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5.23px;
+}
+
+.form-input {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(100% - 22px);
+  height: 18px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14.95px;
+  line-height: 1.21;
+  color: #FFFFFF;
+  z-index: 5;
+}
+
+/* 密码输入框特殊样式 */
+.password-wrapper .form-input {
+  width: calc(100% - 50px);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+/* 验证码支持链接样式 */
+.verification-support {
+  margin-top: -15px;
+  margin-bottom: 10px;
+}
+
+.verification-support .link {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  color: #00BFFF;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.verification-support .link:hover {
+  color: #0099CC;
+}
+
+.verification-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 164px;
+  height: 34px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.verification-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 164px;
+  height: 34px;
+  background: #FFFFFF;
+  border-radius: 7.48px;
+}
+
+.verification-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: 18px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14.95px;
+  line-height: 1.21;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* 密码输入框 */
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  pointer-events: auto;
+}
+
+.toggle-password img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.action-section {
+  position: absolute;
+  left: 64px;
+  top: 560px;
+  width: 458px;
+  height: 44px;
+}
+
+.done-button {
+  position: relative;
+  width: 458px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.done-button:hover {
+  transform: translateY(-2px);
+}
+
+.button-background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border-radius: 7.48px;
+  box-shadow: 0px 0px 11.21px 0px rgba(255, 215, 0, 0.5);
+}
+
+.button-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: 24px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.21;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.helper-links {
+  position: absolute;
+  left: 50%;
+  top: 620px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  width: 458px;
+}
+
+.helper-links .link {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  color: #00BFFF;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  text-align: center;
+}
+
+.helper-links .link:hover {
+  color: #0099CC;
+}
+
+.copyright {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  width: 377px;
+  height: 17px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.21;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .forgot-card {
+    width: 90vw;
+    max-width: 586px;
+    height: auto;
+    min-height: 700px;
+  }
+  
+  .forgot-form {
+    left: 20px;
+    width: calc(100% - 40px);
+    top: 150px;
+  }
+  
+  .action-section {
+    left: 20px;
+    width: calc(100% - 40px);
+    top: 520px;
+  }
+  
+  .helper-links {
+    left: 20px;
+    flex-direction: column;
+    gap: 12px;
+    top: 580px;
+  }
+  
+  .background-blur {
+    left: -300px;
+    width: 400px;
+    height: 400px;
+  }
+  
+  .polygon-decoration {
+    right: -300px;
+    width: 500px;
+    height: 400px;
+  }
+}
+</style> 

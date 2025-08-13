@@ -1,0 +1,612 @@
+<template>
+  <Teleport to="body">
+    <Transition name="modal">
+      <div v-if="visible" class="modal-overlay" @click="handleOverlayClick">
+        <div class="modal-container" @click.stop>
+          <!-- 背景装饰 -->
+          <div class="background-decoration"></div>
+          
+          <!-- 模态框内容 -->
+          <div class="modal-content">
+            <!-- 头部 -->
+            <div class="modal-header">
+              <button v-if="currentStep !== 'select'" @click="goBack" class="back-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button v-if="currentStep === 'select'" @click="handleClose" class="back-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <h2 class="modal-title">{{ getTitle() }}</h2>
+            </div>
+
+            <!-- 选择验证方法页面 -->
+            <div v-if="currentStep === 'select'" class="step-content">
+              <div class="verification-options">
+                <button v-if="allowEmail" @click="selectEmailVerification" class="option-btn">
+                  <div class="option-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <polyline points="22,6 12,13 2,6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <span>2FA - Email Verification</span>
+                </button>
+                
+                <button v-if="allowTotp" @click="selectTOTPVerification" class="option-btn">
+                  <div class="option-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" stroke="white" stroke-width="2"/>
+                      <path d="M12 6V12L16 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <span>2FA - TOTP Verification</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 邮箱验证页面 -->
+            <div v-if="currentStep === 'email'" class="step-content">
+              <div class="verification-form">
+                <div class="form-group">
+                  <label class="form-label">Email Verification Code</label>
+                  <div class="input-group">
+                    <input 
+                      v-model="emailCode"
+                      type="text"
+                      placeholder="Please enter the email verification code"
+                      class="form-input"
+                      maxlength="6"
+                    />
+                    <button @click="sendEmailCode" class="send-code-btn" :disabled="emailCodeSent" :class="{ 'sent': emailCodeSent }">
+                      <span v-if="loading && !emailCodeSent" class="loading-spinner"></span>
+                      {{ emailCodeSent ? '✓ Sent' : 'Get email verification' }}
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="support-link">
+                  <a href="#" @click.prevent="contactSupport">Can't verify? Contact Support</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- TOTP验证页面 -->
+            <div v-if="currentStep === 'totp'" class="step-content">
+              <div class="verification-form">
+                <div class="form-group">
+                  <label class="form-label">Google Authenticator Code</label>
+                  <input 
+                    v-model="totpCode"
+                    type="text"
+                    placeholder="Please check your authenticator app"
+                    class="form-input"
+                    maxlength="6"
+                  />
+                </div>
+                
+                <div class="support-link">
+                  <a href="#" @click.prevent="contactSupport">Can't verify? Contact Support</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div v-if="currentStep !== 'select'" class="modal-footer">
+              <button @click="handleDone" class="done-btn" :disabled="!canSubmit">
+                <span v-if="loading" class="loading-spinner"></span>
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<script setup>
+import { ref, computed, watch } from 'vue'
+import api, { ApiErrorHandler } from '../utils/ApiClient'
+
+const props = defineProps({
+  visible: {
+    type: Boolean,
+    default: false
+  },
+  // 允许的验证方式列表，可选值: 'EMAIL_VERIFY_CODE', 'TOTP_CODE'
+  availableMethods: {
+    type: Array,
+    default: () => ['EMAIL_VERIFY_CODE', 'TOTP_CODE']
+  }
+})
+
+const emit = defineEmits(['close', 'verify-success'])
+
+// 状态管理
+const currentStep = ref('select') // select, email, totp
+const emailCode = ref('')
+const totpCode = ref('')
+const emailCodeSent = ref(false)
+const loading = ref(false)
+
+// 计算属性
+const canSubmit = computed(() => {
+  if (currentStep.value === 'email') {
+    return emailCode.value.length === 6
+  }
+  if (currentStep.value === 'totp') {
+    return totpCode.value.length === 6
+  }
+  return false
+})
+
+// 获取标题
+const getTitle = () => {
+  switch (currentStep.value) {
+    case 'select':
+      return 'Select Verification Method'
+    case 'email':
+      return '2FA - Email Verification'
+    case 'totp':
+      return '2FA - TOTP Verification'
+    default:
+      return '2FA Verification'
+  }
+}
+
+// 是否允许的方式
+const allowEmail = computed(() => props.availableMethods.includes('EMAIL_VERIFY_CODE'))
+const allowTotp = computed(() => props.availableMethods.includes('TOTP_CODE'))
+
+// 选择邮箱验证
+const selectEmailVerification = () => {
+  currentStep.value = 'email'
+  emailCode.value = ''
+  emailCodeSent.value = false
+}
+
+// 选择TOTP验证
+const selectTOTPVerification = () => {
+  currentStep.value = 'totp'
+  totpCode.value = ''
+}
+
+// 发送邮箱验证码
+const sendEmailCode = async () => {
+  if (emailCodeSent.value) return // 防止重复发送
+  
+  try {
+    loading.value = true
+    // 调用发送验证码API（会基于当前会话绑定的2FA会话发送）
+    await api.post('/api/auth/2fa/email/send-code')
+    emailCodeSent.value = true
+    console.log('验证码已发送到邮箱')
+  } catch (error) {
+    console.error('发送验证码失败:', error)
+    alert(ApiErrorHandler.getErrorMessage(error))
+  } finally {
+    loading.value = false
+  }
+}
+
+// 处理完成
+const handleDone = async () => {
+  if (!canSubmit.value) return
+  
+  try {
+    loading.value = true
+    // 提交2FA验证
+    const method = currentStep.value === 'email' ? 'EMAIL_VERIFY_CODE' : 'TOTP_CODE'
+    const code = currentStep.value === 'email' ? emailCode.value : totpCode.value
+    await api.post('/api/auth/2fa/verify', { method, code })
+
+    // 验证成功
+    emit('verify-success', { method, code })
+    
+    // 重置状态
+    resetModal()
+  } catch (error) {
+    console.error('验证失败:', error)
+    alert(ApiErrorHandler.getErrorMessage(error))
+  } finally {
+    loading.value = false
+  }
+}
+
+// 返回上一步
+const goBack = () => {
+  if (currentStep.value === 'email' || currentStep.value === 'totp') {
+    currentStep.value = 'select'
+    emailCode.value = ''
+    totpCode.value = ''
+    emailCodeSent.value = false
+  }
+}
+
+// 联系客服
+const contactSupport = () => {
+  // 这里可以打开客服聊天或跳转到客服页面
+  console.log('联系客服')
+}
+
+// 处理遮罩点击
+const handleOverlayClick = () => {
+  emit('close')
+}
+
+// 处理关闭模态框
+const handleClose = () => {
+  emit('close')
+}
+
+// 重置模态框
+const resetModal = () => {
+  currentStep.value = 'select'
+  emailCode.value = ''
+  totpCode.value = ''
+  emailCodeSent.value = false
+  loading.value = false
+}
+
+// 当打开时，如果只有一种方式，自动选择
+watch(
+  () => props.visible,
+  (v) => {
+    if (v) {
+      // 重置
+      resetModal()
+      // 自动选择唯一可用方式
+      const methods = props.availableMethods
+      if (methods.length === 1) {
+        if (methods[0] === 'EMAIL_VERIFY_CODE') selectEmailVerification()
+        if (methods[0] === 'TOTP_CODE') selectTOTPVerification()
+      }
+    }
+  }
+)
+</script>
+
+<style scoped>
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.modal-container {
+  position: relative;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  border-radius: 20px;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.background-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  pointer-events: none;
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  padding: 32px;
+  color: white;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  flex: 1;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.step-content {
+  min-height: 200px;
+}
+
+/* 选择验证方法样式 */
+.verification-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.option-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* 验证表单样式 */
+.verification-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 8px;
+}
+
+.input-group {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.form-input {
+  flex: 1;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-input:focus {
+  border-color: rgba(102, 126, 234, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.send-code-btn {
+  padding: 16px 20px;
+  background: white;
+  border: none;
+  border-radius: 12px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.send-code-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.send-code-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.send-code-btn.sent {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.send-code-btn.sent:hover {
+  background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+  transform: none;
+}
+
+.support-link {
+  text-align: left;
+}
+
+.support-link a {
+  color: #667eea;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.support-link a:hover {
+  color: #8b9eff;
+}
+
+/* 底部按钮样式 */
+.modal-footer {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.done-btn {
+  padding: 16px 48px;
+  background: linear-gradient(135deg, #FFD700 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 12px;
+  color: #000;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.done-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.done-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 过渡动画 */
+.modal-enter-active,
+.modal-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-enter-from {
+  opacity: 0;
+  transform: scale(0.9) translateY(-20px);
+}
+
+.modal-leave-to {
+  opacity: 0;
+  transform: scale(0.9) translateY(-20px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 16px;
+  }
+  
+  .modal-container {
+    max-width: 100%;
+    border-radius: 16px;
+  }
+  
+  .modal-content {
+    padding: 24px;
+  }
+  
+  .modal-title {
+    font-size: 20px;
+  }
+  
+  .input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .send-code-btn {
+    width: 100%;
+  }
+  
+  .done-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 20px;
+  }
+  
+  .modal-title {
+    font-size: 18px;
+  }
+  
+  .option-btn {
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+  
+  .form-input {
+    padding: 14px;
+    font-size: 14px;
+  }
+}
+</style> 

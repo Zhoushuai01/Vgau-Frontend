@@ -1,0 +1,684 @@
+<template>
+  <div class="register-container">
+    <!-- 背景模糊圆形 -->
+    <div class="background-decoration"></div>
+    
+    <!-- 背景多边形装饰 -->
+    <div class="bg-polygon"></div>
+    
+    <!-- 背景模糊层 -->
+    <div class="backdrop-blur"></div>
+    
+    <!-- 主内容区域 -->
+    <div class="main-content">
+      <!-- 注册卡片 -->
+      <div class="register-card">
+        <!-- Logo区域 -->
+        <div class="logo-section">
+          <div class="logo-wrapper">
+          </div>
+          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo" />
+        </div>
+        
+        <!-- 注册表单 -->
+        <div class="register-form" v-if="!showVerification">
+          <!-- Username输入框 -->
+          <div class="form-group">
+            <label class="form-label">Username (cannot be changed)</label>
+            <div class="input-wrapper">
+              <input 
+                type="text" 
+                class="form-input" 
+                placeholder="Enter your username"
+                v-model="username"
+              />
+            </div>
+          </div>
+          
+          <!-- Email输入框 -->
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <div class="input-wrapper">
+              <input 
+                type="email" 
+                class="form-input" 
+                placeholder="Please enter your email address"
+                v-model="email"
+              />
+            </div>
+          </div>
+          
+          <!-- Login Password输入框 -->
+          <div class="form-group">
+            <label class="form-label">Login Password</label>
+            <div class="input-wrapper password-wrapper">
+              <input 
+                :type="showPassword ? 'text' : 'password'"
+                class="form-input" 
+                placeholder="Please enter your login password"
+                v-model="password"
+              />
+              <button class="password-toggle" @click="togglePassword">
+                <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
+              </button>
+            </div>
+          </div>
+          
+          <!-- Re-enter password输入框 -->
+          <div class="form-group">
+            <label class="form-label">Re-enter password</label>
+            <div class="input-wrapper password-wrapper">
+              <input 
+                :type="showConfirmPassword ? 'text' : 'password'"
+                class="form-input" 
+                placeholder="Re-enter password"
+                v-model="confirmPassword"
+              />
+              <button class="password-toggle" @click="toggleConfirmPassword">
+                <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
+              </button>
+            </div>
+          </div>
+          
+          <!-- Inviter输入框 -->
+          <div class="form-group">
+            <label class="form-label">Inviter (optional)</label>
+            <div class="input-wrapper">
+              <input 
+                type="text" 
+                class="form-input" 
+                placeholder="Invitation code (optional)"
+                v-model="invitationCode"
+              />
+            </div>
+          </div>
+        </div>
+        
+        <!-- 验证码表单 -->
+        <div class="verification-form" v-if="showVerification">
+          <div class="form-group">
+            <label class="form-label">Email Verification Code</label>
+            <div class="input-wrapper verification-wrapper">
+              <input 
+                type="text" 
+                class="form-input" 
+                placeholder="Please enter the email verification code"
+                v-model="verificationCode"
+              />
+              <button class="verification-button" @click="getVerification">
+                <span class="verification-text">Get email verification</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 操作按钮区域 -->
+        <div class="action-section">
+          <button v-if="!showVerification" class="register-btn" @click="handleNext" :disabled="!canSubmit">
+            <span v-if="submitting" class="loading-spinner"></span>
+            Next
+          </button>
+          <button v-if="showVerification" class="register-btn" @click="handleSignUp" :disabled="!verificationCode">
+            <span v-if="submitting" class="loading-spinner"></span>
+            Sign up
+          </button>
+          <div class="login-link" v-if="!showVerification">
+            <span @click="goToLogin">Got an account? Sign in here</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 版权信息 -->
+    <div class="copyright">
+      版权隐私协议    © 2024 GOLD Pegged. All rights reserved
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import hideIcon from '../assets/hide-icon.svg'
+import showIcon from '../assets/show-icon.svg'
+import { ApiClient, ApiErrorHandler } from '../utils/ApiClient'
+
+const router = useRouter()
+
+// 响应式数据
+const username = ref('')
+const email = ref('')
+const password = ref('')
+const confirmPassword = ref('')
+const invitationCode = ref('')
+const verificationCode = ref('')
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+const submitting = ref(false)
+const showVerification = ref(false)
+
+// 校验规则（与后端一致）
+const usernamePattern = /^[a-zA-Z0-9_]{3,50}$/
+const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+const emailPattern = /.+@.+\..+/
+const codePattern = /^\d{6}$/
+
+// 计算属性
+const canSubmit = computed(() => {
+  return usernamePattern.test(username.value || '') &&
+         emailPattern.test(email.value || '') &&
+         password.value.length >= 6 &&
+         !!confirmPassword.value &&
+         password.value === confirmPassword.value
+})
+
+// 切换密码显示
+const togglePassword = () => {
+  showPassword.value = !showPassword.value
+}
+
+const toggleConfirmPassword = () => {
+  showConfirmPassword.value = !showConfirmPassword.value
+}
+
+// 处理下一步
+const handleNext = async () => {
+  if (!canSubmit.value) return
+  
+  if (password.value !== confirmPassword.value) {
+    alert('两次输入的密码不一致')
+    return
+  }
+  try {
+    submitting.value = true
+    // 可选：检查用户名/邮箱可用性
+    if (!usernamePattern.test(username.value)) {
+      alert('用户名需为3-50位字母、数字或下划线')
+      return
+    }
+    if (!emailPattern.test(email.value)) {
+      alert('请输入有效的邮箱地址')
+      return
+    }
+    if (!passwordPattern.test(password.value)) {
+      alert('密码至少需要6位')
+      return
+    }
+    const resp = await ApiClient.get('/api/auth/check-availability', {
+      params: { username: username.value, email: email.value }
+    })
+    const available = resp?.data?.data
+    if (available && (available.username === false || available.email === false)) {
+      if (available.username === false) alert('用户名已被占用')
+      if (available.email === false) alert('邮箱已被占用')
+      return
+    }
+    // 进入验证码步骤
+    showVerification.value = true
+  } catch (error) {
+    alert(ApiErrorHandler.getErrorMessage(error))
+  } finally {
+    submitting.value = false
+  }
+}
+
+// 获取验证码
+const getVerification = async () => {
+  if (!email.value) {
+    alert('请先输入邮箱地址')
+    return
+  }
+  if (!emailPattern.test(email.value)) {
+    alert('请输入有效的邮箱地址')
+    return
+  }
+  try {
+    submitting.value = true
+    await ApiClient.post('/api/auth/send-registry-email-verify-code', null, {
+      params: { email: email.value }
+    })
+    alert('验证码已发送到您的邮箱')
+  } catch (error) {
+    console.error('发送注册验证码失败:', error?.response?.data || error)
+    alert(ApiErrorHandler.getErrorMessage(error))
+  } finally {
+    submitting.value = false
+  }
+}
+
+// 处理注册
+const handleSignUp = async () => {
+  if (!verificationCode.value) {
+    alert('请输入验证码')
+    return
+  }
+  if (!codePattern.test(verificationCode.value)) {
+    alert('验证码为6位数字')
+    return
+  }
+  try {
+    submitting.value = true
+    await ApiClient.post('/api/auth/register', {
+      username: username.value,
+      password: password.value,
+      email: email.value,
+      verificationCode: verificationCode.value
+    })
+    alert('注册成功，请登录')
+    router.push('/login')
+  } catch (error) {
+    console.error('注册失败:', error?.response?.data || error)
+    alert(ApiErrorHandler.getErrorMessage(error))
+  } finally {
+    submitting.value = false
+  }
+}
+
+// 跳转到登录页面
+const goToLogin = () => {
+  router.push('/login')
+}
+</script>
+
+<style scoped>
+.register-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #0A0A0A;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 背景模糊圆形 */
+.background-decoration {
+  position: absolute;
+  left: 28px;
+  top: 376px;
+  width: 490px;
+  height: 490px;
+  background: linear-gradient(135deg, #00BFFF 0%, #FFD700 100%);
+  border-radius: 50%;
+  filter: blur(200px);
+  opacity: 0.4;
+}
+
+/* 背景多边形装饰 */
+.bg-polygon {
+  position: absolute;
+  right: -200px;
+  top: -273.02px;
+  width: 735.46px;
+  height: 545.7px;
+  z-index: 1;
+}
+
+.bg-polygon::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #FFD700;
+  clip-path: polygon(50% 0%, 100% 36%, 82% 100%, 18% 100%, 0% 36%);
+}
+
+/* 背景模糊层 */
+.backdrop-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(300px);
+  z-index: 2;
+}
+
+/* 主内容区域 */
+.main-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+  z-index: 10;
+  flex: 1;
+}
+
+/* 注册卡片 */
+.register-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 40px;
+  padding: 48px 40px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Logo区域 */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 48px;
+  width: 100%;
+}
+
+.logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 175px;
+  height: 24px;
+  background: #121212;
+  border: 1px solid #FFFFFF;
+  border-radius: 21px;
+  margin-bottom: 24px;
+}
+
+.logo {
+  max-width: 120px;
+  max-height: 40px;
+  object-fit: contain;
+}
+
+.page-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  color: #FFFFFF;
+  margin: 0;
+  text-align: center;
+}
+
+/* 注册表单 */
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-bottom: 48px;
+}
+
+/* 验证码表单 */
+.verification-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-bottom: 48px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFFFFF;
+}
+
+.input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.form-input {
+  width: 100%;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: #FFFFFF;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.form-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 密码输入框 */
+.password-wrapper {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle img {
+  width: 20px;
+  height: 20px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.password-toggle:hover img {
+  opacity: 1;
+}
+
+/* 验证码输入框 */
+.verification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.verification-wrapper .form-input {
+  padding-right: 180px;
+  font-size: 16px;
+}
+
+.verification-wrapper .form-input::placeholder {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.verification-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 164px;
+  height: 44px;
+  background: #FFFFFF;
+  border: none;
+  border-radius: 7.48px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.verification-button:hover {
+  background: #F5F5F5;
+}
+
+.verification-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14.95px;
+  color: #000000;
+  white-space: nowrap;
+}
+
+/* 操作区域 */
+.action-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.register-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #000000;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.register-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.register-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.login-link {
+  text-align: center;
+}
+
+.login-link span {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #00BFFF;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.login-link span:hover {
+  color: #0099CC;
+}
+
+/* 版权信息 */
+.copyright {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 60px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.21;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  z-index: 100;
+}
+
+/* 加载动画 */
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 16px;
+  }
+  
+  .register-card {
+    padding: 40px 32px;
+    border-radius: 32px;
+    max-width: 100%;
+  }
+  
+  .register-form {
+    gap: 24px;
+  }
+  
+  .form-input {
+    height: 40px;
+    font-size: 15px;
+  }
+  
+  .background-decoration {
+    left: -300px;
+    width: 400px;
+    height: 400px;
+  }
+  
+  .bg-polygon {
+    right: -300px;
+    width: 500px;
+    height: 400px;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 32px 24px;
+  }
+  
+  .page-title {
+    font-size: 16px;
+  }
+  
+  .form-label {
+    font-size: 15px;
+  }
+  
+  .form-input {
+    font-size: 14px;
+    height: 38px;
+  }
+  
+  .register-btn {
+    font-size: 16px;
+    height: 44px;
+  }
+  
+  .login-link span {
+    font-size: 13px;
+  }
+}
+</style>
