@@ -55,14 +55,25 @@ ApiClient.interceptors.response.use(
         
         // 统一处理响应数据
         if (response.data && typeof response.data === 'object') {
+            // 对于登录接口，即使success为false也可能是正常的（如需要2FA）
+            const isLoginEndpoint = response.config.url?.includes('/api/auth/login');
+            
             // 如果响应包含success字段，进行统一处理
             if ('success' in response.data) {
-                if (!response.data.success) {
-                    // 业务逻辑错误
+                // 登录接口的特殊处理：即使success为false，也不抛出错误，让业务逻辑处理
+                if (!response.data.success && !isLoginEndpoint) {
+                    // 业务逻辑错误（非登录接口）
                     const error = new Error(response.data.message || '请求失败');
                     error.code = response.data.code;
                     error.data = response.data.data;
                     return Promise.reject(error);
+                }
+                
+                // 登录接口的特殊处理：如果success为false，说明登录失败
+                if (!response.data.success && isLoginEndpoint) {
+                    // 登录失败，但不抛出错误，让业务逻辑处理
+                    console.log('登录失败，但继续处理响应:', response.data);
+                    // 不抛出错误，让业务逻辑处理登录失败的情况
                 }
             }
         }
@@ -145,8 +156,8 @@ function generateRequestId() {
  */
 class ApiResponse {
     constructor(response) {
-        this.success = response.data?.success || true;
-        this.data = response.data?.data || response.data;
+        this.success = response.data?.success !== undefined ? response.data.success : true;
+        this.data = response.data?.data !== undefined ? response.data.data : response.data;
         this.message = response.data?.message || '请求成功';
         this.code = response.data?.code || 0;
         this.status = response.status;

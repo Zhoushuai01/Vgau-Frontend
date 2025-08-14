@@ -84,6 +84,14 @@
       版权隐私协议    © 2024 GOLD Pegged. All rights reserved
     </div>
     
+    <!-- 2FA模态框 -->
+    <TwoFactorAuthModal 
+      :visible="twoFAVisible"
+      :availableMethods="twoFAAvailableMethods"
+      @close="handle2FAClose"
+      @verify-success="handle2FASuccess"
+    />
+    
     <!-- 演示链接 -->
     <div class="demo-link">
       <a href="/twofa-demo" class="demo-btn">查看2FA验证模态框演示</a>
@@ -93,11 +101,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
-import { ApiClient, ApiErrorHandler } from '../utils/ApiClient'
+import authService from '../services/authService'
 import TwoFactorAuthModal from '../components/TwoFactorAuthModal.vue'
 
 const router = useRouter()
@@ -106,6 +114,28 @@ const router = useRouter()
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false) // 默认密码隐藏
+
+// 检查并填充注册的账户信息
+const loadRegisteredAccount = () => {
+  try {
+    const registeredAccount = localStorage.getItem('registeredAccount')
+    if (registeredAccount) {
+      const accountData = JSON.parse(registeredAccount)
+      email.value = accountData.email || ''
+      password.value = accountData.password || ''
+      
+      // 清除存储的账户信息，避免重复使用
+      localStorage.removeItem('registeredAccount')
+    }
+  } catch (error) {
+    // 静默处理错误
+  }
+}
+
+// 页面加载时检查注册账户信息
+onMounted(() => {
+  loadRegisteredAccount()
+})
 
 // 2FA 模态框
 const twoFAVisible = ref(false)
@@ -124,29 +154,28 @@ const handleSignIn = async () => {
   }
   
   try {
-    // 使用 axios 实例直接调用后端登录接口
-    const res = await ApiClient.post('/api/auth/login', {
-      email: email.value,
-      password: password.value
-    })
-
-    const data = res?.data?.data
-    // 依据接口文档 LoginResponse:
-    // - loginSuccess: boolean
-    // - requires2FA: boolean
-    // - availableMethods: string[] (例如: ['EMAIL_VERIFY_CODE','TOTP_CODE','BACKUP_CODE'])
-
-    if (data?.loginSuccess && !data?.requires2FA) {
-      // 无需2FA，直接登录成功
-      localStorage.setItem('userEmail', email.value)
+    console.log('🚀 开始登录流程...')
+    
+    // 调用认证服务进行登录
+    const loginData = await authService.login(email.value, password.value)
+    console.log('📥 收到登录数据:', loginData)
+    
+    // 处理登录响应
+    const result = authService.handleLoginResponse(loginData)
+    console.log('📊 处理后的结果:', result)
+    
+    if (result.success && !result.requires2FA) {
+      // 登录成功，无需2FA
+      console.log('✅ 登录成功，跳转到仪表板')
       sessionStorage.setItem('fromLogin', 'true')
       router.push('/dashboard')
       return
     }
 
-    if (data?.requires2FA) {
+    if (result.success && result.requires2FA) {
       // 需要2FA，展示2FA模态框
-      const methods = (data?.availableMethods || [])
+      console.log('🔐 需要2FA验证')
+      const methods = (result.availableMethods || [])
         .map((m) => {
           // 兼容后端示例小写命名
           const s = String(m).toUpperCase()
@@ -163,10 +192,26 @@ const handleSignIn = async () => {
       return
     }
 
-    // 兜底：当loginSuccess=false且未标记requires2FA
-    alert(data?.message || '登录失败')
+    // 登录失败
+    console.log('❌ 登录失败:', result.message)
+    alert(result.message || '登录失败，请检查邮箱和密码')
   } catch (error) {
-    alert(ApiErrorHandler.getErrorMessage(error))
+    console.error('❌ 登录错误:', error)
+    
+    // 显示详细的错误信息
+    let errorMessage = '登录失败，请稍后重试'
+    
+    if (error.code === 'NETWORK_TIMEOUT') {
+      errorMessage = '网络连接超时，请检查后端服务是否启动'
+    } else if (error.code === 'NETWORK_ERROR') {
+      errorMessage = '网络连接失败，请检查网络设置'
+    } else if (error.code === 'UNAUTHORIZED') {
+      errorMessage = '用户名或密码错误'
+    } else if (error.message) {
+      errorMessage = error.message
+    }
+    
+    alert(errorMessage)
   }
 }
 
@@ -176,6 +221,26 @@ const goToForgotPassword = () => {
 
 const goToRegister = () => {
   router.push('/register')
+}
+
+// 2FA相关方法
+const handle2FAClose = () => {
+  twoFAVisible.value = false
+}
+
+const handle2FASuccess = async (result) => {
+  try {
+    // 2FA验证成功，获取用户信息
+    const userInfo = await authService.getCurrentUser()
+    authService.saveUserInfo(userInfo)
+    
+    // 跳转到仪表板
+    sessionStorage.setItem('fromLogin', 'true')
+    router.push('/dashboard')
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+    alert('登录成功，但获取用户信息失败')
+  }
 }
 </script>
 
@@ -575,6 +640,8 @@ const goToRegister = () => {
   color: white;
   text-decoration: none;
 }
+
+
 
 
 

@@ -2,6 +2,10 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="visible" class="modal-overlay" @click="handleOverlayClick">
+        <!-- 调试信息 -->
+        <div style="position: fixed; top: 10px; left: 10px; background: red; color: white; padding: 10px; z-index: 10000;">
+          2FA模态框已显示 - visible: {{ visible }}
+        </div>
         <div class="modal-container" @click.stop>
           <!-- 背景装饰 -->
           <div class="background-decoration"></div>
@@ -110,7 +114,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import api, { ApiErrorHandler } from '../utils/ApiClient'
+import authService from '../services/authService'
 
 const props = defineProps({
   visible: {
@@ -182,12 +186,12 @@ const sendEmailCode = async () => {
   try {
     loading.value = true
     // 调用发送验证码API（会基于当前会话绑定的2FA会话发送）
-    await api.post('/api/auth/2fa/email/send-code')
+    await authService.sendEmailCode()
     emailCodeSent.value = true
     console.log('验证码已发送到邮箱')
   } catch (error) {
     console.error('发送验证码失败:', error)
-    alert(ApiErrorHandler.getErrorMessage(error))
+    alert(error.message || '发送验证码失败')
   } finally {
     loading.value = false
   }
@@ -202,7 +206,7 @@ const handleDone = async () => {
     // 提交2FA验证
     const method = currentStep.value === 'email' ? 'EMAIL_VERIFY_CODE' : 'TOTP_CODE'
     const code = currentStep.value === 'email' ? emailCode.value : totpCode.value
-    await api.post('/api/auth/2fa/verify', { method, code })
+    await authService.verify2FA(method, code)
 
     // 验证成功
     emit('verify-success', { method, code })
@@ -211,7 +215,7 @@ const handleDone = async () => {
     resetModal()
   } catch (error) {
     console.error('验证失败:', error)
-    alert(ApiErrorHandler.getErrorMessage(error))
+    alert(error.message || '验证失败')
   } finally {
     loading.value = false
   }
@@ -256,34 +260,46 @@ const resetModal = () => {
 watch(
   () => props.visible,
   (v) => {
+    console.log('🔐 2FA模态框visible变化:', v)
+    console.log('🔐 可用方法:', props.availableMethods)
+    
     if (v) {
       // 重置
       resetModal()
       // 自动选择唯一可用方式
       const methods = props.availableMethods
+      console.log('🔐 检查自动选择:', methods)
+      
       if (methods.length === 1) {
-        if (methods[0] === 'EMAIL_VERIFY_CODE') selectEmailVerification()
-        if (methods[0] === 'TOTP_CODE') selectTOTPVerification()
+        if (methods[0] === 'EMAIL_VERIFY_CODE') {
+          console.log('🔐 自动选择邮箱验证')
+          selectEmailVerification()
+        }
+        if (methods[0] === 'TOTP_CODE') {
+          console.log('🔐 自动选择TOTP验证')
+          selectTOTPVerification()
+        }
       }
     }
-  }
+  },
+  { immediate: true }
 )
 </script>
 
 <style scoped>
 .modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(10px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 9999 !important;
+  padding: 20px !important;
 }
 
 .modal-container {

@@ -264,6 +264,20 @@ const handleSignUp = async () => {
       email: email.value,
       verificationCode: verificationCode.value
     })
+    
+    // 注册成功后，将账户信息存储到 localStorage
+    localStorage.setItem('registeredAccount', JSON.stringify({
+      email: email.value,
+      password: password.value,
+      username: username.value
+    }))
+    
+    console.log('✅ 注册成功，账户信息已保存:', {
+      email: email.value,
+      username: username.value,
+      password: '***'
+    })
+    
     alert('注册成功，请登录')
     router.push('/login')
   } catch (error) {
