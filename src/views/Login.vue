@@ -84,24 +84,27 @@
       版权隐私协议    © 2024 GOLD Pegged. All rights reserved
     </div>
     
+
+    
+
+    
     <!-- 2FA模态框 -->
     <TwoFactorAuthModal 
       :visible="twoFAVisible"
       :availableMethods="twoFAAvailableMethods"
+      :requiredCount="twoFARequiredCount"
+      :remainingCount="twoFARemainingCount"
+      :verifiedMethods="twoFAVerifiedMethods"
       @close="handle2FAClose"
       @verify-success="handle2FASuccess"
+      @partial-success="handle2FAPartialSuccess"
     />
-    
-    <!-- 演示链接 -->
-    <div class="demo-link">
-      <a href="/twofa-demo" class="demo-btn">查看2FA验证模态框演示</a>
-    </div>
                  
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
@@ -135,11 +138,44 @@ const loadRegisteredAccount = () => {
 // 页面加载时检查注册账户信息
 onMounted(() => {
   loadRegisteredAccount()
+  
+  // 处理自动填充样式
+  const inputs = document.querySelectorAll('.form-input')
+  inputs.forEach(input => {
+    // 强制设置样式
+    const forceStyle = () => {
+      input.style.setProperty('background-color', 'rgba(255, 255, 255, 0.05)', 'important')
+      input.style.setProperty('color', '#FFFFFF', 'important')
+      input.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important')
+      input.style.setProperty('border', 'none', 'important')
+      input.style.setProperty('outline', 'none', 'important')
+    }
+    
+    // 监听输入事件，确保样式正确
+    input.addEventListener('input', forceStyle)
+    
+    // 监听焦点事件
+    input.addEventListener('focus', forceStyle)
+    
+    // 监听变化事件
+    input.addEventListener('change', forceStyle)
+    
+    // 定期检查并强制应用样式（处理延迟的自动填充）
+    setInterval(forceStyle, 100)
+    
+    // 初始应用样式
+    forceStyle()
+  })
 })
 
-// 2FA 模态框
+// 2FA 模态框状态
 const twoFAVisible = ref(false)
-const twoFAAvailableMethods = ref(['EMAIL_VERIFY_CODE','TOTP_CODE'])
+const twoFAAvailableMethods = ref([])
+const twoFARequiredCount = ref(1)
+const twoFARemainingCount = ref(1)
+const twoFAVerifiedMethods = ref([])
+
+
 
 // 方法
 const togglePassword = () => {
@@ -164,31 +200,42 @@ const handleSignIn = async () => {
     const result = authService.handleLoginResponse(loginData)
     console.log('📊 处理后的结果:', result)
     
-    if (result.success && !result.requires2FA) {
-      // 登录成功，无需2FA
+    if (result.requires2FA) {
+      // 需要2FA认证（密码正确但需要二次验证）
+      console.log('🔐 需要2FA验证:', {
+        availableMethods: result.availableMethods,
+        requiredCount: result.requiredMethodsCount,
+        remainingCount: result.remainingRequiredCount,
+        verifiedMethods: result.verifiedMethods
+      })
+      
+      // 处理可用的2FA方法（只支持EMAIL和TOTP）
+      const methods = (result.availableMethods || [])
+        .map((method) => {
+          // 统一转换为大写，兼容不同的命名格式
+          const methodStr = String(method).toUpperCase()
+          if (methodStr.includes('EMAIL')) return 'EMAIL_VERIFY_CODE'
+          if (methodStr.includes('TOTP')) return 'TOTP_CODE'
+          return methodStr
+        })
+        .filter(method => ['EMAIL_VERIFY_CODE', 'TOTP_CODE'].includes(method))
+
+      // 设置2FA模态框数据
+      twoFAAvailableMethods.value = methods
+      twoFARequiredCount.value = result.requiredMethodsCount || 1
+      twoFARemainingCount.value = result.remainingRequiredCount || 1
+      twoFAVerifiedMethods.value = result.verifiedMethods || []
+      
+      // 显示2FA模态框
+      twoFAVisible.value = true
+      console.log('🔐 2FA模态框已显示')
+      
+      return
+    } else if (result.success) {
+      // 登录完全成功，无需2FA
       console.log('✅ 登录成功，跳转到仪表板')
       sessionStorage.setItem('fromLogin', 'true')
       router.push('/dashboard')
-      return
-    }
-
-    if (result.success && result.requires2FA) {
-      // 需要2FA，展示2FA模态框
-      console.log('🔐 需要2FA验证')
-      const methods = (result.availableMethods || [])
-        .map((m) => {
-          // 兼容后端示例小写命名
-          const s = String(m).toUpperCase()
-          if (s.includes('EMAIL')) return 'EMAIL_VERIFY_CODE'
-          if (s.includes('TOTP')) return 'TOTP_CODE'
-          if (s.includes('BACKUP')) return 'BACKUP_CODE'
-          return s
-        })
-        .filter(Boolean)
-
-      // 仅支持Email/TOTP两类在UI上选择；备用码可通过手动扩展
-      twoFAAvailableMethods.value = methods.filter((m) => ['EMAIL_VERIFY_CODE','TOTP_CODE'].includes(m))
-      twoFAVisible.value = true
       return
     }
 
@@ -206,7 +253,7 @@ const handleSignIn = async () => {
     } else if (error.code === 'NETWORK_ERROR') {
       errorMessage = '网络连接失败，请检查网络设置'
     } else if (error.code === 'UNAUTHORIZED') {
-      errorMessage = '用户名或密码错误'
+      errorMessage = '邮箱或密码错误'
     } else if (error.message) {
       errorMessage = error.message
     }
@@ -230,18 +277,77 @@ const handle2FAClose = () => {
 
 const handle2FASuccess = async (result) => {
   try {
-    // 2FA验证成功，获取用户信息
-    const userInfo = await authService.getCurrentUser()
-    authService.saveUserInfo(userInfo)
+    console.log('✅ 2FA验证完全成功:', result)
     
-    // 跳转到仪表板
+    // 关闭2FA模态框
+    twoFAVisible.value = false
+    
+    let userInfo = null
+    
+    // 首先尝试从2FA响应中获取用户信息
+    if (result && result.data && result.data.userInfo) {
+      console.log('📥 从2FA响应中获取用户信息:', result.data.userInfo)
+      userInfo = result.data.userInfo
+    } else {
+      // 如果2FA响应中没有用户信息，尝试调用API获取
+      try {
+        userInfo = await authService.getCurrentUser()
+        console.log('📥 从API获取到用户信息:', userInfo)
+      } catch (apiError) {
+        console.error('❌ API获取用户信息失败:', apiError)
+      }
+    }
+    
+    // 如果仍然没有用户信息，创建一个基本的用户信息
+    if (!userInfo) {
+      console.log('⚠️ 无法获取用户信息，创建基本用户信息')
+      userInfo = {
+        id: Date.now(),
+        username: email.value.split('@')[0] || 'user',
+        email: email.value,
+        nickname: email.value.split('@')[0] || 'User',
+        authorities: ['ROLE_USER']
+      }
+    }
+    
+    // 保存用户信息到本地存储
+    authService.saveUserInfo(userInfo)
+    console.log('💾 用户信息已保存到本地存储:', userInfo)
+    
+    // 设置登录标记并跳转到仪表板
     sessionStorage.setItem('fromLogin', 'true')
+    console.log('🚀 跳转到仪表板')
     router.push('/dashboard')
+    
   } catch (error) {
-    console.error('获取用户信息失败:', error)
-    alert('登录成功，但获取用户信息失败')
+    console.error('❌ 2FA成功处理失败:', error)
+    alert('2FA验证成功，但处理失败，请刷新页面重试')
+    // 即使处理失败，也要关闭模态框
+    twoFAVisible.value = false
   }
 }
+
+const handle2FAPartialSuccess = (result) => {
+  console.log('🔄 2FA部分成功:', result)
+  
+  // 更新2FA状态（从服务器响应中获取更新的状态）
+  if (result.data) {
+    const data = result.data
+    twoFARemainingCount.value = data.remainingRequiredCount || twoFARemainingCount.value
+    twoFAVerifiedMethods.value = data.verifiedMethods || twoFAVerifiedMethods.value
+    
+    console.log('🔄 更新2FA状态:', {
+      remainingCount: twoFARemainingCount.value,
+      verifiedMethods: twoFAVerifiedMethods.value
+    })
+  }
+}
+
+
+
+
+
+
 </script>
 
 <style scoped>
@@ -455,20 +561,106 @@ const handle2FASuccess = async (result) => {
 .form-input {
   width: 100%;
   height: 100%;
-  background: rgba(255, 255, 255, 0.05);
-  border: none;
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border: none !important;
   border-radius: 5.23px;
   padding: 0 40px 0 11px;
   font-family: 'Inter', sans-serif;
   font-weight: 400;
   font-size: 14.95px;
   line-height: 1.21;
-  color: #FFFFFF;
-  outline: none;
+  color: #FFFFFF !important;
+  outline: none !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  /* 防止自动填充样式 */
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF !important;
 }
 
 .form-input::placeholder {
   color: rgba(255, 255, 255, 0.2);
+}
+
+.form-input:focus {
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  outline: none !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.form-input:focus::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.form-input:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.form-input:active {
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* 处理浏览器自动填充样式 - 强力覆盖 */
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.05) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* 处理Firefox自动填充样式 */
+.form-input:-moz-autofill,
+.form-input:-moz-autofill:focus {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 全局自动填充样式覆盖 - 最强力的解决方案 */
+.login-container input[type="email"]:-webkit-autofill,
+.login-container input[type="password"]:-webkit-autofill,
+.login-container input[type="text"]:-webkit-autofill,
+.login-container .form-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.05) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  animation: none !important;
+}
+
+.login-container input[type="email"]:-webkit-autofill:hover,
+.login-container input[type="password"]:-webkit-autofill:hover,
+.login-container input[type="text"]:-webkit-autofill:hover,
+.login-container .form-input:-webkit-autofill:hover {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.05) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.login-container input[type="email"]:-webkit-autofill:focus,
+.login-container input[type="password"]:-webkit-autofill:focus,
+.login-container input[type="text"]:-webkit-autofill:focus,
+.login-container .form-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.05) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
 }
 
 .toggle-password {
@@ -612,34 +804,7 @@ const handle2FASuccess = async (result) => {
   z-index: 5;
 }
 
-.demo-link {
-  position: absolute;
-  left: 50%;
-  bottom: 50px;
-  transform: translateX(-50%);
-  z-index: 5;
-}
 
-.demo-btn {
-  display: inline-block;
-  padding: 8px 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.demo-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  color: white;
-  text-decoration: none;
-}
 
 
 

@@ -6,7 +6,6 @@ import AccountSettings from '../views/AccountSettings.vue'
 import KYCVerification from '../views/KYCVerification.vue'
 import Home from '../components/Home.vue'
 import Dashboard from '../components/Dashboard.vue'
-import TwoFactorAuthDemo from '../components/TwoFactorAuthDemo.vue'
 
 const routes = [
   {
@@ -69,14 +68,6 @@ const routes = [
   {
     path: '/',
     redirect: '/home'
-  },
-  {
-    path: '/twofa-demo',
-    name: 'TwoFactorAuthDemo',
-    component: TwoFactorAuthDemo,
-    meta: {
-      title: 'VGAU 2FA 验证演示'
-    }
   }
 ]
 

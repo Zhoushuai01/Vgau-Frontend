@@ -47,6 +47,7 @@
               class="form-input" 
               placeholder="Please enter your email address"
               v-model="email"
+              autocomplete="off"
             />
           </div>
         </div>
@@ -61,6 +62,7 @@
               class="form-input" 
               placeholder="Please enter the email verification code"
               v-model="verificationCode"
+              autocomplete="off"
             />
             <button class="verification-button" @click="getVerification">
               <div class="verification-bg"></div>
@@ -84,6 +86,7 @@
               class="form-input" 
               placeholder="Please enter your login password"
               v-model="newPassword"
+              autocomplete="new-password"
             />
             <button class="toggle-password" @click="togglePassword">
               <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
@@ -101,6 +104,7 @@
               class="form-input" 
               placeholder="Re-enter password"
               v-model="confirmPassword"
+              autocomplete="new-password"
             />
             <button class="toggle-password" @click="toggleConfirmPassword">
               <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />

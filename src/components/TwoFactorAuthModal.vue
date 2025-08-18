@@ -1,11 +1,14 @@
+
+
+
 <template>
   <Teleport to="body">
+
+    
     <Transition name="modal">
-      <div v-if="visible" class="modal-overlay" @click="handleOverlayClick">
-        <!-- 调试信息 -->
-        <div style="position: fixed; top: 10px; left: 10px; background: red; color: white; padding: 10px; z-index: 10000;">
-          2FA模态框已显示 - visible: {{ visible }}
-        </div>
+      <div v-if="props.visible" class="modal-overlay" @click="handleOverlayClick">
+
+
         <div class="modal-container" @click.stop>
           <!-- 背景装饰 -->
           <div class="background-decoration"></div>
@@ -25,6 +28,16 @@
                 </svg>
               </button>
               <h2 class="modal-title">{{ getTitle() }}</h2>
+              
+              <!-- 2FA进度信息 -->
+              <div class="progress-info">
+                <span class="progress-text">
+                  需要验证 {{ props.requiredCount }} 种方式，还需 {{ props.remainingCount }} 种
+                </span>
+                <div v-if="props.verifiedMethods.length > 0" class="verified-methods">
+                  已完成: {{ props.verifiedMethods.join(', ') }}
+                </div>
+              </div>
             </div>
 
             <!-- 选择验证方法页面 -->
@@ -49,6 +62,8 @@
                   </div>
                   <span>2FA - TOTP Verification</span>
                 </button>
+                
+
               </div>
             </div>
 
@@ -98,6 +113,8 @@
               </div>
             </div>
 
+
+
             <!-- 底部按钮 -->
             <div v-if="currentStep !== 'select'" class="modal-footer">
               <button @click="handleDone" class="done-btn" :disabled="!canSubmit">
@@ -124,11 +141,28 @@ const props = defineProps({
   // 允许的验证方式列表，可选值: 'EMAIL_VERIFY_CODE', 'TOTP_CODE'
   availableMethods: {
     type: Array,
-    default: () => ['EMAIL_VERIFY_CODE', 'TOTP_CODE']
+    default: () => []
+  },
+  // 需要通过的2FA认证数量
+  requiredCount: {
+    type: Number,
+    default: 1
+  },
+  // 剩余需要通过的认证数量
+  remainingCount: {
+    type: Number,
+    default: 1
+  },
+  // 已验证的方法列表
+  verifiedMethods: {
+    type: Array,
+    default: () => []
   }
 })
 
-const emit = defineEmits(['close', 'verify-success'])
+
+
+const emit = defineEmits(['close', 'verify-success', 'partial-success'])
 
 // 状态管理
 const currentStep = ref('select') // select, email, totp
@@ -185,13 +219,30 @@ const sendEmailCode = async () => {
   
   try {
     loading.value = true
+    console.log('📧 开始发送邮箱验证码...')
+    
     // 调用发送验证码API（会基于当前会话绑定的2FA会话发送）
-    await authService.sendEmailCode()
+    const result = await authService.sendEmailCode()
+    console.log('📧 发送验证码结果:', result)
+    
     emailCodeSent.value = true
-    console.log('验证码已发送到邮箱')
+    console.log('✅ 验证码已发送到邮箱')
+    
+    // 显示成功提示
+    alert('验证码已发送到您的邮箱，请查收')
   } catch (error) {
-    console.error('发送验证码失败:', error)
-    alert(error.message || '发送验证码失败')
+    console.error('❌ 发送验证码失败:', error)
+    
+    // 显示具体的错误信息
+    let errorMessage = '发送验证码失败，请重试'
+    
+    if (error.message) {
+      errorMessage = error.message
+    } else if (error.response?.data?.message) {
+      errorMessage = error.response.data.message
+    }
+    
+    alert(errorMessage)
   } finally {
     loading.value = false
   }
@@ -203,19 +254,59 @@ const handleDone = async () => {
   
   try {
     loading.value = true
-    // 提交2FA验证
-    const method = currentStep.value === 'email' ? 'EMAIL_VERIFY_CODE' : 'TOTP_CODE'
-    const code = currentStep.value === 'email' ? emailCode.value : totpCode.value
-    await authService.verify2FA(method, code)
-
-    // 验证成功
-    emit('verify-success', { method, code })
+    console.log('🔐 开始2FA验证...')
     
-    // 重置状态
-    resetModal()
+    // 根据当前步骤确定验证方法和代码
+    let method, code
+    switch (currentStep.value) {
+      case 'email':
+        method = 'EMAIL_VERIFY_CODE'
+        code = emailCode.value
+        break
+      case 'totp':
+        method = 'TOTP_CODE'
+        code = totpCode.value
+        break
+      default:
+        throw new Error('未知的验证方式')
+    }
+    
+    console.log('🔐 验证参数:', { method, code: '***' })
+    
+    const result = await authService.verify2FA(method, code)
+    console.log('🔐 验证结果:', result)
+
+    // 检查验证结果
+    // 2FA验证成功
+    console.log('✅ 2FA验证成功:', result)
+      
+      // 检查是否还需要更多验证
+      if (result.remainingRequiredCount > 0) {
+        // 部分完成，还需要更多验证
+        console.log('🔄 2FA部分完成，需要更多验证，剩余:', result.data.remainingRequiredCount)
+        alert('验证成功！还需要完成其他验证方式。')
+        currentStep.value = 'select'
+        // 更新父组件的状态
+        emit('partial-success', { method, code, result })
+      } else {
+        // 2FA认证完全完成
+        console.log('✅ 2FA验证完全完成，准备跳转到Dashboard')
+        emit('verify-success', { method, code, result })
+        resetModal()
+      }
   } catch (error) {
-    console.error('验证失败:', error)
-    alert(error.message || '验证失败')
+    console.error('❌ 2FA验证失败:', error)
+    
+    // 显示具体的错误信息
+    let errorMessage = '验证失败，请重试'
+    
+    if (error.message) {
+      errorMessage = error.message
+    } else if (error.response?.data?.message) {
+      errorMessage = error.response.data.message
+    }
+    
+    alert(errorMessage)
   } finally {
     loading.value = false
   }
@@ -256,33 +347,39 @@ const resetModal = () => {
   loading.value = false
 }
 
-// 当打开时，如果只有一种方式，自动选择
+// 当模态框打开时，自动选择验证方式
 watch(
   () => props.visible,
-  (v) => {
-    console.log('🔐 2FA模态框visible变化:', v)
-    console.log('🔐 可用方法:', props.availableMethods)
+  (isVisible) => {
+    console.log('🔍 2FA模态框visible变化:', isVisible)
+    console.log('🔍 当前可用方法:', props.availableMethods)
     
-    if (v) {
-      // 重置
+    if (isVisible) {
+      console.log('🔐 模态框打开，开始初始化...')
+      // 重置模态框状态
       resetModal()
-      // 自动选择唯一可用方式
-      const methods = props.availableMethods
-      console.log('🔐 检查自动选择:', methods)
+      
+      // 自动选择验证方式
+      const methods = props.availableMethods || []
       
       if (methods.length === 1) {
+        // 只有一种方式时自动选择
         if (methods[0] === 'EMAIL_VERIFY_CODE') {
-          console.log('🔐 自动选择邮箱验证')
           selectEmailVerification()
+        } else if (methods[0] === 'TOTP_CODE') {
+          selectTOTPVerification()
         }
-        if (methods[0] === 'TOTP_CODE') {
-          console.log('🔐 自动选择TOTP验证')
+      } else if (methods.length > 1) {
+        // 多种方式时默认选择邮箱验证
+        if (methods.includes('EMAIL_VERIFY_CODE')) {
+          selectEmailVerification()
+        } else if (methods.includes('TOTP_CODE')) {
           selectTOTPVerification()
         }
       }
     }
   },
-  { immediate: true }
+  { immediate: false }
 )
 </script>
 
@@ -298,7 +395,7 @@ watch(
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 9999 !important;
+  z-index: 99999 !important;
   padding: 20px !important;
 }
 
@@ -333,9 +430,26 @@ watch(
 
 .modal-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
   margin-bottom: 32px;
   position: relative;
+}
+
+.progress-info {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.progress-text {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 8px;
+}
+
+.verified-methods {
+  font-size: 12px;
+  color: rgba(0, 255, 0, 0.8);
 }
 
 .back-btn {

@@ -1,153 +1,164 @@
 import { api } from '../utils/ApiClient';
 
 /**
- * 认证服务
- * 处理用户登录、2FA验证等认证相关操作
+ * 认证服务 - 按照接口文档实现
+ * 严格按照 backend-api-docs.json 中的接口定义实现
  */
 class AuthService {
+    
     /**
      * 用户登录
-     * @param {string} email - 用户邮箱
-     * @param {string} password - 用户密码
+     * 接口：POST /api/auth/login
+     * 请求体：{ email, password }
+     * 响应：CommonApiResponse
+     * 
+     * @param {string} email - 用户邮箱地址
+     * @param {string} password - 用户密码（最少6位字符）
      * @returns {Promise<Object>} 登录响应
      */
     async login(email, password) {
         try {
             console.log('🔐 开始登录请求:', { email, password: '***' });
             
+            // 按照 LoginRequest 格式构造请求数据
             const loginData = {
                 email: email,
                 password: password
             };
             
-            console.log('📤 登录数据:', loginData);
+            console.log('📤 发送登录数据:', loginData);
             
+            // 调用登录API
             const response = await api.post('/api/auth/login', loginData);
             
-            console.log('📥 登录响应:', response);
+            console.log('📥 收到登录响应:', response);
             
-            const data = response.getData();
-            console.log('📊 登录数据:', data);
+            // 获取响应数据
+            const responseData = response.getData();
+            console.log('📊 解析后的响应数据:', responseData);
             
-            return data;
+            return response;
+            
         } catch (error) {
-            console.error('❌ 登录失败:', error);
-            console.error('错误详情:', {
-                message: error.message,
-                code: error.code,
-                response: error.response?.data
-            });
+            console.error('❌ 登录请求失败:', error);
             throw error;
         }
     }
 
     /**
      * 2FA验证
+     * 接口：POST /api/auth/2fa/verify
+     * 请求体：{ method, code }
+     * 响应：CommonApiResponse
+     * 
      * @param {string} method - 验证方法 (EMAIL_VERIFY_CODE, TOTP_CODE, BACKUP_CODE)
      * @param {string} code - 验证码
      * @returns {Promise<Object>} 验证响应
      */
     async verify2FA(method, code) {
         try {
-            const response = await api.post('/api/auth/2fa/verify', {
+            console.log('🔐 开始2FA验证:', { method, code: '***' });
+            
+            // 按照 TwoFactorVerifySubmitRequest 格式构造请求数据
+            const verifyData = {
                 method: method,
                 code: code
-            });
+            };
             
-            return response.getData();
+            console.log('📤 发送2FA验证数据:', verifyData);
+            
+            const response = await api.post('/api/auth/2fa/verify', verifyData);
+            
+            console.log('📥 收到2FA验证响应:', response);
+            
+            const responseData = response.getData();
+            console.log('📊 解析后的2FA验证数据:', responseData);
+            
+            return responseData;
+            
         } catch (error) {
-            console.error('2FA验证失败:', error);
+            console.error('❌ 2FA验证失败:', error);
             throw error;
         }
     }
 
     /**
      * 发送邮箱验证码
+     * 接口：POST /api/auth/2fa/email/send-code
+     * 请求体：无
+     * 响应：CommonApiResponse
+     * 
      * @returns {Promise<Object>} 发送响应
      */
     async sendEmailCode() {
         try {
+            console.log('📧 开始发送邮箱验证码');
+            
             const response = await api.post('/api/auth/2fa/email/send-code');
-            return response.getData();
+            
+            console.log('📥 收到发送验证码响应:', response);
+            
+            const responseData = response.getData();
+            console.log('📊 解析后的发送验证码数据:', responseData);
+            
+            return responseData;
+            
         } catch (error) {
-            console.error('发送邮箱验证码失败:', error);
+            console.error('❌ 发送邮箱验证码失败:', error);
             throw error;
         }
     }
 
     /**
      * 取消2FA验证
+     * 接口：POST /api/auth/2fa/cancel
+     * 请求体：无
+     * 响应：CommonApiResponse
+     * 
      * @returns {Promise<Object>} 取消响应
      */
     async cancel2FA() {
         try {
+            console.log('❌ 开始取消2FA验证');
+            
             const response = await api.post('/api/auth/2fa/cancel');
-            return response.getData();
+            
+            console.log('📥 收到取消2FA响应:', response);
+            
+            const responseData = response.getData();
+            console.log('📊 解析后的取消2FA数据:', responseData);
+            
+            return responseData;
+            
         } catch (error) {
-            console.error('取消2FA验证失败:', error);
+            console.error('❌ 取消2FA验证失败:', error);
             throw error;
         }
     }
 
     /**
      * 获取当前用户信息
+     * 接口：GET /api/auth/me
+     * 请求体：无
+     * 响应：CommonApiResponse
+     * 
      * @returns {Promise<Object>} 用户信息
      */
     async getCurrentUser() {
         try {
-            const response = await api.get('/api/auth/me');
-            return response.getData();
-        } catch (error) {
-            console.error('获取用户信息失败:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * 获取会话信息
-     * @returns {Promise<Object>} 会话信息
-     */
-    async getSession() {
-        try {
-            const response = await api.get('/api/auth/session');
-            return response.getData();
-        } catch (error) {
-            console.error('获取会话信息失败:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * 检查用户名/邮箱可用性
-     * @param {string} username - 用户名
-     * @param {string} email - 邮箱
-     * @returns {Promise<Object>} 检查结果
-     */
-    async checkAvailability(username = null, email = null) {
-        try {
-            const params = {};
-            if (username) params.username = username;
-            if (email) params.email = email;
+            console.log('🔍 开始获取当前用户信息');
             
-            const response = await api.get('/api/auth/check-availability', { params });
-            return response.getData();
+            const response = await api.get('/api/auth/me');
+            
+            console.log('📥 收到用户信息响应:', response);
+            
+            const responseData = response.getData();
+            console.log('📊 解析后的用户信息:', responseData);
+            
+            return responseData;
+            
         } catch (error) {
-            console.error('检查可用性失败:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * 用户注册
-     * @param {Object} userData - 用户注册数据
-     * @returns {Promise<Object>} 注册响应
-     */
-    async register(userData) {
-        try {
-            const response = await api.post('/api/auth/register', userData);
-            return response.getData();
-        } catch (error) {
-            console.error('注册失败:', error);
+            console.error('❌ 获取用户信息失败:', error);
             throw error;
         }
     }
@@ -158,8 +169,11 @@ class AuthService {
      */
     saveUserInfo(userInfo) {
         if (userInfo) {
+            console.log('💾 保存用户信息到本地存储:', userInfo);
             localStorage.setItem('userInfo', JSON.stringify(userInfo));
             localStorage.setItem('userEmail', userInfo.email);
+        } else {
+            console.log('⚠️ 用户信息为空，跳过保存');
         }
     }
 
@@ -169,16 +183,24 @@ class AuthService {
      */
     getUserInfo() {
         const userInfo = localStorage.getItem('userInfo');
-        return userInfo ? JSON.parse(userInfo) : null;
+        if (userInfo) {
+            try {
+                return JSON.parse(userInfo);
+            } catch (error) {
+                console.error('❌ 解析本地用户信息失败:', error);
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
      * 清除本地存储的用户信息
      */
     clearUserInfo() {
+        console.log('🗑️ 清除本地用户信息');
         localStorage.removeItem('userInfo');
         localStorage.removeItem('userEmail');
-        api.clearAuth();
     }
 
     /**
@@ -187,70 +209,117 @@ class AuthService {
      */
     isLoggedIn() {
         const userInfo = this.getUserInfo();
-        return !!userInfo;
+        const isLoggedIn = !!userInfo;
+        console.log('🔍 检查登录状态:', isLoggedIn);
+        return isLoggedIn;
     }
 
     /**
      * 处理登录响应
-     * @param {Object} loginResponse - 登录响应数据
+     * 按照接口文档中的响应格式处理
+     * 
+     * @param {Object} loginResponse - 登录响应数据（ApiResponse对象）
      * @returns {Object} 处理结果
      */
     handleLoginResponse(loginResponse) {
-        console.log('处理登录响应:', loginResponse);
+        console.log('🔐 开始处理登录响应:', loginResponse);
         
-        // 检查整体响应是否成功
-        if (loginResponse.success === false) {
-            // 整体响应失败，直接返回失败信息
+        // 验证响应格式
+        if (!loginResponse || typeof loginResponse !== 'object') {
+            console.log('❌ 响应格式错误：响应为空或非对象');
             return {
                 success: false,
-                message: loginResponse.message || '登录失败'
+                message: '登录响应格式错误，请检查网络连接'
             };
         }
         
-        // 根据接口文档，登录响应数据在 data 字段中
-        const loginData = loginResponse.data || loginResponse;
-        console.log('登录数据:', loginData);
+        // 从ApiResponse对象中获取数据
+        const success = loginResponse.success;
+        const message = loginResponse.message;
+        const data = loginResponse.getData();
         
-        // 检查登录数据是否存在
-        if (!loginData) {
+        console.log('🔍 ApiResponse解析:', { success, message, data });
+        
+        // 检查data字段
+        if (!data || typeof data !== 'object') {
+            console.log('❌ 响应格式错误：缺少data字段或data非对象');
+            console.log('🔍 实际响应:', loginResponse);
             return {
                 success: false,
-                message: '登录响应数据格式错误'
+                message: '登录响应格式错误，请检查网络连接'
             };
         }
         
-        const { loginSuccess, requires2FA, userInfo, availableMethods } = loginData;
+        // 解构data中的字段
+        const { 
+            loginSuccess, 
+            requires2FA, 
+            userInfo, 
+            availableMethods,
+            requiredMethodsCount,
+            remainingRequiredCount,
+            verifiedMethods
+        } = data;
         
-        console.log('🔐 登录响应解析:', {
+        console.log('🔍 响应数据结构分析:', {
+            success,
+            message,
             loginSuccess,
             requires2FA,
             userInfo: userInfo ? '存在' : '不存在',
-            availableMethods
+            availableMethods,
+            requiredMethodsCount,
+            remainingRequiredCount,
+            verifiedMethods
         });
         
-        if (loginSuccess && !requires2FA) {
-            // 登录成功，无需2FA
-            console.log('🔐 登录成功，无需2FA');
+        // 情况1：API调用失败（密码错误等）
+        if (success === false) {
+            console.log('❌ API调用失败（密码错误）:', message);
+            return {
+                success: false,
+                message: message || '邮箱或密码错误'
+            };
+        }
+        
+        // 情况2：需要2FA认证（密码正确但需要二次验证）
+        if (success === true && loginSuccess === false && requires2FA === true) {
+            console.log('🔐 密码正确，需要2FA认证，可用方法:', availableMethods);
+            
+            return {
+                success: true, // 密码验证通过
+                requires2FA: true,
+                availableMethods: availableMethods || [],
+                requiredMethodsCount: requiredMethodsCount || 1,
+                remainingRequiredCount: remainingRequiredCount || 1,
+                verifiedMethods: verifiedMethods || []
+            };
+        }
+        
+        // 情况3：完全登录成功（无需2FA）
+        else if (success === true && loginSuccess === true && requires2FA === false) {
+            console.log('✅ 登录完全成功，无需2FA');
+            
+            // 保存用户信息到本地存储
             this.saveUserInfo(userInfo);
+            
             return {
                 success: true,
                 requires2FA: false,
                 userInfo: userInfo
             };
-        } else if (loginSuccess && requires2FA) {
-            // 登录成功，需要2FA
-            console.log('🔐 登录成功，需要2FA，可用方法:', availableMethods);
-            return {
-                success: true,
-                requires2FA: true,
-                availableMethods: availableMethods || []
-            };
-        } else {
-            // 登录失败
-            console.log('🔐 登录失败');
+        }
+        
+        // 其他意外情况
+        else {
+            console.log('⚠️ 意外的响应状态:', { 
+                success,
+                loginSuccess, 
+                requires2FA 
+            });
             return {
                 success: false,
-                message: loginData.message || loginResponse.message || '用户名或密码错误'
+                message: message || '登录状态异常，请重试'
             };
         }
     }

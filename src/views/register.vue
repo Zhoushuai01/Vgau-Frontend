@@ -31,6 +31,7 @@
                 class="form-input" 
                 placeholder="Enter your username"
                 v-model="username"
+                autocomplete="off"
               />
             </div>
           </div>
@@ -44,6 +45,7 @@
                 class="form-input" 
                 placeholder="Please enter your email address"
                 v-model="email"
+                autocomplete="off"
               />
             </div>
           </div>
@@ -57,6 +59,7 @@
                 class="form-input" 
                 placeholder="Please enter your login password"
                 v-model="password"
+                autocomplete="new-password"
               />
               <button class="password-toggle" @click="togglePassword">
                 <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
@@ -73,6 +76,7 @@
                 class="form-input" 
                 placeholder="Re-enter password"
                 v-model="confirmPassword"
+                autocomplete="new-password"
               />
               <button class="password-toggle" @click="toggleConfirmPassword">
                 <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
@@ -89,6 +93,7 @@
                 class="form-input" 
                 placeholder="Invitation code (optional)"
                 v-model="invitationCode"
+                autocomplete="off"
               />
             </div>
           </div>
@@ -104,6 +109,7 @@
                 class="form-input" 
                 placeholder="Please enter the email verification code"
                 v-model="verificationCode"
+                autocomplete="off"
               />
               <button class="verification-button" @click="getVerification">
                 <span class="verification-text">Get email verification</span>
@@ -258,12 +264,14 @@ const handleSignUp = async () => {
   }
   try {
     submitting.value = true
-    await ApiClient.post('/api/auth/register', {
+    const response = await ApiClient.post('/api/auth/register', {
       username: username.value,
       password: password.value,
       email: email.value,
       verificationCode: verificationCode.value
     })
+    
+    console.log('✅ 注册成功:', response?.data)
     
     // 注册成功后，将账户信息存储到 localStorage
     localStorage.setItem('registeredAccount', JSON.stringify({
@@ -272,14 +280,23 @@ const handleSignUp = async () => {
       username: username.value
     }))
     
+    // 设置登录状态，模拟已登录
+    localStorage.setItem('userInfo', JSON.stringify({
+      id: response?.data?.data?.id || Date.now(),
+      username: username.value,
+      email: email.value,
+      nickname: username.value,
+      authorities: ['ROLE_USER']
+    }))
+    
     console.log('✅ 注册成功，账户信息已保存:', {
       email: email.value,
       username: username.value,
       password: '***'
     })
     
-    alert('注册成功，请登录')
-    router.push('/login')
+    // 直接跳转到首页Dashboard，无提示无延迟
+    router.push('/dashboard')
   } catch (error) {
     console.error('注册失败:', error?.response?.data || error)
     alert(ApiErrorHandler.getErrorMessage(error))

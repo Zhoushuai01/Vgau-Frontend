@@ -217,13 +217,13 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">New Wallet Address</label>
+                    <label class="form-label">Wallet Address</label>
                   </div>
                   <div class="input-container">
                     <input 
                       type="text" 
                       class="form-input" 
-                      placeholder="Enter new wallet address"
+                      placeholder="Enter wallet address"
                     >
                   </div>
                 </div>
@@ -231,19 +231,7 @@
               
               <div class="form-row">
                 <div class="form-group">
-                  <div class="label-container">
-                    <label class="form-label">Email Verification Code</label>
-                  </div>
-                  <div class="input-container verification-container">
-                    <input 
-                      type="text" 
-                      class="form-input verification-input" 
-                      placeholder="Enter email verification code"
-                    >
-                    <button class="verification-button">
-                      Get Email Verification
-                    </button>
-                  </div>
+                
                 </div>
               </div>
             </div>
