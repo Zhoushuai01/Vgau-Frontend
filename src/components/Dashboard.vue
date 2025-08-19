@@ -146,11 +146,11 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">Gold Vault Quantity</span>
+              <span class="card-title">Contract VGAU Balance</span>
             </div>
             <div class="card-value">
-              <span class="value-number">{{ accountData.goldVaultQuantity }}</span>
-              <span class="value-unit">g</span>
+              <span class="value-number">{{ accountData.contractVgauBalance }}</span>
+              <span class="value-unit">VGAU</span>
             </div>
           </div>
         </div>
@@ -307,14 +307,14 @@ const { scrollToTop, scrollToBottom, scrollToPosition, getCurrentScrollPosition,
 
 // 响应式数据
 const accountData = reactive({
-  vgauBalance: '0.00',
+  vgauBalance: '0',
   usdtBalance: '0.00',
-  vgauTotalSupply: '0.00',
+  vgauTotalSupply: '0',
   currentGoldPrice: '0.00',
-  goldVaultQuantity: '0.00',
-  remainingQuantity: '0.00',
-  kycStatus: false,
-  kycThreshold: '0.00'
+  contractUsdtBalance: '0.00',
+  contractVgauBalance: '0',
+  kycThreshold: '0.00',
+  userTotalExchangeUsdtAmount: '0.00'
 })
 
 const isLoading = ref(false)
@@ -457,14 +457,14 @@ const handleWalletDisconnected = () => {
   
   // 清空数据
   Object.assign(accountData, {
-    vgauBalance: '0.00',
+    vgauBalance: '0',
     usdtBalance: '0.00',
-    vgauTotalSupply: '0.00',
+    vgauTotalSupply: '0',
     currentGoldPrice: '0.00',
-    goldVaultQuantity: '0.00',
-    remainingQuantity: '0.00',
-    kycStatus: false,
-    kycThreshold: '0.00'
+    contractUsdtBalance: '0.00',
+    contractVgauBalance: '0',
+    kycThreshold: '0.00',
+    userTotalExchangeUsdtAmount: '0.00'
   })
 }
 

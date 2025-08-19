@@ -60,13 +60,13 @@ class ContractService {
     }
   }
 
-  // 获取VGAU代币余额
+  // 获取VGAU代币余额 - VGAU代币精度为0，不需要fromWei转换
   async getVGAUBalance(address = null) {
     try {
       this.checkInitialized()
       const targetAddress = address || this.currentAccount
       const balance = await this.vgauTokenContract.methods.balanceOf(targetAddress).call()
-      return this.web3.utils.fromWei(balance, 'ether')
+      return balance.toString()
     } catch (error) {
       console.error('❌ Failed to get VGAU balance:', error)
       return '0'
@@ -86,64 +86,55 @@ class ContractService {
     }
   }
 
-  // 获取VGAU总供应量
+  // 获取VGAU总供应量 - VGAU代币精度为0，不需要fromWei转换
   async getVGAUTotalSupply() {
     try {
       this.checkInitialized()
       const totalSupply = await this.vgauTokenContract.methods.totalSupply().call()
-      return this.web3.utils.fromWei(totalSupply, 'ether')
+      return totalSupply.toString()
     } catch (error) {
       console.error('❌ Failed to get VGAU total supply:', error)
       return '0'
     }
   }
 
-  // 获取当前金价
+  // 获取当前金价 - 返回价格对象
   async getCurrentGoldPrice() {
     try {
       this.checkInitialized()
-      const price = await this.vgauExchangeContract.methods.getCurrentGoldPrice().call()
-      return this.web3.utils.fromWei(price, 'ether')
+      const result = await this.vgauExchangeContract.methods.getCurrentGoldPrice().call()
+      return {
+        price: result.price,
+        roundId: result.roundId,
+        updatedAt: result.updatedAt
+      }
     } catch (error) {
       console.error('❌ Failed to get current gold price:', error)
+      return { price: '0', roundId: '0', updatedAt: '0' }
+    }
+  }
+
+  // 获取合约USDT余额
+  async getContractUSDTBalance() {
+    try {
+      this.checkInitialized()
+      const balance = await this.vgauExchangeContract.methods.getContractUSDTBalance().call()
+      return this.web3.utils.fromWei(balance, 'ether')
+    } catch (error) {
+      console.error('❌ Failed to get contract USDT balance:', error)
       return '0'
     }
   }
 
-  // 获取金库数量
-  async getGoldVaultQuantity() {
+  // 获取合约VGAU余额 - VGAU代币精度为0，不需要fromWei转换
+  async getContractVGAUBalance() {
     try {
       this.checkInitialized()
-      const quantity = await this.vgauExchangeContract.methods.getGoldVaultQuantity().call()
-      return this.web3.utils.fromWei(quantity, 'ether')
+      const balance = await this.vgauExchangeContract.methods.getContractVGAUBalance().call()
+      return balance.toString()
     } catch (error) {
-      console.error('❌ Failed to get gold vault quantity:', error)
+      console.error('❌ Failed to get contract VGAU balance:', error)
       return '0'
-    }
-  }
-
-  // 获取剩余数量
-  async getRemainingQuantity() {
-    try {
-      this.checkInitialized()
-      const quantity = await this.vgauExchangeContract.methods.getRemainingQuantity().call()
-      return this.web3.utils.fromWei(quantity, 'ether')
-    } catch (error) {
-      console.error('❌ Failed to get remaining quantity:', error)
-      return '0'
-    }
-  }
-
-  // 获取KYC状态
-  async getKYCStatus(address = null) {
-    try {
-      this.checkInitialized()
-      const targetAddress = address || this.currentAccount
-      const status = await this.vgauExchangeContract.methods.getKYCStatus(targetAddress).call()
-      return status
-    } catch (error) {
-      console.error('❌ Failed to get KYC status:', error)
-      return false
     }
   }
 
@@ -151,7 +142,7 @@ class ContractService {
   async getKYCThreshold() {
     try {
       this.checkInitialized()
-      const threshold = await this.vgauExchangeContract.methods.getKYCThreshold().call()
+      const threshold = await this.vgauExchangeContract.methods.kycThreshold().call()
       return this.web3.utils.fromWei(threshold, 'ether')
     } catch (error) {
       console.error('❌ Failed to get KYC threshold:', error)
@@ -159,12 +150,25 @@ class ContractService {
     }
   }
 
-  // 获取VGAU授权额度
+  // 获取用户总兑换USDT数量
+  async getUserTotalExchangeUsdtAmount(address = null) {
+    try {
+      this.checkInitialized()
+      const targetAddress = address || this.currentAccount
+      const amount = await this.vgauExchangeContract.methods.userTotalExchangeUsdtAmount(targetAddress).call()
+      return this.web3.utils.fromWei(amount, 'ether')
+    } catch (error) {
+      console.error('❌ Failed to get user total exchange USDT amount:', error)
+      return '0'
+    }
+  }
+
+  // 获取VGAU授权额度 - VGAU代币精度为0，不需要fromWei转换
   async getVGAUAllowance(owner, spender) {
     try {
       this.checkInitialized()
       const allowance = await this.vgauTokenContract.methods.allowance(owner, spender).call()
-      return this.web3.utils.fromWei(allowance, 'ether')
+      return allowance.toString()
     } catch (error) {
       console.error('❌ Failed to get VGAU allowance:', error)
       return '0'
@@ -183,17 +187,16 @@ class ContractService {
     }
   }
 
-  // 授权VGAU代币
+  // 授权VGAU代币 - VGAU代币精度为0，不需要toWei转换
   async approveVGAU(spender, amount) {
     try {
       this.checkInitialized()
-      const weiAmount = this.web3.utils.toWei(amount.toString(), 'ether')
       const gasEstimate = await this.vgauTokenContract.methods
-        .approve(spender, weiAmount)
+        .approve(spender, amount.toString())
         .estimateGas({ from: this.currentAccount })
       
       const result = await this.vgauTokenContract.methods
-        .approve(spender, weiAmount)
+        .approve(spender, amount.toString())
         .send({ 
           from: this.currentAccount,
           gas: Math.floor(gasEstimate * 1.2)
@@ -229,17 +232,17 @@ class ContractService {
     }
   }
 
-  // 兑换USDT到VGAU
-  async exchangeUSDTForVGAU(usdtAmount) {
+  // 兑换USDT到指定数量的VGAU - 修正函数名
+  async exchangeUsdtToExactVgau(vgauAmount) {
     try {
       this.checkInitialized()
-      const weiAmount = this.web3.utils.toWei(usdtAmount.toString(), 'ether')
+      // VGAU代币精度为0，不需要toWei转换
       const gasEstimate = await this.vgauExchangeContract.methods
-        .exchangeUSDTForVGAU(weiAmount)
+        .exchangeUsdtToExactVgau(vgauAmount.toString())
         .estimateGas({ from: this.currentAccount })
       
       const result = await this.vgauExchangeContract.methods
-        .exchangeUSDTForVGAU(weiAmount)
+        .exchangeUsdtToExactVgau(vgauAmount.toString())
         .send({ 
           from: this.currentAccount,
           gas: Math.floor(gasEstimate * 1.2)
@@ -247,22 +250,22 @@ class ContractService {
       
       return result
     } catch (error) {
-      console.error('❌ Failed to exchange USDT for VGAU:', error)
+      console.error('❌ Failed to exchange USDT to exact VGAU:', error)
       throw error
     }
   }
 
-  // 兑换VGAU到USDT
-  async exchangeVGAUForUSDT(vgauAmount) {
+  // 兑换VGAU到USDT - 修正函数名
+  async exchangeVgauToUsdt(vgauAmount) {
     try {
       this.checkInitialized()
-      const weiAmount = this.web3.utils.toWei(vgauAmount.toString(), 'ether')
+      // VGAU代币精度为0，不需要toWei转换
       const gasEstimate = await this.vgauExchangeContract.methods
-        .exchangeVGAUForUSDT(weiAmount)
+        .exchangeVgauToUsdt(vgauAmount.toString())
         .estimateGas({ from: this.currentAccount })
       
       const result = await this.vgauExchangeContract.methods
-        .exchangeVGAUForUSDT(weiAmount)
+        .exchangeVgauToUsdt(vgauAmount.toString())
         .send({ 
           from: this.currentAccount,
           gas: Math.floor(gasEstimate * 1.2)
@@ -270,8 +273,37 @@ class ContractService {
       
       return result
     } catch (error) {
-      console.error('❌ Failed to exchange VGAU for USDT:', error)
+      console.error('❌ Failed to exchange VGAU to USDT:', error)
       throw error
+    }
+  }
+
+  // 计算USDT能兑换多少VGAU
+  async getVGAUByExactUSDT(usdtAmount, pricePerOunce) {
+    try {
+      this.checkInitialized()
+      const weiAmount = this.web3.utils.toWei(usdtAmount.toString(), 'ether')
+      const result = await this.vgauExchangeContract.methods
+        .getVGAUByExactUSDT(weiAmount, pricePerOunce.toString())
+        .call()
+      return result.toString()
+    } catch (error) {
+      console.error('❌ Failed to calculate VGAU by exact USDT:', error)
+      return '0'
+    }
+  }
+
+  // 计算兑换VGAU需要的USDT数量
+  async getRequiredUSDTByVGAU(vgauAmount, pricePerOunce) {
+    try {
+      this.checkInitialized()
+      const result = await this.vgauExchangeContract.methods
+        .getRequiredUSDTByVGAU(vgauAmount.toString(), pricePerOunce.toString())
+        .call()
+      return this.web3.utils.fromWei(result, 'ether')
+    } catch (error) {
+      console.error('❌ Failed to calculate required USDT by VGAU:', error)
+      return '0'
     }
   }
 
@@ -285,42 +317,42 @@ class ContractService {
         usdtBalance,
         vgauTotalSupply,
         currentGoldPrice,
-        goldVaultQuantity,
-        remainingQuantity,
-        kycStatus,
-        kycThreshold
+        contractUsdtBalance,
+        contractVgauBalance,
+        kycThreshold,
+        userTotalExchangeUsdtAmount
       ] = await Promise.all([
         this.getVGAUBalance(),
         this.getUSDTBalance(),
         this.getVGAUTotalSupply(),
         this.getCurrentGoldPrice(),
-        this.getGoldVaultQuantity(),
-        this.getRemainingQuantity(),
-        this.getKYCStatus(),
-        this.getKYCThreshold()
+        this.getContractUSDTBalance(),
+        this.getContractVGAUBalance(),
+        this.getKYCThreshold(),
+        this.getUserTotalExchangeUsdtAmount()
       ])
 
       return {
-        vgauBalance: parseFloat(vgauBalance).toFixed(2),
+        vgauBalance: parseFloat(vgauBalance).toFixed(0),
         usdtBalance: parseFloat(usdtBalance).toFixed(2),
-        vgauTotalSupply: parseFloat(vgauTotalSupply).toFixed(2),
-        currentGoldPrice: parseFloat(currentGoldPrice).toFixed(2),
-        goldVaultQuantity: parseFloat(goldVaultQuantity).toFixed(2),
-        remainingQuantity: parseFloat(remainingQuantity).toFixed(2),
-        kycStatus,
-        kycThreshold: parseFloat(kycThreshold).toFixed(2)
+        vgauTotalSupply: parseFloat(vgauTotalSupply).toFixed(0),
+        currentGoldPrice: parseFloat(currentGoldPrice.price || 0).toFixed(2),
+        contractUsdtBalance: parseFloat(contractUsdtBalance).toFixed(2),
+        contractVgauBalance: parseFloat(contractVgauBalance).toFixed(0),
+        kycThreshold: parseFloat(kycThreshold).toFixed(2),
+        userTotalExchangeUsdtAmount: parseFloat(userTotalExchangeUsdtAmount).toFixed(2)
       }
     } catch (error) {
       console.error('❌ Failed to get all account data:', error)
       return {
-        vgauBalance: '0.00',
+        vgauBalance: '0',
         usdtBalance: '0.00',
-        vgauTotalSupply: '0.00',
+        vgauTotalSupply: '0',
         currentGoldPrice: '0.00',
-        goldVaultQuantity: '0.00',
-        remainingQuantity: '0.00',
-        kycStatus: false,
-        kycThreshold: '0.00'
+        contractUsdtBalance: '0.00',
+        contractVgauBalance: '0',
+        kycThreshold: '0.00',
+        userTotalExchangeUsdtAmount: '0.00'
       }
     }
   }

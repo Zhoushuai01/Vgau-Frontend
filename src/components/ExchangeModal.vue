@@ -169,44 +169,44 @@ const handleExchange = async () => {
       await contractService.initialize()
     }
     
-    if (exchangeDirection.value === 'usdt-to-vgau') {
-      // 检查USDT授权
-      const allowance = await contractService.getUSDTAllowance(
-        contractService.currentAccount,
-        contractService.vgauExchangeContract._address
-      )
-      
-      if (parseFloat(allowance) < inputAmount) {
-        // 需要授权
-        await contractService.approveUSDT(
-          contractService.vgauExchangeContract._address,
-          inputAmount
-        )
-      }
-      
-      // 执行兑换
-      const result = await contractService.exchangeUSDTForVGAU(inputAmount)
-      console.log('USDT to VGAU exchange successful:', result)
-      
-    } else {
-      // 检查VGAU授权
-      const allowance = await contractService.getVGAUAllowance(
-        contractService.currentAccount,
-        contractService.vgauExchangeContract._address
-      )
-      
-      if (parseFloat(allowance) < inputAmount) {
-        // 需要授权
-        await contractService.approveVGAU(
-          contractService.vgauExchangeContract._address,
-          inputAmount
-        )
-      }
-      
-      // 执行兑换
-      const result = await contractService.exchangeVGAUForUSDT(inputAmount)
-      console.log('VGAU to USDT exchange successful:', result)
-    }
+         if (exchangeDirection.value === 'usdt-to-vgau') {
+       // 检查USDT授权
+       const allowance = await contractService.getUSDTAllowance(
+         contractService.currentAccount,
+         contractService.vgauExchangeContract._address
+       )
+       
+       if (parseFloat(allowance) < inputAmount) {
+         // 需要授权
+         await contractService.approveUSDT(
+           contractService.vgauExchangeContract._address,
+           inputAmount
+         )
+       }
+       
+       // 执行兑换 - 使用正确的函数名和参数
+       const result = await contractService.exchangeUsdtToExactVgau(calculatedOutput.value)
+       console.log('USDT to VGAU exchange successful:', result)
+       
+     } else {
+       // 检查VGAU授权
+       const allowance = await contractService.getVGAUAllowance(
+         contractService.currentAccount,
+         contractService.vgauExchangeContract._address
+       )
+       
+       if (parseFloat(allowance) < inputAmount) {
+         // 需要授权
+         await contractService.approveVGAU(
+           contractService.vgauExchangeContract._address,
+           inputAmount
+         )
+       }
+       
+       // 执行兑换 - 使用正确的函数名
+       const result = await contractService.exchangeVgauToUsdt(inputAmount)
+       console.log('VGAU to USDT exchange successful:', result)
+     }
     
     // 触发成功事件
     emit('exchange-success', {
