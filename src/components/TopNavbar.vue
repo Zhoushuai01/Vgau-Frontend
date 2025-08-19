@@ -93,7 +93,7 @@
     
     <!-- 钱包连接弹窗 -->
     <WalletConnectModal 
-      :visible="showWalletConnectModal"
+      :isVisible="showWalletConnectModal"
       @close="handleWalletConnectModalClose"
       @wallet-connected="handleWalletConnectSuccess"
     />
@@ -222,7 +222,7 @@ const handleWalletConnectModalClose = () => {
 
 // 处理钱包连接成功
 const handleWalletConnectSuccess = (data) => {
-  const { address, walletType } = data
+  const { address, network } = data
   if (address) {
     // 更新钱包状态
     walletAddress.value = address
@@ -232,10 +232,12 @@ const handleWalletConnectSuccess = (data) => {
     setTimeout(() => {
       localStorage.setItem('walletAddress', address)
       localStorage.setItem('isWalletConnected', 'true')
-      localStorage.setItem('walletType', walletType)
+      if (network) {
+        localStorage.setItem('walletNetwork', JSON.stringify(network))
+      }
     }, 0)
     
-    console.log('钱包连接成功:', address, walletType)
+    console.log('钱包连接成功:', address, network)
   }
 }
 

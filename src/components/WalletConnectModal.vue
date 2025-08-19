@@ -1,123 +1,74 @@
 <template>
-  <div v-if="visible" class="wallet-connect-modal-overlay" @click="handleOverlayClick">
-    <div class="wallet-connect-modal" @click.stop>
+  <div class="wallet-connect-modal" v-if="isVisible">
+    <div class="modal-overlay" @click="closeModal"></div>
+    <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">Connect wallet</h3>
-        <button class="close-button" @click="handleClose">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M15 5L5 15M5 5L15 15" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <h2 class="modal-title">Connect Wallet</h2>
+        <button class="close-button" @click="closeModal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
       </div>
       
-      <div class="modal-content">
-        <div class="wallet-list">
-          <!-- MetaMask -->
-          <div 
-            v-if="detectedWallets.metamask" 
-            class="wallet-item" 
-            @click="connectWallet('metamask')"
-          >
-            <div class="wallet-icon metamask-icon">
-              <img 
-                v-if="walletIcons.metamask" 
-                :src="walletIcons.metamask" 
-                alt="MetaMask" 
-                class="wallet-icon-img"
-              />
-              <svg v-else width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <rect width="32" height="32" rx="8" fill="#E2761B"/>
-                <path d="M24.5 2L18 10.5L19.5 6L24.5 2Z" fill="#E4761B"/>
-                <path d="M7.5 2L13.8 10.6L12.5 6L7.5 2Z" fill="#E4761B"/>
-                <path d="M21 22.5L18.5 26L23.5 27.5L24.5 22.5H21Z" fill="#E4761B"/>
-                <path d="M2 22.5L3 27.5L8 26L5.5 22.5H2Z" fill="#E4761B"/>
-                <path d="M7.5 15L6 18L8.5 18.5L7.5 15Z" fill="#E4761B"/>
-                <path d="M23.5 15L22 18.5L24.5 18L23.5 15Z" fill="#E4761B"/>
-                <path d="M8 26L12 24L9 21.5L8 26Z" fill="#E4761B"/>
-                <path d="M20 24L24 26L23 21.5L20 24Z" fill="#E4761B"/>
-                <path d="M24 18L21 18.5L23.5 20.5L24 18Z" fill="#E4761B"/>
-                <path d="M8 18L8.5 20.5L11 18.5L8 18Z" fill="#E4761B"/>
-                <path d="M8 18L11 18.5L11 15L8 18Z" fill="#E4761B"/>
-                <path d="M21 18.5L24 18L23 15L21 18.5Z" fill="#E4761B"/>
-                <path d="M24 18L21 18.5L21 20.5L24 18Z" fill="#E4761B"/>
-                <path d="M8 18L8.5 20.5L8 18Z" fill="#E4761B"/>
-                <path d="M12 24L16 24L15 21L12 24Z" fill="#E4761B"/>
-                <path d="M16 24L20 24L19 21L16 24Z" fill="#E4761B"/>
-              </svg>
+      <div class="modal-body">
+        <!-- 当前网络状态显示 -->
+        <div class="current-network-info">
+          <span class="network-label">当前网络：</span>
+          <div class="current-network-badge">
+            <span class="network-name">{{ currentNetworkName || '检测中...' }}</span>
+          </div>
+          <div class="network-status">
+            <span class="status-indicator" :class="{ supported: isCurrentNetworkSupported, unsupported: !isCurrentNetworkSupported }">
+              {{ isCurrentNetworkSupported ? '支持' : '不支持' }}
+            </span>
             </div>
-            <span class="wallet-name">MetaMask</span>
           </div>
           
-          <!-- OKX Wallet -->
-          <div 
-            v-if="detectedWallets.okx" 
-            class="wallet-item" 
-            @click="connectWallet('okx')"
-          >
-            <div class="wallet-icon okx-icon">
-              <img 
-                v-if="walletIcons.okx" 
-                :src="walletIcons.okx" 
-                alt="OKX Wallet" 
-                class="wallet-icon-img"
-              />
-              <svg v-else width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <rect width="32" height="32" rx="8" fill="#000000"/>
-                <path d="M8 8L24 24M24 8L8 24" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-              </svg>
+        <!-- 连接状态显示 -->
+        <div v-if="isConnecting" class="connection-status">
+          <div class="status-spinner"></div>
+          <span class="status-text">{{ connectionStatus }}</span>
             </div>
-            <span class="wallet-name">OKX Wallet</span>
+
+        <!-- 错误消息显示 -->
+        <div v-if="errorMessage" class="error-message">
+          <span class="error-text">{{ errorMessage }}</span>
           </div>
           
-          <!-- WalletConnect -->
-          <div 
-            class="wallet-item" 
-            @click="connectWallet('walletconnect')"
+        <!-- 钱包连接按钮 -->
+        <div class="wallet-options">
+          <button 
+            class="wallet-button metamask-button" 
+            @click="connectMetaMask"
+            :disabled="isConnecting"
           >
-            <div class="wallet-icon walletconnect-icon">
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <rect width="32" height="32" rx="8" fill="#3B99FC"/>
-                <path d="M16 8C11.6 8 8 11.6 8 16C8 20.4 11.6 24 16 24C20.4 24 24 20.4 24 16C24 11.6 20.4 8 16 8ZM16 22C12.7 22 10 19.3 10 16C10 12.7 12.7 10 16 10C19.3 10 22 12.7 22 16C22 19.3 19.3 22 16 22Z" fill="#FFFFFF"/>
+            <div class="wallet-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 7V12L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <span class="wallet-name">WalletConnect</span>
-          </div>
-          
-          <!-- Coinbase Wallet -->
-          <div 
-            v-if="detectedWallets.coinbase" 
-            class="wallet-item" 
-            @click="connectWallet('coinbase')"
-          >
-            <div class="wallet-icon coinbase-icon">
-              <img 
-                v-if="walletIcons.coinbase" 
-                :src="walletIcons.coinbase" 
-                alt="Coinbase Wallet" 
-                class="wallet-icon-img"
-              />
-              <svg v-else width="32" height="32" viewBox="0 0 32 32" fill="none">
-                <rect width="32" height="32" rx="8" fill="#0052FF"/>
-                <path d="M16 8C11.6 8 8 11.6 8 16C8 20.4 11.6 24 16 24C20.4 24 24 20.4 24 16C24 11.6 20.4 8 16 8ZM16 22C12.7 22 10 19.3 10 16C10 12.7 12.7 10 16 10C19.3 10 22 12.7 22 16C22 19.3 19.3 22 16 22Z" fill="#FFFFFF"/>
-              </svg>
+            <div class="wallet-info">
+              <span class="wallet-name">MetaMask</span>
+              <span class="wallet-description">Connect to MetaMask wallet</span>
             </div>
-            <span class="wallet-name">Coinbase Wallet</span>
-          </div>
-          
-          <!-- 如果没有检测到钱包，显示安装提示 -->
-          <div v-if="!hasDetectedWallets" class="no-wallet-message">
-            <p>No wallet detected. Please install a wallet extension to continue.</p>
-            <div class="install-links">
-              <a href="https://metamask.io/" target="_blank" class="install-link">Install MetaMask</a>
-              <a href="https://www.okx.com/web3" target="_blank" class="install-link">Install OKX Wallet</a>
-            </div>
-          </div>
+          </button>
         </div>
         
+        <!-- 支持的网络信息 -->
         <div class="network-info">
-          <span class="network-label">Current Network：</span>
+          <span class="network-label">支持的网络：</span>
+          <div class="network-badges">
           <div class="network-badge">
             <span class="network-name">Arbitrum One</span>
+            </div>
+            <div class="network-badge">
+              <span class="network-name">Arbitrum Sepolia</span>
+            </div>
+          </div>
+          <div class="network-note">
+            <span class="note-text">应用会自动切换到Arbitrum One如果您在不支持的网络。</span>
           </div>
         </div>
       </div>
@@ -126,11 +77,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import web3Service from '../services/web3Service.js'
 
 // Props
 const props = defineProps({
-  visible: {
+  isVisible: {
     type: Boolean,
     default: false
   }
@@ -139,242 +91,262 @@ const props = defineProps({
 // Emits
 const emit = defineEmits(['close', 'wallet-connected'])
 
-// 检测到的钱包
-const detectedWallets = ref({
-  metamask: false,
-  okx: false,
-  coinbase: false
-})
+// 响应式数据
+const isConnecting = ref(false)
+const connectionStatus = ref('')
+const errorMessage = ref('')
+const currentNetworkName = ref('')
+const isCurrentNetworkSupported = ref(false)
 
-// 钱包图标
-const walletIcons = ref({
-  metamask: null,
-  okx: null,
-  coinbase: null
-})
-
-// 计算是否有检测到的钱包
-const hasDetectedWallets = computed(() => {
-  return Object.values(detectedWallets.value).some(wallet => wallet)
-})
-
-// 检测浏览器中已安装的钱包
-const detectWallets = () => {
-  // 检测 MetaMask
-  if (typeof window.ethereum !== 'undefined') {
-    // 检测 MetaMask
-    if (window.ethereum.isMetaMask) {
-      detectedWallets.value.metamask = true
-      getWalletIcon('metamask')
-    }
-    
-    // 检测 OKX Wallet
-    if (window.ethereum.isOkxWallet) {
-      detectedWallets.value.okx = true
-      getWalletIcon('okx')
-    }
-    
-    // 检测 Coinbase Wallet
-    if (window.ethereum.isCoinbaseWallet) {
-      detectedWallets.value.coinbase = true
-      getWalletIcon('coinbase')
-    }
-  }
-  
-  // 检测其他钱包提供者
-  if (window.okxwallet) {
-    detectedWallets.value.okx = true
-    getWalletIcon('okx')
-  }
-  
-  if (window.coinbaseWalletExtension) {
-    detectedWallets.value.coinbase = true
-    getWalletIcon('coinbase')
-  }
-  
-  // 如果没有检测到任何钱包，默认显示 MetaMask 和 WalletConnect
-  if (!Object.values(detectedWallets.value).some(wallet => wallet)) {
-    detectedWallets.value.metamask = true
-  }
-}
-
-// 获取钱包图标
-const getWalletIcon = (walletType) => {
-  try {
-    // 直接设置扩展图标URL，让浏览器处理加载
-    const iconUrl = getExtensionIcon(walletType)
-    if (iconUrl) {
-      walletIcons.value[walletType] = iconUrl
-    }
-  } catch (error) {
-    console.log(`Failed to get icon for ${walletType}:`, error)
-  }
-}
-
-// 获取扩展图标
-const getExtensionIcon = (walletType) => {
-  try {
-    // 尝试从扩展的 manifest 获取图标
-    const extensionIds = {
-      metamask: 'nkbihfbeogaeaoehlefnkodbefgpgknn',
-      okx: 'mcohilncbfahbmgdjkbpemcciiolgcge',
-      coinbase: 'hnfanknocfeofbddlgcijnmhnfnkdnaad'
-    }
-    
-    const extensionId = extensionIds[walletType]
-    if (extensionId) {
-      // 尝试不同的图标路径
-      const iconPaths = [
-        `chrome-extension://${extensionId}/images/icon-128.png`,
-        `chrome-extension://${extensionId}/images/icon-64.png`,
-        `chrome-extension://${extensionId}/images/icon-48.png`,
-        `chrome-extension://${extensionId}/images/icon-32.png`,
-        `chrome-extension://${extensionId}/images/icon-16.png`,
-        `chrome-extension://${extensionId}/icon-128.png`,
-        `chrome-extension://${extensionId}/icon-64.png`,
-        `chrome-extension://${extensionId}/icon-48.png`,
-        `chrome-extension://${extensionId}/icon-32.png`,
-        `chrome-extension://${extensionId}/icon-16.png`
-      ]
-      
-      // 返回第一个可能的路径，让浏览器处理  加载
-      return iconPaths[0]
-    }
-  } catch (error) {
-    console.log(`Failed to get extension icon for ${walletType}:`, error)
-  }
-  
-  return null
-}
-
-// 连接钱包
-const connectWallet = async (walletType) => {
-  try {
-    let provider = null
-    
-    switch (walletType) {
-      case 'metamask':
-        if (window.ethereum && window.ethereum.isMetaMask) {
-          provider = window.ethereum
-        } else {
-          // 如果没有检测到 MetaMask，引导用户安装
-          window.open('https://metamask.io/download/', '_blank')
-          return
-        }
-        break
-      case 'okx':
-        if (window.okxwallet) {
-          provider = window.okxwallet
-        } else if (window.ethereum && window.ethereum.isOkxWallet) {
-          provider = window.ethereum
-        } else {
-          window.open('https://www.okx.com/web3', '_blank')
-          return
-        }
-        break
-      case 'coinbase':
-        if (window.coinbaseWalletExtension) {
-          provider = window.coinbaseWalletExtension
-        } else if (window.ethereum && window.ethereum.isCoinbaseWallet) {
-          provider = window.ethereum
-        } else {
-          window.open('https://www.coinbase.com/wallet', '_blank')
-          return
-        }
-        break
-      case 'walletconnect':
-        // 这里可以集成 WalletConnect
-        console.log('WalletConnect integration needed')
-        return
-    }
-    
-    if (provider) {
-      // 直接使用Web3服务连接钱包
-      const web3Service = await import('../services/web3Service.js')
-      
-      // 初始化Web3
-      await web3Service.default.initialize(provider)
-      
-      // 获取账户
-      const accounts = await web3Service.default.requestAccounts()
-      if (accounts && accounts.length > 0) {
-        const address = accounts[0]
-        
-        // 发送连接成功事件
-        emit('wallet-connected', { 
-          address: address, 
-          walletType
-        })
-        
-        handleClose()
-      }
-    } else {
-      throw new Error(`Wallet ${walletType} not found`)
-    }
-  } catch (error) {
-    console.error('Failed to connect wallet:', error)
-    if (error.code === 4001) {
-      alert('User rejected the connection request')
-    } else {
-      alert(`Failed to connect ${walletType}: ${error.message}`)
-    }
-  }
-}
-
-// 处理关闭
-const handleClose = () => {
+// 关闭模态框
+const closeModal = () => {
   emit('close')
+  resetState()
 }
 
-// 处理遮罩点击
-const handleOverlayClick = () => {
-  handleClose()
+// 重置状态
+const resetState = () => {
+  isConnecting.value = false
+  connectionStatus.value = ''
+  errorMessage.value = ''
 }
 
-// 组件挂载时检测钱包
+// 检测当前网络
+const detectCurrentNetwork = async () => {
+  try {
+    if (window.ethereum) {
+      const networkId = await window.ethereum.request({ method: 'eth_chainId' })
+      const networkNames = {
+        '0x1': 'Ethereum Mainnet',
+        '0x3': 'Ropsten Testnet',
+        '0x4': 'Rinkeby Testnet',
+        '0x5': 'Goerli Testnet',
+        '0x2a': 'Kovan Testnet',
+        '0x38': 'BSC Mainnet',
+        '0x61': 'BSC Testnet',
+        '0x89': 'Polygon Mainnet',
+        '0x13881': 'Polygon Mumbai Testnet',
+        '0xa4b1': 'Arbitrum One',
+        '0x66eee': 'Arbitrum Sepolia'
+      }
+      
+      currentNetworkName.value = networkNames[networkId] || `Network ${parseInt(networkId, 16)}`
+      isCurrentNetworkSupported.value = networkId === '0xa4b1' || networkId === '0x66eee'
+      
+      console.log('🌐 检测到网络:', {
+        chainId: networkId,
+        name: currentNetworkName.value,
+        isSupported: isCurrentNetworkSupported.value
+      })
+    }
+  } catch (error) {
+    console.error('❌ 网络检测失败:', error)
+    currentNetworkName.value = '检测失败'
+    isCurrentNetworkSupported.value = false
+  }
+}
+
+// 连接MetaMask
+const connectMetaMask = async () => {
+  try {
+    resetState()
+    isConnecting.value = true
+    
+    // 检查MetaMask是否安装
+    if (!window.ethereum) {
+      throw new Error('MetaMask not installed. Please install MetaMask extension.')
+    }
+    
+    connectionStatus.value = '正在连接MetaMask...'
+    
+    // 检测当前网络
+    await detectCurrentNetwork()
+    
+    connectionStatus.value = '正在初始化Web3服务...'
+    
+    // 初始化Web3服务
+    await web3Service.initialize(window.ethereum)
+    
+    connectionStatus.value = '正在请求账户访问...'
+    
+    // 获取网络信息
+    const networkInfo = await web3Service.getCurrentNetworkInfo()
+    console.log('📊 最终网络信息:', networkInfo)
+    
+    connectionStatus.value = '钱包连接成功！'
+    
+    // 延迟一下显示成功状态
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    
+    // 触发连接成功事件
+        emit('wallet-connected', { 
+      address: web3Service.currentAccount,
+      network: networkInfo
+    })
+    
+    // 关闭模态框
+    closeModal()
+    
+  } catch (error) {
+    console.error('❌ 钱包连接失败:', error)
+    isConnecting.value = false
+    connectionStatus.value = ''
+    
+    // 处理不同类型的错误
+    let errorMsg = ''
+    
+    if (error.code === 4001) {
+      errorMsg = '用户拒绝了连接请求'
+    } else if (error.message.includes('MetaMask not installed')) {
+      errorMsg = '未检测到MetaMask，请安装MetaMask扩展'
+    } else if (error.message.includes('Unsupported network')) {
+      // 提取网络ID并显示具体信息
+      const networkMatch = error.message.match(/network: (\d+)/)
+      if (networkMatch) {
+        const networkId = parseInt(networkMatch[1])
+        const networkNames = {
+          1: 'Ethereum Mainnet',
+          3: 'Ropsten Testnet',
+          4: 'Rinkeby Testnet',
+          5: 'Goerli Testnet',
+          42: 'Kovan Testnet',
+          56: 'BSC Mainnet',
+          97: 'BSC Testnet',
+          137: 'Polygon Mainnet',
+          80001: 'Polygon Mumbai Testnet',
+          42161: 'Arbitrum One',
+          421614: 'Arbitrum Sepolia'
+        }
+        const networkName = networkNames[networkId] || `Network ${networkId}`
+        
+        // 检查是否是BSC测试链，如果是则显示不同的消息
+        if (networkId === 97 || networkId === '97') {
+          errorMsg = '网络检测错误，请刷新页面重试'
+        } else {
+          errorMsg = `当前网络 (${networkName}) 不支持。应用会自动切换到BSC测试链，请在钱包中批准网络切换。`
+        }
+      } else {
+        errorMsg = '网络不支持。应用会自动切换到BSC测试链，请在钱包中批准网络切换。'
+      }
+    } else if (error.message.includes('Failed to switch to supported network')) {
+      errorMsg = '请手动切换到BSC测试链网络后重试'
+    } else if (error.message.includes('Provider not available')) {
+      errorMsg = '钱包提供者不可用，请确保钱包已正确安装并解锁'
+    } else if (error.message.includes('No accounts found')) {
+      errorMsg = '未找到账户，请解锁钱包后重试'
+    } else {
+      errorMsg = error.message || '连接失败，请重试'
+    }
+    
+    errorMessage.value = errorMsg
+  }
+}
+
+// 监听模态框显示状态
+watch(() => props.isVisible, (newValue) => {
+  if (newValue) {
+    detectCurrentNetwork()
+  }
+})
+
+// 组件挂载时检测网络
 onMounted(() => {
-  detectWallets()
+  if (props.isVisible) {
+    detectCurrentNetwork()
+  }
 })
 </script>
 
 <style scoped>
-.wallet-connect-modal-overlay {
+.wallet-connect-modal {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10000;
-  animation: fadeIn 0.3s ease;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-.wallet-connect-modal {
-  background: #1A1A17;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
-  width: 380px;
-  max-width: 90vw;
-  animation: slideIn 0.3s ease;
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  /* animation: overlayFadeIn 0.3s ease-out; */
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalFadeIn 0.2s ease-out;
+  margin: auto;
+  /* 确保内容在容器中央 */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 24px 16px 24px;
+  padding: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .modal-title {
   font-family: 'Inter', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 20px;
-  line-height: 1.2;
   color: #FFFFFF;
   margin: 0;
 }
@@ -382,201 +354,253 @@ onMounted(() => {
 .close-button {
   background: none;
   border: none;
+  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
 }
 
 .close-button:hover {
   background: rgba(255, 255, 255, 0.1);
-}
-
-.modal-content {
-  padding: 24px;
-}
-
-.wallet-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.wallet-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.wallet-item:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 215, 0, 0.5);
-  transform: translateY(-1px);
-}
-
-.wallet-icon {
-  width: 51px;
-  height: 51px;
-  border-radius: 11px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  transition: transform 0.3s ease;
-}
-
-.wallet-icon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 11px;
-}
-
-.wallet-item:hover .wallet-icon {
-  transform: scale(1.05);
-}
-
-.metamask-icon {
-  background: rgba(226, 118, 27, 0.1);
-}
-
-.okx-icon {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-.walletconnect-icon {
-  background: rgba(59, 153, 252, 0.1);
-}
-
-.coinbase-icon {
-  background: rgba(0, 82, 255, 0.1);
-}
-
-.wallet-name {
-  font-family: 'Inter', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.21;
   color: #FFFFFF;
 }
 
-.no-wallet-message {
-  text-align: center;
+.modal-body {
   padding: 24px;
 }
 
-.no-wallet-message p {
-  font-family: 'Inter', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.7);
-  margin-bottom: 16px;
-}
-
-.install-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.install-link {
-  font-family: 'Inter', sans-serif;
-  font-weight: 500;
-  font-size: 14px;
-  color: #FFD700;
-  text-decoration: none;
-  padding: 8px 16px;
-  border: 1px solid #FFD700;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-}
-
-.install-link:hover {
-  background: #FFD700;
-  color: #000000;
-}
-
-.network-info {
+/* 当前网络状态样式 */
+.current-network-info {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .network-label {
   font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
+}
+
+.current-network-badge {
+  padding: 6px 12px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+}
+
+.network-name {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  color: #FFD700;
+}
+
+.network-status {
+  margin-left: auto;
+}
+
+.status-indicator {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.status-indicator.supported {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-indicator.unsupported {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* 连接状态样式 */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 12px;
+}
+
+.status-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-top: 2px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.status-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #3b82f6;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 错误消息样式 */
+.error-message {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+}
+
+.error-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #ef4444;
+  line-height: 1.5;
+}
+
+/* 钱包选项样式 */
+.wallet-options {
+  margin-bottom: 24px;
+}
+
+.wallet-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+
+.wallet-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 215, 0, 0.5);
+  transform: translateY(-2px);
+}
+
+.wallet-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.wallet-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 12px;
+  color: #FFD700;
+}
+
+.wallet-info {
+  flex: 1;
+  text-align: left;
+}
+
+.wallet-name {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.wallet-description {
+  display: block;
+  font-family: 'Inter', sans-serif;
   font-weight: 400;
   font-size: 14px;
-  line-height: 1.21;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 网络信息样式 */
+.network-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.network-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .network-badge {
   padding: 4px 8px;
   background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
   border-radius: 4px;
 }
 
-.network-name {
+.network-note {
+  margin-top: 4px;
+}
+
+.note-text {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 14px;
-  line-height: 1.21;
-  color: #FFD700;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* 响应式设计 */
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .wallet-connect-modal {
-    width: 95vw;
-    margin: 20px;
-  }
-  
-  .modal-header {
-    padding: 20px 20px 16px 20px;
+    padding: 10px;
   }
   
   .modal-content {
+    width: 100%;
+    max-width: none;
+  }
+  
+  .modal-header {
     padding: 20px;
   }
   
-  .wallet-item {
-    padding: 12px;
+  .modal-body {
+    padding: 20px;
   }
   
-  .wallet-icon {
-    width: 40px;
-    height: 40px;
+  .current-network-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .network-status {
+    margin-left: 0;
   }
 }
 </style> 
