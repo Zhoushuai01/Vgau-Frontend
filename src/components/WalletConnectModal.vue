@@ -60,15 +60,18 @@
         <div class="network-info">
           <span class="network-label">支持的网络：</span>
           <div class="network-badges">
-          <div class="network-badge">
-            <span class="network-name">Arbitrum One</span>
+            <div class="network-badge">
+              <span class="network-name">BSC Testnet</span>
+            </div>
+            <div class="network-badge">
+              <span class="network-name">Arbitrum One</span>
             </div>
             <div class="network-badge">
               <span class="network-name">Arbitrum Sepolia</span>
             </div>
           </div>
           <div class="network-note">
-            <span class="note-text">应用会自动切换到Arbitrum One如果您在不支持的网络。</span>
+            <span class="note-text">应用会自动切换到BSC测试链如果您在不支持的网络。</span>
           </div>
         </div>
       </div>
@@ -131,7 +134,8 @@ const detectCurrentNetwork = async () => {
       }
       
       currentNetworkName.value = networkNames[networkId] || `Network ${parseInt(networkId, 16)}`
-      isCurrentNetworkSupported.value = networkId === '0xa4b1' || networkId === '0x66eee'
+      // 更新支持的网络检查，包括BSC测试链
+      isCurrentNetworkSupported.value = networkId === '0x61' || networkId === '0xa4b1' || networkId === '0x66eee'
       
       console.log('🌐 检测到网络:', {
         chainId: networkId,
