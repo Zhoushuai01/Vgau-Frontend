@@ -183,6 +183,11 @@ const handleWalletClick = () => {
 const confirmDisconnectWallet = () => {
   try {
     console.log('🔌 开始断开钱包连接...')
+    console.log('弹窗状态 before:', showDisconnectConfirm.value)
+    
+    // 先关闭弹窗，避免阻塞UI
+    showDisconnectConfirm.value = false
+    console.log('弹窗状态 after close:', showDisconnectConfirm.value)
     
     // 调用web3Service断开连接
     web3Service.disconnect()
@@ -203,12 +208,16 @@ const confirmDisconnectWallet = () => {
     // 触发全局事件
     window.dispatchEvent(new CustomEvent('walletDisconnected'))
     
-    // 关闭确认弹窗
-    showDisconnectConfirm.value = false
+    // 强制更新DOM
+    nextTick(() => {
+      console.log('弹窗状态 after nextTick:', showDisconnectConfirm.value)
+    })
     
     console.log('✅ 钱包断开连接成功')
   } catch (error) {
     console.error('❌ 断开钱包连接失败:', error)
+    // 确保弹窗关闭
+    showDisconnectConfirm.value = false
   }
 }
 
@@ -276,20 +285,22 @@ const handleWalletConnectSuccess = (data) => {
 
 // 监听钱包断开连接事件
 const handleWalletDisconnected = () => {
+  console.log('🔄 处理钱包断开连接事件...')
+  
   // 立即更新状态，避免卡顿
   walletAddress.value = ''
   isWalletConnected.value = false
+  
+  // 确保弹窗关闭
+  showDisconnectConfirm.value = false
   
   // 异步清理本地存储，避免阻塞UI
   setTimeout(() => {
     localStorage.removeItem('walletAddress')
     localStorage.removeItem('isWalletConnected')
     localStorage.removeItem('walletType')
-    console.log('钱包断开连接')
+    console.log('钱包断开连接处理完成')
   }, 0)
-  
-  // 触发全局钱包断开连接事件
-  window.dispatchEvent(new CustomEvent('walletDisconnected'))
 }
 
 // 监听用户名更新事件
