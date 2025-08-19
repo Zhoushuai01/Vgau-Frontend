@@ -237,6 +237,11 @@ const handleWalletConnectSuccess = (data) => {
       }
     }, 0)
     
+    // 触发全局钱包连接成功事件
+    window.dispatchEvent(new CustomEvent('walletConnected', {
+      detail: { address, network }
+    }))
+    
     console.log('钱包连接成功:', address, network)
   }
 }
@@ -254,6 +259,9 @@ const handleWalletDisconnected = () => {
     localStorage.removeItem('walletType')
     console.log('钱包断开连接')
   }, 0)
+  
+  // 触发全局钱包断开连接事件
+  window.dispatchEvent(new CustomEvent('walletDisconnected'))
 }
 
 // 监听用户名更新事件

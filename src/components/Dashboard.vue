@@ -35,15 +35,15 @@
               <div class="assets-section">
                 <div class="asset-row">
                   <div class="asset-info">
-                    <span class="asset-label">points</span>
-                    <span class="asset-value gold">49854</span>
+                    <span class="asset-label">USDT</span>
+                    <span class="asset-value gold">{{ accountData.usdtBalance }}</span>
                   </div>
                 </div>
 
                 <div class="asset-row">
                   <div class="asset-info">
                     <span class="asset-label">VGAU</span>
-                    <span class="asset-value gold">1561</span>
+                    <span class="asset-value gold">{{ accountData.vgauBalance }}</span>
                   </div>
                 </div>
               </div>
@@ -76,9 +76,9 @@
                   </div>
                   
                   <div class="network-info">
-                    <span class="network-label">Current Network：</span>
+                    <span class="network-label">Current Network:</span>
                     <div class="network-badge">
-                      <span class="network-name">Arbitrum One</span>
+                      <span class="network-name">BSC Testnet</span>
                     </div>
                   </div>
                 </div>
@@ -101,8 +101,8 @@
                 </div>
               </div>
               
-              <button class="redeem-button">
-                <span class="button-text">Redeem Now</span>
+              <button class="redeem-button" @click="showExchangeModal = true">
+                <span class="button-text">Exchange Now</span>
               </button>
             </div>
           </div>
@@ -123,7 +123,7 @@
               <span class="card-title">Platform Market Price</span>
             </div>
             <div class="card-value">
-              <span class="value-number">11</span>
+              <span class="value-number">{{ accountData.currentGoldPrice }}</span>
               <span class="value-unit">g/USDT</span>
             </div>
           </div>
@@ -136,7 +136,7 @@
               <span class="card-title">Current Gold Rate</span>
             </div>
             <div class="card-value">
-              <span class="value-number">11</span>
+              <span class="value-number">{{ accountData.currentGoldPrice }}</span>
               <span class="value-unit">g/USDT</span>
             </div>
           </div>
@@ -149,7 +149,7 @@
               <span class="card-title">Gold Vault Quantity</span>
             </div>
             <div class="card-value">
-              <span class="value-number">11</span>
+              <span class="value-number">{{ accountData.goldVaultQuantity }}</span>
               <span class="value-unit">g</span>
             </div>
           </div>
@@ -279,20 +279,47 @@
     
     <!-- 底部导航 -->
     <BottomNavbar />
+    
+    <!-- 兑换模态框 -->
+    <ExchangeModal
+      :isVisible="showExchangeModal"
+      :accountData="accountData"
+      @close="showExchangeModal = false"
+      @exchange-success="handleExchangeSuccess"
+    />
   </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { onMounted } from 'vue'
+import { onMounted, ref, reactive } from 'vue'
 import TopNavbar from './TopNavbar.vue'
 import BottomNavbar from './BottomNavbar.vue'
+import ExchangeModal from './ExchangeModal.vue'
 import { useScrollMemory } from '../utils/scrollMemory.js'
+import contractService from '../services/contractService.js'
+import web3Service from '../services/web3Service.js'
 
 const router = useRouter()
 
 // 使用滚动位置记忆功能
 const { scrollToTop, scrollToBottom, scrollToPosition, getCurrentScrollPosition, clearScrollPosition } = useScrollMemory('dashboard')
+
+// 响应式数据
+const accountData = reactive({
+  vgauBalance: '0.00',
+  usdtBalance: '0.00',
+  vgauTotalSupply: '0.00',
+  currentGoldPrice: '0.00',
+  goldVaultQuantity: '0.00',
+  remainingQuantity: '0.00',
+  kycStatus: false,
+  kycThreshold: '0.00'
+})
+
+const isLoading = ref(false)
+const isWalletConnected = ref(false)
+const showExchangeModal = ref(false)
 
 // 处理导航事件
 const handleAccountSettings = () => {
@@ -336,6 +363,21 @@ onMounted(() => {
   
   // 监听断开钱包连接事件（用于测试）
   window.addEventListener('walletDisconnected', handleDisconnectWallet)
+  
+  // 监听钱包连接成功事件
+  window.addEventListener('walletConnected', handleWalletConnected)
+  
+  // 监听钱包断开连接事件
+  window.addEventListener('walletDisconnected', handleWalletDisconnected)
+  
+  // 检查是否已经连接钱包
+  if (web3Service.isConnected()) {
+    isWalletConnected.value = true
+    loadContractData()
+  }
+  
+  // 启动数据定期刷新
+  startDataRefresh()
 })
 
 // 处理连接钱包事件（测试功能）
@@ -362,6 +404,88 @@ const handleDisconnectWallet = () => {
   window.dispatchEvent(new CustomEvent('walletDisconnected'))
   
   console.log('钱包断开连接成功')
+}
+
+// 加载合约数据
+const loadContractData = async () => {
+  try {
+    if (!web3Service.isConnected()) {
+      console.log('Wallet not connected, skipping contract data load')
+      return
+    }
+
+    isLoading.value = true
+    console.log('🔄 Loading contract data...')
+
+    // 初始化合约服务
+    await contractService.initialize(web3Service.web3, web3Service.currentAccount)
+
+    // 获取所有账户数据
+    const data = await contractService.getAllAccountData()
+    
+    // 更新响应式数据
+    Object.assign(accountData, data)
+    
+    console.log('✅ Contract data loaded successfully:', data)
+  } catch (error) {
+    console.error('❌ Failed to load contract data:', error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// 处理钱包连接成功事件
+const handleWalletConnected = async (event) => {
+  try {
+    console.log('🎉 Wallet connected, loading contract data...')
+    isWalletConnected.value = true
+    
+    // 等待一下确保web3Service已经初始化
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    
+    // 加载合约数据
+    await loadContractData()
+  } catch (error) {
+    console.error('❌ Failed to handle wallet connection:', error)
+  }
+}
+
+// 处理钱包断开连接事件
+const handleWalletDisconnected = () => {
+  console.log('🔌 Wallet disconnected, clearing data...')
+  isWalletConnected.value = false
+  
+  // 清空数据
+  Object.assign(accountData, {
+    vgauBalance: '0.00',
+    usdtBalance: '0.00',
+    vgauTotalSupply: '0.00',
+    currentGoldPrice: '0.00',
+    goldVaultQuantity: '0.00',
+    remainingQuantity: '0.00',
+    kycStatus: false,
+    kycThreshold: '0.00'
+  })
+}
+
+// 定期刷新数据
+const startDataRefresh = () => {
+  setInterval(async () => {
+    if (isWalletConnected.value && web3Service.isConnected()) {
+      await loadContractData()
+    }
+  }, 30000) // 每30秒刷新一次
+}
+
+// 处理兑换成功
+const handleExchangeSuccess = async (data) => {
+  console.log('Exchange successful:', data)
+  
+  // 刷新合约数据
+  await loadContractData()
+  
+  // 显示成功消息
+  alert(`Exchange successful! You received ${data.output} ${data.direction === 'usdt-to-vgau' ? 'VGAU' : 'USDT'}`)
 }
 </script>
 
