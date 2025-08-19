@@ -258,6 +258,11 @@ const handleSignIn = async () => {
       errorMessage = error.message
     }
     
+    // 特别处理服务端未启动的情况
+    if (error.code === 'NETWORK_TIMEOUT' || error.code === 'NETWORK_ERROR') {
+      errorMessage = '无法连接到服务器，请确保后端服务已启动 '
+    }
+    
     alert(errorMessage)
   }
 }
@@ -581,7 +586,8 @@ const handle2FAPartialSuccess = (result) => {
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.3) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 .form-input:focus {
@@ -594,7 +600,8 @@ const handle2FAPartialSuccess = (result) => {
 }
 
 .form-input:focus::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.3) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 .form-input:hover {
@@ -619,6 +626,15 @@ const handle2FAPartialSuccess = (result) => {
   border: none !important;
   outline: none !important;
   transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* 确保自动填充时placeholder仍然半透明 */
+.form-input:-webkit-autofill::placeholder,
+.form-input:-webkit-autofill:hover::placeholder,
+.form-input:-webkit-autofill:focus::placeholder,
+.form-input:-webkit-autofill:active::placeholder {
+  color: rgba(255, 255, 255, 0.3) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 /* 处理Firefox自动填充样式 */

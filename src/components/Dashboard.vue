@@ -330,7 +330,39 @@ onMounted(() => {
     // 清除标志
     sessionStorage.removeItem('fromLogin')
   }
+  
+  // 监听连接钱包事件（用于测试）
+  window.addEventListener('connectWallet', handleConnectWallet)
+  
+  // 监听断开钱包连接事件（用于测试）
+  window.addEventListener('walletDisconnected', handleDisconnectWallet)
 })
+
+// 处理连接钱包事件（测试功能）
+const handleConnectWallet = () => {
+  // 模拟钱包连接过程
+  console.log('开始连接钱包...')
+  
+  // 立即生成一个模拟的钱包地址，无延迟
+  const mockAddress = '0x' + Math.random().toString(16).substring(2, 42)
+  
+  // 立即触发钱包连接成功事件
+  window.dispatchEvent(new CustomEvent('walletConnected', {
+    detail: { address: mockAddress }
+  }))
+  
+  console.log('钱包连接成功，地址:', mockAddress)
+}
+
+// 处理断开钱包连接事件（测试功能）
+const handleDisconnectWallet = () => {
+  console.log('断开钱包连接...')
+  
+  // 立即触发钱包断开连接事件，避免延迟
+  window.dispatchEvent(new CustomEvent('walletDisconnected'))
+  
+  console.log('钱包断开连接成功')
+}
 </script>
 
 <style scoped>

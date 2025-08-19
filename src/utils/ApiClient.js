@@ -156,7 +156,8 @@ function generateRequestId() {
  */
 class ApiResponse {
     constructor(response) {
-        this.success = response.data?.success !== undefined ? response.data.success : true;
+        // 修复：当没有明确的success字段时，应该默认为false而不是true
+        this.success = response.data?.success !== undefined ? response.data.success : false;
         this.data = response.data?.data !== undefined ? response.data.data : response.data;
         this.message = response.data?.message || '请求成功';
         this.code = response.data?.code || 0;
@@ -212,6 +213,8 @@ export const api = {
             const response = await ApiClient.post(url, data, config);
             return new ApiResponse(response);
         } catch (error) {
+            // 确保网络错误能够正确传播，不被ApiResponse包装
+            console.error('❌ POST请求失败:', error);
             throw error;
         }
     },

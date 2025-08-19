@@ -26,8 +26,8 @@
           </button>
           
           <div class="wallet-info">
-            <div class="wallet-frame">
-              <span class="wallet-text">Wallet：0sdwd...</span>
+            <div class="wallet-frame" @click="handleWalletClick">
+              <span class="wallet-text">{{ walletDisplayText }}</span>
             </div>
           </div>
           
@@ -72,18 +72,54 @@
         </div>
       </div>
     </div>
+    
+    <!-- 断开连接确认弹窗 -->
+    <div v-if="showDisconnectConfirm" class="confirm-modal-overlay" @click="cancelDisconnectWallet">
+      <div class="confirm-modal" @click.stop>
+        <div class="modal-content">
+          <h3 class="modal-title">Disconnect Wallet</h3>
+          <p class="modal-message">Are you sure you want to disconnect the current wallet?</p>
+          <div class="modal-actions">
+            <button class="modal-button cancel-button" @click="cancelDisconnectWallet">
+              Cancel
+            </button>
+            <button class="modal-button confirm-button" @click="confirmDisconnectWallet">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 钱包连接弹窗 -->
+    <WalletConnectModal 
+      :visible="showWalletConnectModal"
+      @close="handleWalletConnectModalClose"
+      @wallet-connected="handleWalletConnectSuccess"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+import WalletConnectModal from './WalletConnectModal.vue'
 
 // 响应式数据
 const showLanguageDropdown = ref(false)
 const route = useRoute()
 const languageButton = ref(null)
 const userName = ref('User name') // 添加用户名状态
+
+// 钱包相关状态
+const walletAddress = ref('')
+const isWalletConnected = ref(false)
+
+// 确认弹窗状态
+const showDisconnectConfirm = ref(false)
+
+// 钱包连接弹窗状态
+const showWalletConnectModal = ref(false)
 
 // 计算当前页面
 const currentPage = computed(() => {
@@ -95,12 +131,127 @@ const currentPage = computed(() => {
   return ''
 })
 
+// 计算钱包显示文本
+const walletDisplayText = computed(() => {
+  if (!isWalletConnected.value || !walletAddress.value) {
+    return 'Connect Wallet'
+  }
+  
+  // 显示前5位，其余用...替代
+  const address = walletAddress.value
+  if (address.length <= 5) {
+    return `Wallet: ${address}`
+  }
+  return `Wallet: ${address.substring(0, 5)}...`
+})
+
 // 加载用户名
 const loadUserName = () => {
   const savedUserName = localStorage.getItem('userName')
   if (savedUserName && savedUserName.trim()) {
     userName.value = savedUserName
   }
+}
+
+// 加载钱包状态
+const loadWalletState = () => {
+  const savedWalletAddress = localStorage.getItem('walletAddress')
+  const savedWalletConnected = localStorage.getItem('isWalletConnected')
+  
+  if (savedWalletAddress && savedWalletConnected === 'true') {
+    walletAddress.value = savedWalletAddress
+    isWalletConnected.value = true
+  }
+}
+
+// 处理钱包点击事件
+const handleWalletClick = () => {
+  if (!isWalletConnected.value) {
+    // 如果钱包未连接，显示钱包连接弹窗
+    showWalletConnectModal.value = true
+    console.log('显示钱包连接弹窗')
+  } else {
+    // 如果钱包已连接，显示确认弹窗
+    showDisconnectConfirm.value = true
+    console.log('显示断开连接确认弹窗')
+  }
+}
+
+// 确认断开钱包连接
+const confirmDisconnectWallet = () => {
+  showDisconnectConfirm.value = false
+  window.dispatchEvent(new CustomEvent('walletDisconnected'))
+  console.log('用户确认断开钱包连接')
+}
+
+// 取消断开钱包连接
+const cancelDisconnectWallet = () => {
+  showDisconnectConfirm.value = false
+  console.log('用户取消断开钱包连接')
+}
+
+// 处理键盘事件
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && showDisconnectConfirm.value) {
+    cancelDisconnectWallet()
+  }
+}
+
+// 监听钱包连接事件
+const handleWalletConnected = (event) => {
+  const { address } = event.detail
+  if (address) {
+    // 立即更新状态，无延迟
+    walletAddress.value = address
+    isWalletConnected.value = true
+    
+    // 异步保存到本地存储，避免阻塞UI
+    setTimeout(() => {
+      localStorage.setItem('walletAddress', address)
+      localStorage.setItem('isWalletConnected', 'true')
+    }, 0)
+    
+    console.log('钱包连接成功:', address)
+  }
+}
+
+// 处理钱包连接弹窗关闭
+const handleWalletConnectModalClose = () => {
+  showWalletConnectModal.value = false
+}
+
+// 处理钱包连接成功
+const handleWalletConnectSuccess = (data) => {
+  const { address, walletType } = data
+  if (address) {
+    // 更新钱包状态
+    walletAddress.value = address
+    isWalletConnected.value = true
+    
+    // 异步保存到本地存储
+    setTimeout(() => {
+      localStorage.setItem('walletAddress', address)
+      localStorage.setItem('isWalletConnected', 'true')
+      localStorage.setItem('walletType', walletType)
+    }, 0)
+    
+    console.log('钱包连接成功:', address, walletType)
+  }
+}
+
+// 监听钱包断开连接事件
+const handleWalletDisconnected = () => {
+  // 立即更新状态，避免卡顿
+  walletAddress.value = ''
+  isWalletConnected.value = false
+  
+  // 异步清理本地存储，避免阻塞UI
+  setTimeout(() => {
+    localStorage.removeItem('walletAddress')
+    localStorage.removeItem('isWalletConnected')
+    localStorage.removeItem('walletType')
+    console.log('钱包断开连接')
+  }, 0)
 }
 
 // 监听用户名更新事件
@@ -174,13 +325,28 @@ onMounted(() => {
   // 加载用户名
   loadUserName()
   
+  // 加载钱包状态
+  loadWalletState()
+  
   // 监听用户名更新事件
   window.addEventListener('userNameUpdated', handleUserNameUpdate)
+  
+  // 监听钱包连接事件
+  window.addEventListener('walletConnected', handleWalletConnected)
+  
+  // 监听钱包断开连接事件
+  window.addEventListener('walletDisconnected', handleWalletDisconnected)
+  
+  // 监听键盘事件
+  window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   // 清理事件监听器
   window.removeEventListener('userNameUpdated', handleUserNameUpdate)
+  window.removeEventListener('walletConnected', handleWalletConnected)
+  window.removeEventListener('walletDisconnected', handleWalletDisconnected)
+  window.removeEventListener('keydown', handleKeydown)
 })
 
 
@@ -249,7 +415,17 @@ defineEmits(['account-settings', 'transaction', 'user-name', 'logout'])
   border: 1px solid #FFFFFF;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
+
+.wallet-frame:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #FFD700;
+  transform: translateY(-1px);
+}
+
+
 
 .wallet-text {
   font-family: 'Inter', sans-serif;
@@ -426,6 +602,116 @@ defineEmits(['account-settings', 'transaction', 'user-name', 'logout'])
 @media (max-width: 768px) {
   .navbar-content {
     padding: 0 20px;
+  }
+}
+
+/* 确认弹窗样式 */
+.confirm-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease;
+}
+
+.confirm-modal {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  backdrop-filter: blur(50px);
+  padding: 32px;
+  max-width: 400px;
+  width: 90%;
+  animation: slideIn 0.3s ease;
+}
+
+.modal-content {
+  text-align: center;
+}
+
+.modal-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+}
+
+.modal-message {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 32px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.modal-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.cancel-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.cancel-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.confirm-button {
+  background: linear-gradient(90deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.confirm-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 </style> 

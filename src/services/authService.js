@@ -233,6 +233,15 @@ class AuthService {
             };
         }
         
+        // 检查是否是网络错误（ApiResponse包装的错误）
+        if (loginResponse.originalError) {
+            console.log('❌ 检测到网络错误:', loginResponse.originalError);
+            return {
+                success: false,
+                message: loginResponse.originalError.message || '网络连接失败，请检查后端服务是否启动'
+            };
+        }
+        
         // 从ApiResponse对象中获取数据
         const success = loginResponse.success;
         const message = loginResponse.message;
