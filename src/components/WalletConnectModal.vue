@@ -56,18 +56,7 @@
           </button>
         </div>
         
-        <!-- 支持的网络信息 -->
-        <div class="network-info">
-          <span class="network-label">支持的网络：</span>
-          <div class="network-badges">
-            <div class="network-badge">
-              <span class="network-name">BSC Testnet</span>
-            </div>
-          </div>
-          <div class="network-note">
-            <span class="note-text">应用会自动切换到BSC测试链如果您在不支持的网络。</span>
-          </div>
-        </div>
+
       </div>
     </div>
   </div>
