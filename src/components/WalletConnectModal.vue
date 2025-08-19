@@ -63,12 +63,6 @@
             <div class="network-badge">
               <span class="network-name">BSC Testnet</span>
             </div>
-            <div class="network-badge">
-              <span class="network-name">Arbitrum One</span>
-            </div>
-            <div class="network-badge">
-              <span class="network-name">Arbitrum Sepolia</span>
-            </div>
           </div>
           <div class="network-note">
             <span class="note-text">应用会自动切换到BSC测试链如果您在不支持的网络。</span>
@@ -134,8 +128,8 @@ const detectCurrentNetwork = async () => {
       }
       
       currentNetworkName.value = networkNames[networkId] || `Network ${parseInt(networkId, 16)}`
-      // 更新支持的网络检查，包括BSC测试链
-      isCurrentNetworkSupported.value = networkId === '0x61' || networkId === '0xa4b1' || networkId === '0x66eee'
+      // 只支持BSC测试链
+      isCurrentNetworkSupported.value = networkId === '0x61'
       
       console.log('🌐 检测到网络:', {
         chainId: networkId,
@@ -227,10 +221,10 @@ const connectMetaMask = async () => {
         if (networkId === 97 || networkId === '97') {
           errorMsg = '网络检测错误，请刷新页面重试'
         } else {
-          errorMsg = `当前网络 (${networkName}) 不支持。应用会自动切换到BSC测试链，请在钱包中批准网络切换。`
+          errorMsg = `当前网络 (${networkName}) 不支持。应用只支持BSC测试链，请切换到BSC测试链后重试。`
         }
       } else {
-        errorMsg = '网络不支持。应用会自动切换到BSC测试链，请在钱包中批准网络切换。'
+        errorMsg = '网络不支持。应用只支持BSC测试链，请切换到BSC测试链后重试。'
       }
     } else if (error.message.includes('Failed to switch to supported network')) {
       errorMsg = '请手动切换到BSC测试链网络后重试'

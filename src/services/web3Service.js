@@ -220,9 +220,7 @@ class Web3Service {
       56: 'BSC Mainnet',
       97: 'BSC Testnet',
       137: 'Polygon Mainnet',
-      80001: 'Polygon Mumbai Testnet',
-      42161: 'Arbitrum One',
-      421614: 'Arbitrum Sepolia'
+      80001: 'Polygon Mumbai Testnet'
     }
     
     return commonNetworks[networkId] || `Network ${networkId}`

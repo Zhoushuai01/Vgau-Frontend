@@ -13,42 +13,12 @@ export const NETWORKS = {
     },
     blockExplorerUrls: ['https://testnet.bscscan.com'],
     iconUrl: 'https://bscscan.com/assets/svg/logos/logo-bscscan.svg'
-  },
-  ARBITRUM_ONE: {
-    id: 42161,
-    name: 'Arbitrum One',
-    rpcUrl: 'https://arb1.arbitrum.io/rpc',
-    explorer: 'https://arbiscan.io',
-    chainId: '0xa4b1',
-    nativeCurrency: {
-      name: 'Ether',
-      symbol: 'ETH',
-      decimals: 18
-    },
-    blockExplorerUrls: ['https://arbiscan.io'],
-    iconUrl: 'https://arbitrum.io/static/media/logo.2b9c8c8c.svg'
-  },
-  ARBITRUM_SEPOLIA: {
-    id: 421614,
-    name: 'Arbitrum Sepolia',
-    rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc',
-    explorer: 'https://sepolia.arbiscan.io',
-    chainId: '0x66eee',
-    nativeCurrency: {
-      name: 'Ether',
-      symbol: 'ETH',
-      decimals: 18
-    },
-    blockExplorerUrls: ['https://sepolia.arbiscan.io'],
-    iconUrl: 'https://arbitrum.io/static/media/logo.2b9c8c8c.svg'
   }
 }
 
 // 支持的网络列表
 export const SUPPORTED_NETWORKS = [
-  NETWORKS.BSC_TESTNET,
-  NETWORKS.ARBITRUM_ONE,
-  NETWORKS.ARBITRUM_SEPOLIA
+  NETWORKS.BSC_TESTNET
 ]
 
 // 默认网络
