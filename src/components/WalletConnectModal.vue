@@ -162,11 +162,8 @@ const connectMetaMask = async () => {
     
     connectionStatus.value = 'Wallet connected successfully!'
     
-    // 延迟一下显示成功状态
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
     // 触发连接成功事件
-        emit('wallet-connected', { 
+    emit('wallet-connected', { 
       address: web3Service.currentAccount,
       network: networkInfo
     })
