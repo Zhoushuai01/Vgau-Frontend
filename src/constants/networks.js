@@ -68,9 +68,8 @@ export function getNetworkByChainId(chainId) {
 export function isNetworkSupported(id) {
   // 确保id是数字类型进行比较
   const numericId = typeof id === 'string' ? parseInt(id, 10) : id
-  console.log('Checking network support for ID:', numericId, 'Type:', typeof numericId)
   const isSupported = SUPPORTED_NETWORKS.some(network => network.id === numericId)
-  console.log('Is supported:', isSupported, 'Supported networks:', SUPPORTED_NETWORKS.map(n => n.id))
+  console.log('Checking network support for ID:', numericId, 'Type:', typeof numericId, 'Supported:', isSupported)
   return isSupported
 }
 

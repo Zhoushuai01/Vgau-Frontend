@@ -69,9 +69,12 @@ class Web3Service {
   // 检测当前网络
   async detectCurrentNetwork() {
     try {
-      // 获取网络ID和链ID
-      this.networkId = await this.web3.eth.net.getId()
+      // 使用MetaMask的net_version方法获取网络ID，这样更一致
+      this.networkId = await this.provider.request({ method: 'net_version' })
       this.chainId = await this.provider.request({ method: 'eth_chainId' })
+      
+      // 确保networkId是数字类型
+      this.networkId = parseInt(this.networkId, 10)
       
       console.log('🌐 网络检测结果:', {
         networkId: this.networkId,
@@ -95,11 +98,9 @@ class Web3Service {
   isCurrentNetworkSupported() {
     if (!this.networkId) return false
     
-    // 确保网络ID是数字类型
-    const numericNetworkId = typeof this.networkId === 'string' ? parseInt(this.networkId, 10) : this.networkId
-    
-    const isSupported = SUPPORTED_NETWORKS.some(network => network.id === numericNetworkId)
-    console.log(`🔍 网络支持检查: ${numericNetworkId} -> ${isSupported ? '支持' : '不支持'}`)
+    const isSupported = SUPPORTED_NETWORKS.some(network => network.id === this.networkId)
+    console.log(`🔍 网络支持检查: ${this.networkId} -> ${isSupported ? '支持' : '不支持'}`)
+    console.log(`   支持的网络IDs: ${SUPPORTED_NETWORKS.map(n => n.id)}`)
     
     return isSupported
   }
