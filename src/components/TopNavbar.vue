@@ -104,6 +104,8 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import WalletConnectModal from './WalletConnectModal.vue'
+import web3Service from '../services/web3Service.js'
+import contractService from '../services/contractService.js'
 
 // 响应式数据
 const showLanguageDropdown = ref(false)
@@ -179,9 +181,35 @@ const handleWalletClick = () => {
 
 // 确认断开钱包连接
 const confirmDisconnectWallet = () => {
-  showDisconnectConfirm.value = false
-  window.dispatchEvent(new CustomEvent('walletDisconnected'))
-  console.log('用户确认断开钱包连接')
+  try {
+    console.log('🔌 开始断开钱包连接...')
+    
+    // 调用web3Service断开连接
+    web3Service.disconnect()
+    
+    // 重置合约服务
+    contractService.reset()
+    
+    // 立即更新状态
+    walletAddress.value = ''
+    isWalletConnected.value = false
+    
+    // 清理本地存储
+    localStorage.removeItem('walletAddress')
+    localStorage.removeItem('isWalletConnected')
+    localStorage.removeItem('walletNetwork')
+    localStorage.removeItem('walletType')
+    
+    // 触发全局事件
+    window.dispatchEvent(new CustomEvent('walletDisconnected'))
+    
+    // 关闭确认弹窗
+    showDisconnectConfirm.value = false
+    
+    console.log('✅ 钱包断开连接成功')
+  } catch (error) {
+    console.error('❌ 断开钱包连接失败:', error)
+  }
 }
 
 // 取消断开钱包连接

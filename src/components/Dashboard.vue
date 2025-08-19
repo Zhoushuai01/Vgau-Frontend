@@ -418,7 +418,7 @@ const loadContractData = async () => {
     console.log('🔄 Loading contract data...')
 
     // 初始化合约服务
-    await contractService.initialize(web3Service.web3, web3Service.currentAccount)
+    await contractService.initialize()
 
     // 获取所有账户数据
     const data = await contractService.getAllAccountData()

@@ -164,6 +164,11 @@ const handleExchange = async () => {
     
     const inputAmount = parseFloat(amount.value)
     
+    // 确保合约服务已初始化
+    if (!contractService.isInitialized) {
+      await contractService.initialize()
+    }
+    
     if (exchangeDirection.value === 'usdt-to-vgau') {
       // 检查USDT授权
       const allowance = await contractService.getUSDTAllowance(
