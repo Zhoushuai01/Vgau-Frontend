@@ -3,7 +3,7 @@
     <div class="modal-overlay" @click="closeModal"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">Connect Wallet</h2>
+        <h2 class="modal-title">连接钱包</h2>
         <button class="close-button" @click="closeModal">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,7 +51,7 @@
             </div>
             <div class="wallet-info">
               <span class="wallet-name">MetaMask</span>
-              <span class="wallet-description">Connect to MetaMask wallet</span>
+              <span class="wallet-description">连接到MetaMask钱包</span>
             </div>
           </button>
         </div>
