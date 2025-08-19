@@ -3,7 +3,7 @@
     <div class="modal-overlay" @click="closeModal"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">连接钱包</h2>
+        <h2 class="modal-title">Connect Wallet</h2>
         <button class="close-button" @click="closeModal">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -14,13 +14,13 @@
       <div class="modal-body">
         <!-- 当前网络状态显示 -->
         <div class="current-network-info">
-          <span class="network-label">当前网络：</span>
+          <span class="network-label">Current Network:</span>
           <div class="current-network-badge">
-            <span class="network-name">{{ currentNetworkName || '检测中...' }}</span>
+            <span class="network-name">{{ currentNetworkName || 'Detecting...' }}</span>
           </div>
           <div class="network-status">
             <span class="status-indicator" :class="{ supported: isCurrentNetworkSupported, unsupported: !isCurrentNetworkSupported }">
-              {{ isCurrentNetworkSupported ? '支持' : '不支持' }}
+              {{ isCurrentNetworkSupported ? 'Supported' : 'Not Supported' }}
             </span>
             </div>
           </div>
@@ -51,7 +51,7 @@
             </div>
             <div class="wallet-info">
               <span class="wallet-name">MetaMask</span>
-              <span class="wallet-description">连接到MetaMask钱包</span>
+              <span class="wallet-description">Connect to MetaMask wallet</span>
             </div>
           </button>
         </div>
@@ -120,15 +120,15 @@ const detectCurrentNetwork = async () => {
       // 只支持BSC测试链
       isCurrentNetworkSupported.value = networkId === '0x61'
       
-      console.log('🌐 检测到网络:', {
+      console.log('🌐 Detected network:', {
         chainId: networkId,
         name: currentNetworkName.value,
         isSupported: isCurrentNetworkSupported.value
       })
     }
   } catch (error) {
-    console.error('❌ 网络检测失败:', error)
-    currentNetworkName.value = '检测失败'
+    console.error('❌ Network detection failed:', error)
+    currentNetworkName.value = 'Detection Failed'
     isCurrentNetworkSupported.value = false
   }
 }
@@ -144,23 +144,23 @@ const connectMetaMask = async () => {
       throw new Error('MetaMask not installed. Please install MetaMask extension.')
     }
     
-    connectionStatus.value = '正在连接MetaMask...'
+    connectionStatus.value = 'Connecting to MetaMask...'
     
     // 检测当前网络
     await detectCurrentNetwork()
     
-    connectionStatus.value = '正在初始化Web3服务...'
+    connectionStatus.value = 'Initializing Web3 service...'
     
     // 初始化Web3服务
     await web3Service.initialize(window.ethereum)
     
-    connectionStatus.value = '正在请求账户访问...'
+    connectionStatus.value = 'Requesting account access...'
     
     // 获取网络信息
     const networkInfo = await web3Service.getCurrentNetworkInfo()
-    console.log('📊 最终网络信息:', networkInfo)
+    console.log('📊 Final network info:', networkInfo)
     
-    connectionStatus.value = '钱包连接成功！'
+    connectionStatus.value = 'Wallet connected successfully!'
     
     // 延迟一下显示成功状态
     await new Promise(resolve => setTimeout(resolve, 1000))
@@ -183,9 +183,9 @@ const connectMetaMask = async () => {
     let errorMsg = ''
     
     if (error.code === 4001) {
-      errorMsg = '用户拒绝了连接请求'
+      errorMsg = 'User rejected the connection request'
     } else if (error.message.includes('MetaMask not installed')) {
-      errorMsg = '未检测到MetaMask，请安装MetaMask扩展'
+      errorMsg = 'MetaMask not detected. Please install MetaMask extension'
     } else if (error.message.includes('Unsupported network')) {
       // 提取网络ID并显示具体信息
       const networkMatch = error.message.match(/network: (\d+)/)
@@ -208,21 +208,21 @@ const connectMetaMask = async () => {
         
         // 检查是否是BSC测试链，如果是则显示不同的消息
         if (networkId === 97 || networkId === '97') {
-          errorMsg = '网络检测错误，请刷新页面重试'
+          errorMsg = 'Network detection error. Please refresh the page and try again'
         } else {
-          errorMsg = `当前网络 (${networkName}) 不支持。应用只支持BSC测试链，请切换到BSC测试链后重试。`
+          errorMsg = `Current network (${networkName}) is not supported. The app only supports BSC Testnet. Please switch to BSC Testnet and try again.`
         }
       } else {
-        errorMsg = '网络不支持。应用只支持BSC测试链，请切换到BSC测试链后重试。'
+        errorMsg = 'Network not supported. The app only supports BSC Testnet. Please switch to BSC Testnet and try again.'
       }
     } else if (error.message.includes('Failed to switch to supported network')) {
-      errorMsg = '请手动切换到BSC测试链网络后重试'
+      errorMsg = 'Please manually switch to BSC Testnet and try again'
     } else if (error.message.includes('Provider not available')) {
-      errorMsg = '钱包提供者不可用，请确保钱包已正确安装并解锁'
+      errorMsg = 'Wallet provider not available. Please ensure the wallet is properly installed and unlocked'
     } else if (error.message.includes('No accounts found')) {
-      errorMsg = '未找到账户，请解锁钱包后重试'
+      errorMsg = 'No accounts found. Please unlock your wallet and try again'
     } else {
-      errorMsg = error.message || '连接失败，请重试'
+      errorMsg = error.message || 'Connection failed. Please try again'
     }
     
     errorMessage.value = errorMsg
