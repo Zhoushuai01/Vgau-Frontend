@@ -102,6 +102,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import contractService from '../services/contractService.js'
+import BigIntUtils from '../utils/bigIntUtils.js'
 
 const props = defineProps({
   isVisible: {
@@ -316,6 +317,12 @@ const updateUsdtToVgauRate = async () => {
   }
 }
 
+// 安全处理BigInt转换（使用BigIntUtils的方法）
+const safeBigIntToString = (value) => {
+  // 使用BigIntUtils的安全转换方法
+  return BigIntUtils.safeToString(value)
+}
+
 // 方法
 const handleOverlayClick = () => {
   emit('close')
@@ -342,16 +349,17 @@ const handleExchange = async () => {
          contractService.vgauExchangeContract._address
        )
        
-       if (parseFloat(allowance) < inputAmount) {
+       const allowanceStr = safeBigIntToString(allowance)
+       if (parseFloat(allowanceStr) < inputAmount) {
          // 需要授权
          await contractService.approveUSDT(
            contractService.vgauExchangeContract._address,
-           inputAmount
+           inputAmount.toString()
          )
        }
        
        // 执行兑换 - 使用正确的函数名和参数
-       const result = await contractService.exchangeUsdtToExactVgau(calculatedOutput.value)
+       const result = await contractService.exchangeUsdtToExactVgau(calculatedOutput.value.toString())
        console.log('USDT to VGAU exchange successful:', result)
        
      } else {
@@ -361,16 +369,17 @@ const handleExchange = async () => {
          contractService.vgauExchangeContract._address
        )
        
-       if (parseFloat(allowance) < inputAmount) {
+       const allowanceStr = safeBigIntToString(allowance)
+       if (parseFloat(allowanceStr) < inputAmount) {
          // 需要授权
          await contractService.approveVGAU(
            contractService.vgauExchangeContract._address,
-           inputAmount
+           inputAmount.toString()
          )
        }
        
        // 执行兑换 - 使用正确的函数名
-       const result = await contractService.exchangeVgauToUsdt(inputAmount)
+       const result = await contractService.exchangeVgauToUsdt(inputAmount.toString())
        console.log('VGAU to USDT exchange successful:', result)
      }
     

@@ -326,7 +326,7 @@ class ContractService {
         .approve(spender, amount.toString())
         .send({ 
           from: this.currentAccount,
-          gas: Math.floor(gasEstimate * 1.2)
+          gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
       return result
@@ -349,7 +349,7 @@ class ContractService {
         .approve(spender, weiAmount)
         .send({ 
           from: this.currentAccount,
-          gas: Math.floor(gasEstimate * 1.2)
+          gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
       return result
@@ -372,7 +372,7 @@ class ContractService {
         .exchangeUsdtToExactVgau(vgauAmount.toString())
         .send({ 
           from: this.currentAccount,
-          gas: Math.floor(gasEstimate * 1.2)
+          gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
       return result
@@ -395,7 +395,7 @@ class ContractService {
         .exchangeVgauToUsdt(vgauAmount.toString())
         .send({ 
           from: this.currentAccount,
-          gas: Math.floor(gasEstimate * 1.2)
+          gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
       return result

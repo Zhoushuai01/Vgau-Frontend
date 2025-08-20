@@ -62,49 +62,72 @@
           <div class="exchange-card">
             <div class="card-background"></div>
             <div class="card-content">
-              <div class="exchange-section">
-                <div class="from-section">
-                  <label class="section-label">From</label>
-                  <div class="token-input">
-                    <div class="token-icon">
-                      <img src="../assets/dashboard/usdt-logo.png" alt="USDT" class="token-logo" />
-                    </div>
-                    <div class="token-info">
-                      <span class="token-name">USDT</span>
-                      <span class="token-amount">0.00</span>
-                    </div>
-                  </div>
-                  
-                  <div class="network-info">
-                    <span class="network-label">Current Network:</span>
-                    <div class="network-badge">
-                      <span class="network-name">BSC Testnet</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="arrow-icon">
-                  <img src="../assets/dashboard/jiantou.png" alt="Arrow" class="arrow-image" />
-                </div>
-                
-                <div class="to-section">
-                  <label class="section-label">To</label>
+              <div class="exchange-form">
+                <!-- 输入区域 -->
+                <div class="input-section">
+                  <div class="input-label">{{ exchangeDirection === 'vgau-to-usdt' ? 'From' : 'Enter Amount to Exchange' }}</div>
                   <div class="token-input">
                     <div class="token-icon">
                       <div class="vga-icon"></div>
                     </div>
                     <div class="token-info">
                       <span class="token-name">VGAU</span>
-                      <span class="token-amount">0.00</span>
+                      <input 
+                        type="number" 
+                        v-model="vgauAmount" 
+                        class="token-amount-input"
+                        placeholder="0"
+                        step="1"
+                        min="0"
+                        @input="handleVgauInput"
+                      />
                     </div>
-
+                  </div>
+                  
+                  <div class="network-info">
+                    <span class="network-label">Current network:</span>
+                    <span class="network-name">{{ currentNetworkName }}</span>
                   </div>
                 </div>
+                
+                <!-- 方向切换按钮 -->
+                <div class="direction-toggle">
+                  <button class="toggle-button" @click="toggleExchangeDirection">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 3L8 13M8 13L4 9M8 13L12 9" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M8 3L8 13M8 3L4 7M8 3L12 7" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                
+                <!-- 输出区域 -->
+                <div class="output-section">
+                  <div class="output-label">{{ exchangeDirection === 'vgau-to-usdt' ? 'To' : 'Required Amount' }}</div>
+                  <div class="token-input">
+                    <div class="token-icon">
+                      <div class="usdt-icon"></div>
+                    </div>
+                    <div class="token-info">
+                      <span class="token-name">USDT</span>
+                      <span class="token-amount">{{ calculatedOutput }}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- 错误信息 -->
+                <div v-if="exchangeError" class="error-message">
+                  {{ exchangeError }}
+                </div>
+                
+                <button 
+                  class="exchange-button" 
+                  @click="handleExchange"
+                  :disabled="!canExchange || isExchanging"
+                >
+                  <span v-if="isExchanging">Processing...</span>
+                  <span v-else>Exchange</span>
+                </button>
               </div>
-              
-              <button class="redeem-button" @click="showExchangeModal = true">
-                <span class="button-text">Exchange Now</span>
-              </button>
             </div>
           </div>
         </div>
@@ -215,92 +238,28 @@
           </div>
         </div>
         
-        <!-- 右侧：兑换功能 -->
-        <div class="exchange-section">
-          <div class="exchange-card-right">
-            <div class="card-background"></div>
-            <div class="card-content">
-              <div class="exchange-inputs">
-                <div class="input-group">
-                  <div class="input-container">
-                    <input type="text" class="form-input" placeholder="0" />
-                    <div class="input-suffix">
-                      <span class="suffix-text">VGAU</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="network-info">
-                  <span class="network-label">Current Network：</span>
-                  <div class="network-badge">
-                    <span class="network-name">Arbitrum One</span>
-                  </div>
-                </div>
-                
-                <div class="arrow-icon">
-                  <img src="../assets/dashboard/jiantou.png" alt="Arrow" class="arrow-image" />
-                </div>
-                
-                <div class="input-group">
-                  <div class="input-container">
-                    <input type="text" class="form-input" placeholder="0" />
-                    <div class="input-suffix">
-                      <span class="suffix-text">USDT</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="fee-info">
-                  <div class="fee-item">
-                    <span class="fee-label">Fee</span>
-                  </div>
-                  <div class="fee-item">
-                    <span class="fee-value">Estimated Period</span>
-                  </div>
-                </div>
-                
-                <div class="fee-values">
-                  <div class="fee-value-item">
-                    <span class="fee-amount">0 USDT</span>
-                  </div>
-                  <div class="fee-value-item">
-                    <span class="fee-period">N+7 days</span>
-                  </div>
-                </div>
-                
-                <button class="exchange-button">
-                  <span class="button-text">Exchange Now</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+
       </div>
     </div>
     
     <!-- 底部导航 -->
     <BottomNavbar />
     
-    <!-- 兑换模态框 -->
-    <ExchangeModal
-      :isVisible="showExchangeModal"
-      :accountData="accountData"
-      @close="showExchangeModal = false"
-      @exchange-success="handleExchangeSuccess"
-    />
+
   </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { onMounted, onUnmounted, ref, reactive } from 'vue'
+import { onMounted, onUnmounted, ref, reactive, computed } from 'vue'
 import TopNavbar from './TopNavbar.vue'
 import BottomNavbar from './BottomNavbar.vue'
-import ExchangeModal from './ExchangeModal.vue'
+
 import { useScrollMemory } from '../utils/scrollMemory.js'
 import contractService from '../services/contractService.js'
 import web3Service from '../services/web3Service.js'
 import refreshHandler from '../utils/refreshHandler.js'
+import BigIntUtils from '../utils/bigIntUtils.js'
 
 const router = useRouter()
 
@@ -321,7 +280,13 @@ const accountData = reactive({
 
 const isLoading = ref(false)
 const isWalletConnected = ref(false)
-const showExchangeModal = ref(false)
+
+// 兑换相关数据
+const vgauAmount = ref('')
+const isExchanging = ref(false)
+const exchangeError = ref('')
+const exchangeRate = ref('3323.55') // 默认兑换率
+const exchangeDirection = ref('vgau-to-usdt') // 兑换方向：vgau-to-usdt 或 usdt-to-vgau
 
 // 处理导航事件
 const handleAccountSettings = () => {
@@ -391,6 +356,11 @@ onMounted(async () => {
   // 监听钱包断开连接事件
   window.addEventListener('walletDisconnected', handleWalletDisconnected)
   
+  // 监听网络变化事件
+  if (window.ethereum) {
+    window.ethereum.on('chainChanged', handleChainChanged)
+  }
+  
   // 检查页面刷新后的钱包连接状态
   await checkWalletConnectionOnRefresh()
   
@@ -404,6 +374,11 @@ onUnmounted(() => {
   window.removeEventListener('connectWallet', handleConnectWallet)
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
+  
+  // 清理网络变化监听器
+  if (window.ethereum) {
+    window.ethereum.removeListener('chainChanged', handleChainChanged)
+  }
   
   // 移除Dashboard的刷新处理器
   refreshHandler.removeHandler('dashboard')
@@ -455,8 +430,8 @@ const loadContractData = async () => {
     // 更新响应式数据
     Object.assign(accountData, data)
     
-    // 预加载汇率信息
-    await preloadExchangeRates(data.currentGoldPrice)
+    // 更新兑换率
+    await updateExchangeRate()
     
     console.log('✅ Contract data loaded successfully:', data)
   } catch (error) {
@@ -527,6 +502,13 @@ const checkWalletConnectionOnRefresh = async () => {
     if (web3Service.isConnected()) {
       console.log('✅ Web3Service 已连接，加载数据...')
       isWalletConnected.value = true
+      
+      // 确保网络信息已获取
+      if (!web3Service.networkId) {
+        console.log('🔄 检测网络信息...')
+        await web3Service.detectCurrentNetwork()
+      }
+      
       await loadContractData()
     } else {
       console.log('ℹ️ 钱包未连接，等待用户手动连接')
@@ -536,64 +518,19 @@ const checkWalletConnectionOnRefresh = async () => {
   }
 }
 
-// 预加载汇率信息
-const preloadExchangeRates = async (goldPrice) => {
-  try {
-    console.log('🔄 Preloading exchange rates...')
-    console.log('🔍 输入金价:', goldPrice)
-    
-    // 检查金价是否有效
-    const goldPriceNum = parseFloat(goldPrice)
-    if (!goldPriceNum || goldPriceNum <= 0) {
-      console.log('⚠️ 金价无效，使用默认金价')
-      accountData.vgauToUsdtRate = '3339.35'
-      accountData.usdtToVgauRate = '0.0003'
-      return
-    }
-    
-    // 预加载 VGAU 到 USDT 的汇率
-    const vgauToUsdtRate = await contractService.getRequiredUSDTByVGAU(1, goldPriceNum)
-    console.log('✅ Preloaded VGAU to USDT rate:', vgauToUsdtRate)
-    
-    // 预加载 USDT 到 VGAU 的汇率
-    // 通过getRequiredUSDTByVGAU反推：1 USDT = (1 / usdtRequired) VGAU
-    const usdtRequired = await contractService.getRequiredUSDTByVGAU(1, goldPriceNum)
-    const usdtToVgauRate = (1 / parseFloat(usdtRequired)).toFixed(6)
-    console.log('✅ Preloaded USDT to VGAU rate:', usdtToVgauRate)
-    
-    // 将汇率信息存储到 accountData 中，供 ExchangeModal 使用
-    accountData.vgauToUsdtRate = vgauToUsdtRate
-    accountData.usdtToVgauRate = usdtToVgauRate
-    
-    console.log('✅ Exchange rates preloaded successfully')
-  } catch (error) {
-    console.error('❌ Failed to preload exchange rates:', error)
-    // 如果合约调用失败，使用默认计算
-    const goldPriceNum = parseFloat(goldPrice)
-    if (goldPriceNum > 0) {
-      accountData.vgauToUsdtRate = goldPriceNum.toFixed(2)
-      accountData.usdtToVgauRate = (1 / goldPriceNum).toFixed(4)
-      console.log('⚠️ 使用默认汇率计算:', {
-        vgauToUsdt: accountData.vgauToUsdtRate,
-        usdtToVgau: accountData.usdtToVgauRate
-      })
-    } else {
-      // 使用默认金价
-      accountData.vgauToUsdtRate = '3339.35'
-      accountData.usdtToVgauRate = '0.0003'
-      console.log('⚠️ 使用默认金价汇率:', {
-        vgauToUsdt: accountData.vgauToUsdtRate,
-        usdtToVgau: accountData.usdtToVgauRate
-      })
-    }
-  }
-}
+
 
 // 处理钱包连接成功事件
 const handleWalletConnected = async (event) => {
   try {
     console.log('🎉 Wallet connected, loading contract data...')
     isWalletConnected.value = true
+    
+    // 确保web3Service已经初始化并获取网络信息
+    if (!web3Service.networkId) {
+      console.log('🔄 检测网络信息...')
+      await web3Service.detectCurrentNetwork()
+    }
     
     // 等待一下确保web3Service已经初始化
     await new Promise(resolve => setTimeout(resolve, 1000))
@@ -602,6 +539,15 @@ const handleWalletConnected = async (event) => {
     await loadContractData()
   } catch (error) {
     console.error('❌ Failed to handle wallet connection:', error)
+  }
+}
+
+// 处理网络变化事件
+const handleChainChanged = (chainId) => {
+  console.log('🔄 Network changed:', chainId)
+  // 网络变化时重新加载数据
+  if (isWalletConnected.value) {
+    loadContractData()
   }
 }
 
@@ -632,15 +578,206 @@ const startDataRefresh = () => {
   }, 30000) // 每30秒刷新一次
 }
 
-// 处理兑换成功
-const handleExchangeSuccess = async (data) => {
-  console.log('Exchange successful:', data)
+// 获取实时兑换率
+const updateExchangeRate = async () => {
+  try {
+    if (!contractService.isInitialized) {
+      await contractService.initialize()
+    }
+    
+    const goldPrice = parseFloat(accountData.currentGoldPrice)
+    if (goldPrice > 0) {
+      // 调用合约获取1 VGAU兑换的USDT数量
+      const usdtAmount = await contractService.getRequiredUSDTByVGAU(1, goldPrice)
+      // 安全处理BigInt转换
+      exchangeRate.value = safeBigIntToString(usdtAmount)
+      console.log('✅ 更新兑换率:', exchangeRate.value)
+    }
+  } catch (error) {
+    console.error('❌ 获取兑换率失败:', error)
+    // 使用默认兑换率
+    exchangeRate.value = '3323.55'
+  }
+}
+
+// 计算输出数量
+const calculatedOutput = computed(() => {
+  if (!vgauAmount.value || parseFloat(vgauAmount.value) <= 0) return '0.00'
   
-  // 刷新合约数据
-  await loadContractData()
+  const inputAmount = parseFloat(vgauAmount.value)
+  const currentRate = parseFloat(exchangeRate.value)
   
-  // 显示成功消息
-  alert(`Exchange successful! You received ${data.output} ${data.direction === 'usdt-to-vgau' ? 'VGAU' : 'USDT'}`)
+  if (currentRate > 0) {
+    if (exchangeDirection.value === 'vgau-to-usdt') {
+      // VGAU 兑换 USDT
+      return (inputAmount * currentRate).toFixed(2)
+    } else {
+      // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
+      return (inputAmount * currentRate).toFixed(2)
+    }
+  }
+  
+  return '0.00'
+})
+
+// 获取当前网络名称
+const currentNetworkName = computed(() => {
+  console.log('🔍 检查网络连接状态:', {
+    isConnected: web3Service.isConnected(),
+    networkId: web3Service.networkId,
+    currentAccount: web3Service.currentAccount,
+    web3: !!web3Service.web3
+  })
+  
+  if (!web3Service.isConnected()) {
+    return 'Not Connected'
+  }
+  
+  const networkId = web3Service.networkId
+  if (!networkId) {
+    return 'Detecting Network...'
+  }
+  
+  const networks = {
+    1: 'Ethereum Mainnet',
+    5: 'Goerli Testnet',
+    10: 'Optimism',
+    137: 'Polygon',
+    42161: 'Arbitrum One',
+    42170: 'Arbitrum Nova',
+    56: 'BSC Mainnet',
+    97: 'BSC Testnet',
+    43114: 'Avalanche C-Chain',
+    250: 'Fantom Opera',
+    8453: 'Base',
+    7777777: 'Zora'
+  }
+  
+  return networks[networkId] || `Network ${networkId}`
+})
+
+// 检查是否可以兑换
+const canExchange = computed(() => {
+  if (!vgauAmount.value || parseFloat(vgauAmount.value) <= 0) return false
+  
+  const inputAmount = parseFloat(vgauAmount.value)
+  
+  if (exchangeDirection.value === 'vgau-to-usdt') {
+    // VGAU 兑换 USDT：检查VGAU余额
+    const vgauBalance = parseFloat(accountData.vgauBalance)
+    return inputAmount <= vgauBalance && inputAmount > 0
+  } else {
+    // USDT 兑换 VGAU：检查USDT余额（计算需要的USDT数量）
+    const requiredUsdt = parseFloat(calculatedOutput.value)
+    const usdtBalance = parseFloat(accountData.usdtBalance)
+    return requiredUsdt <= usdtBalance && inputAmount > 0
+  }
+})
+
+// 切换兑换方向
+const toggleExchangeDirection = () => {
+  exchangeDirection.value = exchangeDirection.value === 'vgau-to-usdt' ? 'usdt-to-vgau' : 'vgau-to-usdt'
+  console.log('🔄 切换兑换方向:', exchangeDirection.value)
+}
+
+// 处理VGAU输入，确保只能输入整数
+const handleVgauInput = (event) => {
+  const value = event.target.value
+  // 移除所有非数字字符，只保留整数
+  const integerValue = value.replace(/[^0-9]/g, '')
+  // 更新输入值
+  vgauAmount.value = integerValue
+}
+
+// 安全处理BigInt转换（使用BigIntUtils的方法）
+const safeBigIntToString = (value) => {
+  // 导入BigIntUtils并使用其安全转换方法
+  return BigIntUtils.safeToString(value)
+}
+
+// 处理兑换
+const handleExchange = async () => {
+  try {
+    if (!canExchange.value) return
+    
+    isExchanging.value = true
+    exchangeError.value = ''
+    
+    const inputAmount = parseFloat(vgauAmount.value)
+    
+    // 确保合约服务已初始化
+    if (!contractService.isInitialized) {
+      await contractService.initialize()
+    }
+    
+    if (exchangeDirection.value === 'vgau-to-usdt') {
+      // VGAU 兑换 USDT
+      
+      // 检查VGAU授权
+      const allowance = await contractService.getVGAUAllowance(
+        contractService.currentAccount,
+        contractService.vgauExchangeContract._address
+      )
+      
+      // 安全处理BigInt转换
+      const allowanceStr = safeBigIntToString(allowance)
+      if (parseFloat(allowanceStr) < inputAmount) {
+        // 需要授权
+        await contractService.approveVGAU(
+          contractService.vgauExchangeContract._address,
+          inputAmount.toString()
+        )
+      }
+      
+      // 执行兑换
+      const result = await contractService.exchangeVgauToUsdt(inputAmount.toString())
+      console.log('VGAU to USDT exchange successful:', result)
+      
+      // 显示成功消息
+      alert(`Exchange successful! You received ${calculatedOutput.value} USDT`)
+      
+    } else {
+      // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
+      
+      // 计算需要的USDT数量
+      const requiredUsdt = parseFloat(calculatedOutput.value)
+      
+      // 检查USDT授权
+      const allowance = await contractService.getUSDTAllowance(
+        contractService.currentAccount,
+        contractService.vgauExchangeContract._address
+      )
+      
+      // 安全处理BigInt转换
+      const allowanceStr = safeBigIntToString(allowance)
+      if (parseFloat(allowanceStr) < requiredUsdt) {
+        // 需要授权
+        await contractService.approveUSDT(
+          contractService.vgauExchangeContract._address,
+          requiredUsdt.toString()
+        )
+      }
+      
+      // 执行兑换（使用VGAU数量作为参数）
+      const result = await contractService.exchangeUsdtToExactVgau(inputAmount.toString())
+      console.log('USDT to VGAU exchange successful:', result)
+      
+      // 显示成功消息
+      alert(`Exchange successful! You received ${vgauAmount.value} VGAU`)
+    }
+    
+    // 清空输入
+    vgauAmount.value = ''
+    
+    // 刷新合约数据
+    await loadContractData()
+    
+  } catch (error) {
+    console.error('Exchange failed:', error)
+    exchangeError.value = error.message || 'Exchange failed. Please try again.'
+  } finally {
+    isExchanging.value = false
+  }
 }
 </script>
 
@@ -833,8 +970,9 @@ const handleExchangeSuccess = async (data) => {
 /* 兑换卡片 */
 .exchange-card {
   position: relative;
-  width: 350px;
-  height: 437px;
+  width: 400px;
+  height: auto;
+  min-height: 500px;
   border-radius: 20px;
   overflow: hidden;
 }
@@ -844,7 +982,10 @@ const handleExchangeSuccess = async (data) => {
 }
 
 .exchange-card .card-content {
-  padding: 16px;
+  padding: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .exchange-section {
@@ -868,7 +1009,7 @@ const handleExchangeSuccess = async (data) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
+  padding: 16px;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -900,8 +1041,9 @@ const handleExchangeSuccess = async (data) => {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
   flex: 1;
+  min-width: 0;
 }
 
 .token-name {
@@ -910,6 +1052,7 @@ const handleExchangeSuccess = async (data) => {
   font-size: 16px;
   line-height: 1.5;
   color: #FFFFFF;
+  flex-shrink: 0;
 }
 
 .token-amount {
@@ -994,6 +1137,228 @@ const handleExchangeSuccess = async (data) => {
   font-size: 20px;
   line-height: 1.2;
   color: #000000;
+}
+
+/* 新的兑换界面样式 */
+.exchange-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  color: #FFFFFF;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.exchange-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+}
+
+.input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-label {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.33;
+  color: #9CA3AF;
+}
+
+.token-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.token-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vga-icon {
+  width: 24px;
+  height: 24px;
+  background: #FFD700;
+  border-radius: 50%;
+}
+
+.usdt-icon {
+  width: 24px;
+  height: 24px;
+  background: #26A17B;
+  border-radius: 50%;
+}
+
+.token-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.token-name {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+}
+
+.token-amount {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  text-align: right;
+}
+
+.token-amount-input {
+  background: transparent;
+  border: none;
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  text-align: right;
+  outline: none;
+  width: 150px;
+  padding: 0;
+}
+
+.token-amount-input::placeholder {
+  color: #9CA3AF;
+}
+
+/* 移除数字输入框的加减按钮 */
+.token-amount-input::-webkit-outer-spin-button,
+.token-amount-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.token-amount-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.network-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.network-label {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.33;
+  color: #9CA3AF;
+}
+
+.network-name {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.33;
+  color: #FFD700;
+}
+
+.direction-toggle {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.toggle-button {
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.toggle-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.output-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.output-label {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.33;
+  color: #9CA3AF;
+}
+
+.error-message {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.43;
+  color: #f44336;
+}
+
+.exchange-button {
+  width: 100%;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+
+.exchange-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.exchange-button:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  cursor: not-allowed;
+  transform: none;
+  color: #9CA3AF;
 }
 
 /* 中间标题 */
@@ -1086,9 +1451,7 @@ const handleExchangeSuccess = async (data) => {
   flex: 1;
 }
 
-.exchange-section {
-  flex: 1;
-}
+
 
 /* 提现申请卡片 */
 .withdraw-card {
@@ -1236,109 +1599,7 @@ const handleExchangeSuccess = async (data) => {
   box-shadow: 0px 4px 15px 0px rgba(255, 215, 0, 0.7);
 }
 
-/* 右侧兑换卡片 */
-.exchange-card-right {
-  position: relative;
-  width: 500px;
-  height: 420px;
-  border-radius: 8px;
-  overflow: hidden;
-}
 
-.exchange-card-right .card-background {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(24px);
-  border: none;
-}
-
-.exchange-card-right .card-content {
-  padding: 20px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.exchange-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  justify-content: space-between;
-}
-
-.input-group {
-  margin-bottom: 12px;
-}
-
-.fee-info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.fee-label {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 1.33;
-  color: #E0E0E0;
-}
-
-.fee-value {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 1.33;
-  color: #E0E0E0;
-}
-
-.fee-values {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.fee-value-item {
-  display: flex;
-  align-items: center;
-}
-
-.fee-amount {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.43;
-  color: #FFFFFF;
-}
-
-.fee-period {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.43;
-  color: #FFFFFF;
-}
-
-.exchange-button {
-  width: 100%;
-  height: 48px;
-  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
-  border: none;
-  border-radius: 7.48px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0px 0px 11.21px 0px rgba(255, 215, 0, 0.5);
-  transition: all 0.3s ease;
-  margin-top: auto;
-}
-
-.exchange-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0px 4px 15px 0px rgba(255, 215, 0, 0.7);
-}
 
 /* 连接线条 */
 .connection-lines {
@@ -1402,8 +1663,7 @@ const handleExchangeSuccess = async (data) => {
     gap: 24px;
   }
   
-  .withdraw-card,
-  .exchange-card-right {
+  .withdraw-card {
     width: 100%;
   }
 }

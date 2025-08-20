@@ -97,7 +97,7 @@
         </div>
         
         <!-- KYC Declaration 内容 -->
-        <div v-if="currentStep === 'declaration'" class="content-card">
+        <div v-if="currentStep === 'declaration'" class="content-card declaration-card">
           <div class="card-content">
             <!-- KYC Identity Verification Declaration -->
             <div class="declaration-section">
@@ -144,7 +144,7 @@
         </div>
 
         <!-- Name and Chat Method 内容 -->
-        <div v-if="currentStep === 'name-chat'" class="content-card">
+        <div v-if="currentStep === 'name-chat'" class="content-card name-chat-card">
           <div class="card-content">
             <div class="personal-info-section">
               <h2 class="section-title personal-info-title">Personal Information</h2>
@@ -309,7 +309,7 @@
               
               <!-- 文件上传区域 -->
               <div class="upload-section">
-                <div class="upload-area" @click="triggerFileUpload">
+                <div class="upload-area" @click="triggerFileUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
@@ -443,7 +443,7 @@
                 
                 <!-- 文件上传区域 -->
                 <div class="upload-section">
-                  <div class="upload-area" @click="triggerFileUpload">
+                  <div class="upload-area" @click="triggerFileUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
                     <div class="upload-icon">
                       <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                     </div>
@@ -669,13 +669,23 @@ const handleAccessVGTDAO = () => {
 
 // 触发文件上传
 const triggerFileUpload = () => {
-  fileInput.value.click()
+  console.log('🔍 triggerFileUpload 被调用')
+  console.log('🔍 fileInput.value:', fileInput.value)
+  if (fileInput.value) {
+    fileInput.value.click()
+    console.log('✅ 文件输入框点击事件已触发')
+  } else {
+    console.error('❌ fileInput.value 为 null')
+  }
 }
 
 // 处理文件上传
 const handleFileUpload = async (event) => {
+  console.log('🔍 handleFileUpload 被调用')
+  console.log('🔍 event.target.files:', event.target.files)
   try {
     const files = Array.from(event.target.files)
+    console.log('🔍 选择的文件数量:', files.length)
     
     for (const file of files) {
       // 检查文件大小
@@ -760,10 +770,10 @@ onMounted(() => {
 .kyc-verification-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
   background: #0A0A0A;
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* 顶部导航栏 */
@@ -843,8 +853,8 @@ onMounted(() => {
   margin: 0 auto;
   box-sizing: border-box;
   padding-top: 70px; /* 顶部导航栏高度 */
-  height: calc(100vh - 70px);
-  overflow: hidden;
+  min-height: calc(100vh - 70px);
+  overflow: visible;
 }
 
 /* 左侧导航栏 */
@@ -855,6 +865,7 @@ onMounted(() => {
   flex-direction: column;
   border-right: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(255, 255, 255, 0.02);
+  min-height: 100%;
 }
 
 
@@ -935,7 +946,7 @@ onMounted(() => {
 .contact-info {
   margin-top: auto;
   padding: 16px 16px 24px 16px;
-  transform: translateY(-100px);
+  transform: none;
 }
 
 .contact-content {
@@ -986,8 +997,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   padding: 32px;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow: visible;
 }
 
 .progress-section {
@@ -1043,8 +1054,8 @@ onMounted(() => {
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 32px;
-  max-height: 500px;
-  overflow-y: auto;
+  max-height: none;
+  overflow-y: visible;
   height: auto;
 }
 
@@ -1071,20 +1082,24 @@ onMounted(() => {
 }
 
 /* 自定义滚动条样式 */
-.content-card::-webkit-scrollbar {
+.content-card::-webkit-scrollbar,
+.declaration-card::-webkit-scrollbar {
   width: 6px;
 }
 
-.content-card::-webkit-scrollbar-track {
+.content-card::-webkit-scrollbar-track,
+.declaration-card::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.content-card::-webkit-scrollbar-thumb {
+.content-card::-webkit-scrollbar-thumb,
+.declaration-card::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 3px;
 }
 
-.content-card::-webkit-scrollbar-thumb:hover {
+.content-card::-webkit-scrollbar-thumb:hover,
+.declaration-card::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
@@ -1157,7 +1172,7 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   padding: 20px 0;
-  margin-top: auto;
+  margin-top: 20px;
 }
 
 .agreement-section {
@@ -1308,17 +1323,49 @@ onMounted(() => {
   opacity: 0.5;
 }
 
-/* Identity Proof 样式 */
-.identity-proof-card {
-  max-height: 400px !important;
+/* KYC Declaration 样式 */
+.declaration-card {
+  max-height: 500px !important;
+  overflow-y: auto !important;
+  padding-top: 24px !important;
+  height: auto !important;
+}
+
+.declaration-card .card-content {
+  max-height: none !important;
   overflow-y: visible !important;
   padding-top: 0 !important;
+  height: auto !important;
+}
+
+/* Identity Proof 样式 */
+.identity-proof-card {
+  max-height: none !important;
+  overflow-y: visible !important;
+  padding-top: 0 !important;
+  height: auto !important;
 }
 
 .identity-proof-card .card-content {
-  max-height: 400px !important;
+  max-height: none !important;
   overflow-y: visible !important;
   padding-top: 0 !important;
+  height: auto !important;
+}
+
+/* Name and Chat Method 样式 */
+.name-chat-card {
+  max-height: none !important;
+  overflow-y: visible !important;
+  padding-top: 0 !important;
+  height: auto !important;
+}
+
+.name-chat-card .card-content {
+  max-height: none !important;
+  overflow-y: visible !important;
+  padding-top: 0 !important;
+  height: auto !important;
 }
 
 .identity-proof-section {
@@ -1480,6 +1527,10 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.05);
   box-shadow: 0px 4px 6px -4px rgba(74, 107, 245, 0.2), 0px 10px 15px -3px rgba(74, 107, 245, 0.2);
   gap: 8px;
+  position: relative;
+  z-index: 100;
+  pointer-events: auto;
+  user-select: none;
 }
 
 .upload-area:hover {
@@ -1785,6 +1836,10 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.05);
   box-shadow: 0px 4px 6px -4px rgba(74, 107, 245, 0.2), 0px 10px 15px -3px rgba(74, 107, 245, 0.2);
   gap: 8px;
+  position: relative;
+  z-index: 100;
+  pointer-events: auto;
+  user-select: none;
 }
 
 .upload-area:hover {
@@ -1892,16 +1947,19 @@ onMounted(() => {
 @media (max-width: 1200px) {
   .main-content {
     flex-direction: column;
+    min-height: auto;
   }
   
   .left-sidebar {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    min-height: auto;
   }
   
   .right-content {
     padding: 20px;
+    min-height: auto;
   }
   
   .form-row {
@@ -1930,10 +1988,12 @@ onMounted(() => {
 @media (max-width: 768px) {
   .main-content {
     padding-top: 60px;
+    min-height: auto;
   }
   
   .right-content {
     padding: 16px;
+    min-height: auto;
   }
   
   .card-content {

@@ -120,6 +120,28 @@ class BigIntUtils {
   }
 
   /**
+   * 安全地将任何值转换为字符串，特别处理BigInt
+   * @param {any} value - 要转换的值
+   * @returns {string} 转换后的字符串
+   */
+  static safeToString(value) {
+    try {
+      if (value === null || value === undefined) return '0'
+      if (typeof value === 'bigint') return value.toString()
+      if (typeof value === 'string') return value
+      if (typeof value === 'number') {
+        if (isNaN(value)) return '0'
+        if (!isFinite(value)) return '0'
+        return value.toString()
+      }
+      return value.toString()
+    } catch (error) {
+      console.error('❌ 安全字符串转换失败:', error)
+      return '0'
+    }
+  }
+
+  /**
    * 将科学计数法转换为普通数字字符串
    * @param {string|number} value - 科学计数法数值
    * @returns {string} 普通数字字符串
