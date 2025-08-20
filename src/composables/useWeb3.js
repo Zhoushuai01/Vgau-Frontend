@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import web3Service from '../services/web3Service'
+import contractService from '../services/contractService'
 
 export function useWeb3() {
   // 状态
@@ -98,33 +99,34 @@ export function useWeb3() {
     try {
       if (!isConnected.value) return
 
+      // 确保合约服务已初始化
+      if (!contractService.isInitialized) {
+        await contractService.initialize()
+      }
+
       // 并行加载所有数据
       const [
         vgauBalanceResult,
         ethBalanceResult,
         goldPriceResult,
-        goldVaultQuantityResult,
-        remainingQuantityResult,
-        kycStatusResult,
         kycThresholdResult
       ] = await Promise.all([
-        web3Service.getVGAUBalance(),
+        contractService.getVGAUBalance(),
         web3Service.getETHBalance(),
-        web3Service.getCurrentGoldPrice(),
-        web3Service.getGoldVaultQuantity(),
-        web3Service.getRemainingQuantity(),
-        web3Service.getKYCStatus(),
-        web3Service.getKYCThreshold()
+        contractService.getLatestGoldPrice(),
+        contractService.getKYCThreshold()
       ])
 
       // 更新状态
       vgauBalance.value = vgauBalanceResult
       ethBalance.value = ethBalanceResult
-      goldPrice.value = goldPriceResult
-      goldVaultQuantity.value = goldVaultQuantityResult
-      remainingQuantity.value = remainingQuantityResult
-      kycStatus.value = kycStatusResult
+      goldPrice.value = goldPriceResult.price || '0' // 从合约返回的对象中提取价格
       kycThreshold.value = kycThresholdResult
+
+      // 设置默认值（这些功能可能暂时不可用）
+      goldVaultQuantity.value = '0'
+      remainingQuantity.value = '0'
+      kycStatus.value = false
 
     } catch (err) {
       console.error('Failed to load wallet data:', err)

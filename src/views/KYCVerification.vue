@@ -476,19 +476,32 @@
           </div>
         </div>
         
+        <!-- 错误信息显示 -->
+        <div v-if="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+        
         <!-- 底部按钮 -->
         <div class="bottom-actions">
           <div v-if="currentStep === 'declaration'" class="agreement-section">
-            <button class="agreement-button" @click="handleAgreement">Read and agreed</button>
+            <button class="agreement-button" @click="handleAgreement" :disabled="isLoading">
+              {{ isLoading ? 'Loading...' : 'Read and agreed' }}
+            </button>
           </div>
           <div v-if="currentStep === 'name-chat'" class="agreement-section">
-            <button class="agreement-button" @click="handleNext">Next</button>
+            <button class="agreement-button" @click="handleNext" :disabled="isLoading">
+              {{ isLoading ? 'Loading...' : 'Next' }}
+            </button>
           </div>
           <div v-if="currentStep === 'identity-proof'" class="agreement-section">
-            <button class="agreement-button" @click="handleNext" :disabled="!canProceedToNext">Next</button>
+            <button class="agreement-button" @click="handleNext" :disabled="isLoading || !canProceedToNext">
+              {{ isLoading ? 'Loading...' : 'Next' }}
+            </button>
           </div>
           <div v-if="currentStep === 'address'" class="agreement-section">
-            <button class="agreement-button" @click="handleSubmit">Submit</button>
+            <button class="agreement-button" @click="handleSubmit" :disabled="isLoading">
+              {{ isLoading ? 'Submitting...' : 'Submit' }}
+            </button>
           </div>
         </div>
       </div>
@@ -535,6 +548,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import kycService from '../services/kycService.js'
 
 // 获取路由实例
 const router = useRouter()
@@ -547,20 +561,27 @@ const uploadedFiles = ref([])
 const fileInput = ref(null)
 const userName = ref('')
 const showSubmitModal = ref(false)
+const isLoading = ref(false)
+const errorMessage = ref('')
 
 const formData = ref({
   name: '',
   dateOfBirth: '',
   nationality: '',
-  gender: ''
+  gender: '',
+  documentType: 'ID_CARD',
+  documentNumber: '',
+  otherDocumentDescription: ''
 })
 
 const addressData = ref({
-  street: '',
-  city: '',
+  country: '',
   area: '',
+  city: '',
+  street: '',
   unitNumber: '',
-      documentType: ''
+  postalCode: '000000',
+  documentType: ''
 })
       
 // 计算属性：是否可以进入下一步
@@ -594,23 +615,36 @@ const goToStep = (step) => {
 }
 
 // 处理提交
-const handleSubmit = () => {
-  // 验证地址信息
-  if (addressData.value.city && 
-      addressData.value.area && 
-      addressData.value.street && 
-      addressData.value.unitNumber && 
-      addressData.value.country && 
-      addressData.value.documentType) {
-    console.log('All data submitted:', { 
-      formData: formData.value, 
-      addressData: addressData.value, 
-      uploadedFiles: uploadedFiles.value 
-    })
-    showSubmitModal.value = true
-    // 这里可以添加提交到后端的逻辑
-  } else {
-    alert('Please fill in all required address fields')
+const handleSubmit = async () => {
+  try {
+    // 验证地址信息
+    if (!addressData.value.city || 
+        !addressData.value.area || 
+        !addressData.value.street || 
+        !addressData.value.country) {
+      errorMessage.value = '请填写所有必填的地址字段'
+      return
+    }
+    
+    isLoading.value = true
+    errorMessage.value = ''
+    
+    // 构建申请数据
+    const applicationData = kycService.buildApplicationData(formData.value, addressData.value, uploadedFiles.value)
+    
+    // 提交申请
+    const response = await kycService.submitApplication(applicationData)
+    if (response.success) {
+      console.log('KYC申请提交成功:', response.data)
+      showSubmitModal.value = true
+    } else {
+      errorMessage.value = response.message || '提交失败，请重试'
+    }
+  } catch (error) {
+    console.error('提交KYC申请失败:', error)
+    errorMessage.value = '提交失败，请重试'
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -639,16 +673,58 @@ const triggerFileUpload = () => {
 }
 
 // 处理文件上传
-const handleFileUpload = (event) => {
-  const files = Array.from(event.target.files)
-  files.forEach(file => {
-    if (file.size <= 10 * 1024 * 1024) { // 10MB限制
-      uploadedFiles.value.push(file)
-    } else {
-      alert('File size must be less than 10MB')
+const handleFileUpload = async (event) => {
+  try {
+    const files = Array.from(event.target.files)
+    
+    for (const file of files) {
+      // 检查文件大小
+      if (file.size > 50 * 1024 * 1024) { // 50MB限制
+        errorMessage.value = '文件大小不能超过50MB'
+        continue
+      }
+      
+      isLoading.value = true
+      errorMessage.value = ''
+      
+      // 根据当前步骤确定文件类型
+      let fileType = 'DOCUMENT_PHOTO'
+      let description = '身份证件照片'
+      
+      if (currentStep.value === 'identity-proof') {
+        if (selectedIdType.value === 'passport') {
+          fileType = 'DOCUMENT_PHOTO'
+          description = '护照照片'
+        } else {
+          fileType = 'DOCUMENT_PHOTO'
+          description = '身份证照片'
+        }
+      } else if (currentStep.value === 'address') {
+        fileType = 'ADDRESS_PROOF'
+        description = '地址证明文件'
+      }
+      
+      // 上传文件
+      const response = await kycService.uploadFile(file, fileType, description)
+      if (response.success) {
+        uploadedFiles.value.push({
+          file: file,
+          fileId: response.data.tempFileId,
+          type: fileType,
+          name: file.name,
+          size: file.size
+        })
+      } else {
+        errorMessage.value = response.message || '文件上传失败'
+      }
     }
-  })
-  event.target.value = '' // 清空input
+  } catch (error) {
+    console.error('文件上传失败:', error)
+    errorMessage.value = '文件上传失败，请重试'
+  } finally {
+    isLoading.value = false
+    event.target.value = '' // 清空input
+  }
 }
 
 // 移除文件
@@ -1062,6 +1138,18 @@ onMounted(() => {
 
 .declaration-text li {
   margin-bottom: 4px;
+}
+
+/* 错误信息样式 */
+.error-message {
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #ff6b6b;
+  font-size: 14px;
+  margin-bottom: 20px;
+  text-align: center;
 }
 
 /* 底部按钮 */

@@ -17,6 +17,71 @@ class Web3Service {
     })
   }
 
+  // ==================== BigInt 处理工具方法 ====================
+  
+  // 将 BigInt 转换为可视化数字字符串
+  formatBigIntToReadable(bigIntValue, decimals = 18, precision = 2) {
+    try {
+      if (!bigIntValue) return '0'
+      
+      // 确保输入是字符串或 BigInt
+      const valueStr = bigIntValue.toString()
+      
+      // 如果值为0，直接返回
+      if (valueStr === '0') return '0'
+      
+      // 使用 Web3 的 fromWei 方法转换
+      const formatted = this.web3.utils.fromWei(valueStr, 'ether')
+      
+      // 根据精度格式化
+      const num = parseFloat(formatted)
+      if (isNaN(num)) return '0'
+      
+      return num.toFixed(precision)
+    } catch (error) {
+      console.error('❌ 格式化 BigInt 失败:', error)
+      return '0'
+    }
+  }
+
+  // 将 BigInt 转换为整数（适用于 VGAU 等精度为0的代币）
+  formatBigIntToInteger(bigIntValue) {
+    try {
+      if (!bigIntValue) return '0'
+      
+      // 确保输入是字符串或 BigInt
+      const valueStr = bigIntValue.toString()
+      
+      // 如果值为0，直接返回
+      if (valueStr === '0') return '0'
+      
+      // 直接转换为整数
+      return valueStr
+    } catch (error) {
+      console.error('❌ 格式化 BigInt 为整数失败:', error)
+      return '0'
+    }
+  }
+
+  // 安全地处理 BigInt 运算
+  safeBigIntOperation(operation, defaultValue = '0') {
+    try {
+      const result = operation()
+      return result ? result.toString() : defaultValue
+    } catch (error) {
+      console.error('❌ BigInt 运算失败:', error)
+      return defaultValue
+    }
+  }
+
+  // 检查值是否为 BigInt 或大数字字符串
+  isBigIntOrLargeNumber(value) {
+    if (typeof value === 'bigint') return true
+    if (typeof value === 'string' && value.length > 15) return true
+    if (typeof value === 'number' && value > Number.MAX_SAFE_INTEGER) return true
+    return false
+  }
+
   // 初始化Web3
   async initialize(provider = null) {
     try {
@@ -305,17 +370,67 @@ class Web3Service {
 
   // 检查连接状态
   isConnected() {
-    return this.web3 && this.currentAccount
+    // 检查基本连接状态
+    const basicConnected = this.web3 && this.currentAccount
+    
+    // 如果基本连接失败，检查 localStorage 中的保存状态
+    if (!basicConnected) {
+      const savedWalletConnected = localStorage.getItem('isWalletConnected')
+      const savedWalletAddress = localStorage.getItem('walletAddress')
+      
+      if (savedWalletConnected === 'true' && savedWalletAddress) {
+        console.log('📱 Web3Service: 发现保存的钱包连接状态，但需要重新初始化')
+        return false // 返回 false 让调用方知道需要重新连接
+      }
+    }
+    
+    return basicConnected
+  }
+
+  // 重新连接钱包（用于页面刷新后）
+  async connect() {
+    try {
+      console.log('🔄 Web3Service: 尝试重新连接钱包...')
+      
+      if (!this.provider) {
+        // 如果没有provider，尝试重新初始化
+        await this.initialize()
+      }
+      
+      // 获取账户
+      await this.getAccounts()
+      
+      // 检测网络
+      await this.detectCurrentNetwork()
+      
+      console.log('✅ Web3Service: 重新连接成功')
+      return true
+    } catch (error) {
+      console.error('❌ Web3Service: 重新连接失败:', error)
+      throw error
+    }
   }
 
   // 断开连接
   disconnect() {
-    this.web3 = null
-    this.provider = null
-    this.accounts = []
-    this.currentAccount = null
-    this.networkId = null
-    this.chainId = null
+    try {
+      console.log('🔌 Web3Service: 开始断开连接...')
+      
+      // 移除所有事件监听器
+      this.removeAllListeners()
+      
+      // 重置所有状态
+      this.web3 = null
+      this.provider = null
+      this.accounts = []
+      this.currentAccount = null
+      this.networkId = null
+      this.chainId = null
+      
+      console.log('✅ Web3Service: 断开连接成功')
+    } catch (error) {
+      console.error('❌ Web3Service: 断开连接失败:', error)
+    }
   }
 }
 

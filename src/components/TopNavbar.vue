@@ -163,6 +163,9 @@ const loadWalletState = () => {
   if (savedWalletAddress && savedWalletConnected === 'true') {
     walletAddress.value = savedWalletAddress
     isWalletConnected.value = true
+    console.log('📱 TopNavbar: 从localStorage恢复钱包状态:', savedWalletAddress)
+  } else {
+    console.log('📱 TopNavbar: 未找到保存的钱包状态')
   }
 }
 
@@ -180,14 +183,12 @@ const handleWalletClick = () => {
 }
 
 // 确认断开钱包连接
-const confirmDisconnectWallet = () => {
+const confirmDisconnectWallet = async () => {
   try {
     console.log('🔌 开始断开钱包连接...')
-    console.log('弹窗状态 before:', showDisconnectConfirm.value)
     
     // 先关闭弹窗，避免阻塞UI
     showDisconnectConfirm.value = false
-    console.log('弹窗状态 after close:', showDisconnectConfirm.value)
     
     // 调用web3Service断开连接
     web3Service.disconnect()
@@ -209,9 +210,7 @@ const confirmDisconnectWallet = () => {
     window.dispatchEvent(new CustomEvent('walletDisconnected'))
     
     // 强制更新DOM
-    nextTick(() => {
-      console.log('弹窗状态 after nextTick:', showDisconnectConfirm.value)
-    })
+    await nextTick()
     
     console.log('✅ 钱包断开连接成功')
   } catch (error) {
@@ -246,6 +245,7 @@ const handleWalletConnected = (event) => {
     setTimeout(() => {
       localStorage.setItem('walletAddress', address)
       localStorage.setItem('isWalletConnected', 'true')
+      console.log('📱 TopNavbar: 钱包连接状态已保存到localStorage')
     }, 0)
     
     console.log('钱包连接成功:', address)
@@ -377,6 +377,12 @@ onMounted(() => {
   // 加载钱包状态
   loadWalletState()
   
+  // 先移除可能存在的旧监听器，避免重复注册
+  window.removeEventListener('userNameUpdated', handleUserNameUpdate)
+  window.removeEventListener('walletConnected', handleWalletConnected)
+  window.removeEventListener('walletDisconnected', handleWalletDisconnected)
+  window.removeEventListener('keydown', handleKeydown)
+  
   // 监听用户名更新事件
   window.addEventListener('userNameUpdated', handleUserNameUpdate)
   
@@ -396,6 +402,10 @@ onUnmounted(() => {
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
+  
+  // 确保弹窗关闭
+  showDisconnectConfirm.value = false
+  showWalletConnectModal.value = false
 })
 
 

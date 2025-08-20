@@ -56,8 +56,14 @@
               <span>Exchange Rate:</span>
               <span class="rate-value">
                 {{ exchangeDirection === 'usdt-to-vgau' ? '1 USDT' : '1 VGAU' }} = 
-                {{ exchangeDirection === 'usdt-to-vgau' ? `${accountData.currentGoldPrice} VGAU` : `${(1 / parseFloat(accountData.currentGoldPrice)).toFixed(4)} USDT` }}
+                {{ exchangeDirection === 'usdt-to-vgau' ? 
+                  `${usdtToVgauRate || (1 / parseFloat(accountData.currentGoldPrice || 1)).toFixed(4)} VGAU` : 
+                  `${vgauToUsdtRate || accountData.currentGoldPrice || '0.00'} USDT` 
+                }}
               </span>
+            </div>
+            <div class="rate-debug" style="font-size: 12px; color: #666; margin-top: 4px;">
+              Debug: Gold Price: {{ accountData.currentGoldPrice }}, VGAU Rate: {{ vgauToUsdtRate }}, USDT Rate: {{ usdtToVgauRate }}
             </div>
           </div>
           
@@ -119,18 +125,35 @@ const exchangeDirection = ref('usdt-to-vgau')
 const amount = ref('')
 const isLoading = ref(false)
 const errorMessage = ref('')
+const vgauToUsdtRate = ref('0.00') // 1 VGAU 兑换 USDT 的汇率
+const usdtToVgauRate = ref('0.00') // 1 USDT 兑换 VGAU 的汇率
 
 // 计算属性
 const calculatedOutput = computed(() => {
   if (!amount.value || parseFloat(amount.value) <= 0) return '0.00'
   
   const inputAmount = parseFloat(amount.value)
-  const goldPrice = parseFloat(props.accountData.currentGoldPrice)
   
   if (exchangeDirection.value === 'usdt-to-vgau') {
-    return (inputAmount * goldPrice).toFixed(4)
+    // 使用从合约获取的汇率（这是 1 USDT 兑换的 VGAU 数量）
+    const rate = parseFloat(usdtToVgauRate.value)
+    if (rate > 0) {
+      return (inputAmount * rate).toFixed(4)
+    } else {
+      // 如果合约汇率未获取到，使用默认计算
+      const goldPrice = parseFloat(props.accountData.currentGoldPrice)
+      return (inputAmount / goldPrice).toFixed(4)
+    }
   } else {
-    return (inputAmount / goldPrice).toFixed(4)
+    // 使用从合约获取的汇率（这是 1 VGAU 兑换的 USDT 数量）
+    const rate = parseFloat(vgauToUsdtRate.value)
+    if (rate > 0) {
+      return (inputAmount * rate).toFixed(4)
+    } else {
+      // 如果合约汇率未获取到，使用默认计算
+      const goldPrice = parseFloat(props.accountData.currentGoldPrice)
+      return (inputAmount * goldPrice).toFixed(4)
+    }
   }
 })
 
@@ -149,6 +172,149 @@ const canExchange = computed(() => {
 watch(amount, () => {
   errorMessage.value = ''
 })
+
+// 监听兑换方向变化
+watch(exchangeDirection, async (newDirection) => {
+  console.log('🔄 兑换方向变化:', newDirection)
+  if (newDirection === 'vgau-to-usdt') {
+    await updateVgauToUsdtRate()
+  } else if (newDirection === 'usdt-to-vgau') {
+    await updateUsdtToVgauRate()
+  }
+})
+
+// 监听模态框显示状态
+watch(() => props.isVisible, async (isVisible) => {
+  if (isVisible) {
+    console.log('🔄 模态框显示，初始化汇率...')
+    // 初始化汇率
+    if (exchangeDirection.value === 'vgau-to-usdt') {
+      await updateVgauToUsdtRate()
+    } else if (exchangeDirection.value === 'usdt-to-vgau') {
+      await updateUsdtToVgauRate()
+    }
+    // 清空输入和错误信息
+    amount.value = ''
+    errorMessage.value = ''
+  }
+})
+
+// 监听账户数据变化
+watch(() => props.accountData.currentGoldPrice, async (newGoldPrice) => {
+  if (newGoldPrice && newGoldPrice !== '0.00') {
+    console.log('🔄 金价更新:', newGoldPrice)
+    if (exchangeDirection.value === 'vgau-to-usdt') {
+      await updateVgauToUsdtRate()
+    }
+  }
+})
+
+// 获取 1 VGAU 兑换 USDT 的准确价格
+const updateVgauToUsdtRate = async () => {
+  try {
+    console.log('🔄 更新 VGAU 到 USDT 汇率...')
+    
+    // 确保合约服务已初始化
+    if (!contractService.isInitialized) {
+      await contractService.initialize()
+    }
+    
+    // 直接从合约获取当前金价
+    console.log('🔍 从合约获取当前金价...')
+    const goldPriceData = await contractService.getLatestGoldPrice()
+    const goldPrice = parseFloat(goldPriceData.price)
+    
+    console.log('🔍 合约返回的金价:', goldPrice)
+    
+    if (!goldPrice || goldPrice <= 0) {
+      console.log('⚠️ 合约金价无效，使用默认金价 3339.35')
+      vgauToUsdtRate.value = '3339.35'
+      return
+    }
+    
+    // 调用合约获取 1 VGAU 兑换 USDT 的价格
+    console.log('🔍 调用合约获取 1 VGAU 兑换 USDT 的价格...')
+    const usdtAmount = await contractService.getRequiredUSDTByVGAU(1, goldPrice)
+    console.log('🔍 合约返回的 USDT 数量:', usdtAmount)
+    
+    // 检查合约返回的值是否有效
+    const usdtAmountNum = parseFloat(usdtAmount)
+    if (usdtAmountNum > 0) {
+      vgauToUsdtRate.value = usdtAmount
+      console.log('✅ 1 VGAU =', usdtAmount, 'USDT (来自合约调用)')
+    } else {
+      // 如果合约返回无效值，使用金价作为汇率
+      vgauToUsdtRate.value = goldPrice.toFixed(2)
+      console.log('⚠️ 合约返回无效值，使用金价作为汇率: 1 VGAU =', goldPrice, 'USDT')
+    }
+  } catch (error) {
+    console.error('❌ 获取 VGAU 兑换 USDT 汇率失败:', error)
+    // 如果合约调用失败，使用默认计算
+    const goldPrice = parseFloat(props.accountData.currentGoldPrice)
+    if (goldPrice > 0) {
+      vgauToUsdtRate.value = goldPrice.toFixed(2)
+      console.log('⚠️ 使用默认计算: 1 VGAU =', goldPrice, 'USDT')
+    } else {
+      vgauToUsdtRate.value = '3339.35' // 默认金价
+      console.log('⚠️ 使用默认金价: 1 VGAU = 3339.35 USDT')
+    }
+  }
+}
+
+// 获取 1 USDT 兑换 VGAU 的准确价格
+const updateUsdtToVgauRate = async () => {
+  try {
+    console.log('🔄 更新 USDT 到 VGAU 汇率...')
+    
+    // 确保合约服务已初始化
+    if (!contractService.isInitialized) {
+      await contractService.initialize()
+    }
+    
+    // 直接从合约获取当前金价
+    console.log('🔍 从合约获取当前金价...')
+    const goldPriceData = await contractService.getLatestGoldPrice()
+    const goldPrice = parseFloat(goldPriceData.price)
+    
+    console.log('🔍 合约返回的金价:', goldPrice)
+    
+    if (!goldPrice || goldPrice <= 0) {
+      console.log('⚠️ 合约金价无效，使用默认金价 3339.35')
+      usdtToVgauRate.value = (1 / 3339.35).toFixed(6)
+      return
+    }
+    
+    // 通过getRequiredUSDTByVGAU反推汇率
+    // 先获取1 VGAU需要多少USDT，然后计算1 USDT能换多少VGAU
+    console.log('🔍 调用合约获取 1 VGAU 需要的 USDT 数量...')
+    const usdtRequired = await contractService.getRequiredUSDTByVGAU(1, goldPrice)
+    console.log('🔍 合约返回1 VGAU需要的USDT数量:', usdtRequired)
+    
+    // 检查合约返回的值是否有效
+    const usdtRequiredNum = parseFloat(usdtRequired)
+    if (usdtRequiredNum > 0) {
+      // 1 USDT = (1 / usdtRequired) VGAU
+      const usdtToVgauRateNum = 1 / usdtRequiredNum
+      usdtToVgauRate.value = usdtToVgauRateNum.toFixed(6)
+      console.log('✅ 1 USDT =', usdtToVgauRate.value, 'VGAU (通过getRequiredUSDTByVGAU计算)')
+    } else {
+      // 如果合约返回无效值，使用金价计算
+      usdtToVgauRate.value = (1 / goldPrice).toFixed(6)
+      console.log('⚠️ 合约返回无效值，使用金价计算: 1 USDT =', (1 / goldPrice).toFixed(6), 'VGAU')
+    }
+  } catch (error) {
+    console.error('❌ 获取 USDT 兑换 VGAU 汇率失败:', error)
+    // 如果合约调用失败，使用默认计算
+    const goldPrice = parseFloat(props.accountData.currentGoldPrice)
+    if (goldPrice > 0) {
+      usdtToVgauRate.value = (1 / goldPrice).toFixed(6)
+      console.log('⚠️ 使用默认计算: 1 USDT =', (1 / goldPrice).toFixed(6), 'VGAU')
+    } else {
+      usdtToVgauRate.value = (1 / 3339.35).toFixed(6) // 默认汇率
+      console.log('⚠️ 使用默认汇率: 1 USDT =', (1 / 3339.35).toFixed(6), 'VGAU')
+    }
+  }
+}
 
 // 方法
 const handleOverlayClick = () => {

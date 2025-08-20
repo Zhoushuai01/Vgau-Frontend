@@ -426,5 +426,5 @@ export const ApiErrorHandler = {
 export { ApiClient };
 
 // 默认导出封装的api对象
-export default api;
+export default ApiClient;
 

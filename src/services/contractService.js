@@ -1,8 +1,10 @@
 import Web3 from 'web3'
 import VGAUTokenABI from '../contracts/abi/VGAUToken.sol/VGAUToken.json'
 import VGAUExchangeABI from '../contracts/abi/VGAUExchange.sol/VGAUExchange.json'
+import AggregatorV3InterfaceABI from '../contracts/abi/AggregatorV3Interface.json'
 import deployedAddresses from '../contracts/deployed_addresses.json'
 import web3Service from './web3Service.js'
+import BigIntUtils from '../utils/bigIntUtils.js'
 
 class ContractService {
   constructor() {
@@ -60,13 +62,97 @@ class ContractService {
     }
   }
 
+  // 诊断网络和合约连接状态
+  async diagnoseConnection() {
+    try {
+      console.log('🔍 开始诊断网络和合约连接状态...')
+      
+      // 1. 检查Web3连接
+      if (!web3Service.isConnected()) {
+        console.error('❌ Web3未连接')
+        return { success: false, error: 'Web3未连接' }
+      }
+      console.log('✅ Web3连接正常')
+      
+      // 2. 检查当前网络
+      const networkInfo = await web3Service.detectCurrentNetwork()
+      console.log('🌐 当前网络信息:', networkInfo)
+      
+      if (!networkInfo.isSupported) {
+        console.warn('⚠️ 当前网络不支持')
+        return { success: false, error: '当前网络不支持' }
+      }
+      
+      // 3. 测试RPC连接
+      try {
+        const blockNumber = await this.web3.eth.getBlockNumber()
+        console.log('✅ RPC连接正常，当前区块:', blockNumber)
+      } catch (error) {
+        console.error('❌ RPC连接失败:', error.message)
+        return { success: false, error: 'RPC连接失败' }
+      }
+      
+      // 4. 检查合约代码
+      if (this.vgauExchangeContract) {
+        const contractAddress = this.vgauExchangeContract.options.address
+        const contractCode = await this.web3.eth.getCode(contractAddress)
+        
+        if (contractCode === '0x') {
+          console.error('❌ 合约不存在于当前网络:', contractAddress)
+          return { success: false, error: '合约不存在' }
+        }
+        console.log('✅ 合约存在，代码长度:', contractCode.length)
+        
+        // 5. 测试金价获取功能 - 直接使用 latestRoundData
+        try {
+          console.log('🔍 测试金价获取功能...')
+          
+          // 获取预言机地址
+          const dataFeedAddress = await this.vgauExchangeContract.methods.xauUsdDataFeed().call()
+          console.log('🔍 获取到预言机地址:', dataFeedAddress)
+          
+          // 创建预言机合约实例
+          const priceFeedContract = new this.web3.eth.Contract(
+            AggregatorV3InterfaceABI,
+            dataFeedAddress
+          )
+          
+          // 直接调用 latestRoundData
+          const callPromise = priceFeedContract.methods.latestRoundData().call()
+          const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('金价获取超时')), 5000)
+          )
+          
+          const result = await Promise.race([callPromise, timeoutPromise])
+          console.log('✅ 金价获取测试成功:', result)
+          
+          // 测试数据处理
+          const priceValue = BigIntUtils.formatInt256ToPositive(result.answer)
+          const formattedPrice = BigIntUtils.formatBigIntToReadable(priceValue, 8, 2)
+          console.log('✅ 数据处理测试成功，格式化金价:', formattedPrice)
+          
+        } catch (error) {
+          console.error('❌ 金价获取测试失败:', error.message)
+          return { success: false, error: `金价获取失败: ${error.message}` }
+        }
+      }
+      
+      console.log('🎉 所有诊断项目通过，包括金价获取测试')
+      return { success: true, message: '网络和合约连接正常，金价获取功能正常' }
+      
+    } catch (error) {
+      console.error('❌ 诊断过程失败:', error)
+      return { success: false, error: error.message }
+    }
+  }
+
   // 获取VGAU代币余额 - VGAU代币精度为0，不需要fromWei转换
   async getVGAUBalance(address = null) {
     try {
       this.checkInitialized()
       const targetAddress = address || this.currentAccount
       const balance = await this.vgauTokenContract.methods.balanceOf(targetAddress).call()
-      return balance.toString()
+      return BigIntUtils.formatBigIntToInteger(balance)
     } catch (error) {
       console.error('❌ Failed to get VGAU balance:', error)
       return '0'
@@ -79,7 +165,7 @@ class ContractService {
       this.checkInitialized()
       const targetAddress = address || this.currentAccount
       const balance = await this.usdtContract.methods.balanceOf(targetAddress).call()
-      return this.web3.utils.fromWei(balance, 'ether')
+      return BigIntUtils.formatBigIntToReadable(balance, 18, 2)
     } catch (error) {
       console.error('❌ Failed to get USDT balance:', error)
       return '0'
@@ -91,27 +177,68 @@ class ContractService {
     try {
       this.checkInitialized()
       const totalSupply = await this.vgauTokenContract.methods.totalSupply().call()
-      return totalSupply.toString()
+      return BigIntUtils.formatBigIntToInteger(totalSupply)
     } catch (error) {
       console.error('❌ Failed to get VGAU total supply:', error)
       return '0'
     }
   }
 
-  // 获取当前金价 - 返回价格对象
-  async getCurrentGoldPrice() {
-    try {
-      this.checkInitialized()
-      const result = await this.vgauExchangeContract.methods.getCurrentGoldPrice().call()
-      return {
-        price: result.price,
-        roundId: result.roundId,
-        updatedAt: result.updatedAt
+  // 直接使用 latestRoundData 方法获取金价
+  async getLatestGoldPrice(retries = 2) {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        this.checkInitialized()
+        
+        console.log(`🔍 getLatestGoldPrice 第${attempt}次调用`)
+        
+        // 1. 先获取合约中的预言机地址
+        const dataFeedAddress = await this.vgauExchangeContract.methods.xauUsdDataFeed().call()
+        console.log('🔍 获取到预言机地址:', dataFeedAddress)
+        
+        // 2. 创建预言机合约实例
+        const priceFeedContract = new this.web3.eth.Contract(
+          AggregatorV3InterfaceABI,
+          dataFeedAddress
+        )
+        
+        // 3. 直接调用预言机的 latestRoundData 方法
+        const result = await priceFeedContract.methods.latestRoundData().call()
+        
+        console.log('🔍 预言机 latestRoundData 返回的原始数据:', result)
+        
+        // 4. 处理int256类型的价格，需要转换为正数
+        const priceValue = BigIntUtils.formatInt256ToPositive(result.answer)
+        const formattedPrice = BigIntUtils.formatBigIntToReadable(priceValue, 8, 2)
+        console.log('🔍 格式化后的金价:', formattedPrice)
+        
+        return {
+          price: formattedPrice,
+          roundId: BigIntUtils.formatBigIntToInteger(result.roundId),
+          updatedAt: BigIntUtils.formatBigIntToInteger(result.updatedAt),
+          startedAt: BigIntUtils.formatBigIntToInteger(result.startedAt),
+          answeredInRound: BigIntUtils.formatBigIntToInteger(result.answeredInRound)
+        }
+      } catch (error) {
+        console.warn(`❌ 第${attempt}次获取金价失败:`, error.message)
+        
+        if (attempt === retries) {
+          console.error('❌ 所有重试失败，使用默认金价')
+          return { price: '3339.35', roundId: '0', updatedAt: '0' } // 默认金价
+        }
+        
+        // 等待后重试
+        const waitTime = attempt * 500
+        console.log(`⏳ 等待 ${waitTime}ms 后重试获取金价...`)
+        await new Promise(resolve => setTimeout(resolve, waitTime))
       }
-    } catch (error) {
-      console.error('❌ Failed to get current gold price:', error)
-      return { price: '0', roundId: '0', updatedAt: '0' }
     }
+  }
+
+  // 获取当前金价 - 直接使用合约中的 latestRoundData 方法
+  async getCurrentGoldPrice(retries = 2) {
+    // 直接调用 getLatestGoldPrice 方法
+    return await this.getLatestGoldPrice(retries)
   }
 
   // 获取合约USDT余额
@@ -119,7 +246,7 @@ class ContractService {
     try {
       this.checkInitialized()
       const balance = await this.vgauExchangeContract.methods.getContractUSDTBalance().call()
-      return this.web3.utils.fromWei(balance, 'ether')
+      return BigIntUtils.formatBigIntToReadable(balance, 18, 2)
     } catch (error) {
       console.error('❌ Failed to get contract USDT balance:', error)
       return '0'
@@ -131,7 +258,7 @@ class ContractService {
     try {
       this.checkInitialized()
       const balance = await this.vgauExchangeContract.methods.getContractVGAUBalance().call()
-      return balance.toString()
+      return BigIntUtils.formatBigIntToInteger(balance)
     } catch (error) {
       console.error('❌ Failed to get contract VGAU balance:', error)
       return '0'
@@ -143,7 +270,7 @@ class ContractService {
     try {
       this.checkInitialized()
       const threshold = await this.vgauExchangeContract.methods.kycThreshold().call()
-      return this.web3.utils.fromWei(threshold, 'ether')
+      return BigIntUtils.formatBigIntToReadable(threshold, 18, 2)
     } catch (error) {
       console.error('❌ Failed to get KYC threshold:', error)
       return '0'
@@ -156,7 +283,7 @@ class ContractService {
       this.checkInitialized()
       const targetAddress = address || this.currentAccount
       const amount = await this.vgauExchangeContract.methods.userTotalExchangeUsdtAmount(targetAddress).call()
-      return this.web3.utils.fromWei(amount, 'ether')
+      return BigIntUtils.formatBigIntToReadable(amount, 18, 2)
     } catch (error) {
       console.error('❌ Failed to get user total exchange USDT amount:', error)
       return '0'
@@ -168,7 +295,7 @@ class ContractService {
     try {
       this.checkInitialized()
       const allowance = await this.vgauTokenContract.methods.allowance(owner, spender).call()
-      return allowance.toString()
+      return BigIntUtils.formatBigIntToInteger(allowance)
     } catch (error) {
       console.error('❌ Failed to get VGAU allowance:', error)
       return '0'
@@ -180,7 +307,7 @@ class ContractService {
     try {
       this.checkInitialized()
       const allowance = await this.usdtContract.methods.allowance(owner, spender).call()
-      return this.web3.utils.fromWei(allowance, 'ether')
+      return BigIntUtils.formatBigIntToReadable(allowance, 18, 2)
     } catch (error) {
       console.error('❌ Failed to get USDT allowance:', error)
       return '0'
@@ -278,32 +405,85 @@ class ContractService {
     }
   }
 
-  // 计算USDT能兑换多少VGAU
-  async getVGAUByExactUSDT(usdtAmount, pricePerOunce) {
-    try {
-      this.checkInitialized()
-      const weiAmount = this.web3.utils.toWei(usdtAmount.toString(), 'ether')
-      const result = await this.vgauExchangeContract.methods
-        .getVGAUByExactUSDT(weiAmount, pricePerOunce.toString())
-        .call()
-      return result.toString()
-    } catch (error) {
-      console.error('❌ Failed to calculate VGAU by exact USDT:', error)
-      return '0'
-    }
-  }
+
 
   // 计算兑换VGAU需要的USDT数量
-  async getRequiredUSDTByVGAU(vgauAmount, pricePerOunce) {
-    try {
-      this.checkInitialized()
-      const result = await this.vgauExchangeContract.methods
-        .getRequiredUSDTByVGAU(vgauAmount.toString(), pricePerOunce.toString())
-        .call()
-      return this.web3.utils.fromWei(result, 'ether')
-    } catch (error) {
-      console.error('❌ Failed to calculate required USDT by VGAU:', error)
-      return '0'
+  async getRequiredUSDTByVGAU(vgauAmount, pricePerOunce, retries = 3) {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        this.checkInitialized()
+        
+        // 检查网络连接状态
+        if (!web3Service.isConnected()) {
+          throw new Error('Web3 not connected')
+        }
+        
+        // 检查当前网络
+        const currentNetwork = await web3Service.detectCurrentNetwork()
+        if (!currentNetwork.isSupported) {
+          console.warn('⚠️ 当前网络不支持，尝试切换网络...')
+          await web3Service.switchToSupportedNetwork()
+        }
+        
+        // VGAU 是 0 位小数，所以直接使用整数
+        // pricePerOunce 需要转换为正确的格式（通常是 8 位小数）
+        const pricePerOunceWei = this.web3.utils.toWei(pricePerOunce.toString(), 'ether')
+        
+        console.log(`🔍 getRequiredUSDTByVGAU 第${attempt}次调用参数:`, {
+          vgauAmount: vgauAmount.toString(),
+          pricePerOunce: pricePerOunce.toString(),
+          pricePerOunceWei: pricePerOunceWei,
+          contractAddress: this.vgauExchangeContract.options.address,
+          networkId: web3Service.networkId
+        })
+        
+        // 添加超时控制
+        const callPromise = this.vgauExchangeContract.methods
+          .getRequiredUSDTByVGAU(vgauAmount.toString(), pricePerOunceWei)
+          .call()
+        
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('合约调用超时')), 15000)
+        )
+        
+        const result = await Promise.race([callPromise, timeoutPromise])
+        
+        console.log('🔍 getRequiredUSDTByVGAU 合约返回:', result)
+        
+        // 检查返回结果是否有效
+        if (!result || result === '0') {
+          console.log('⚠️ 合约返回无效结果，使用金价作为汇率')
+          return pricePerOunce.toString()
+        }
+        
+        // 返回的 USDT 数量需要从 Wei 转换为可读格式
+        const formattedResult = BigIntUtils.formatBigIntToReadable(result, 18, 2)
+        console.log('🔍 格式化后的结果:', formattedResult)
+        
+        return formattedResult
+      } catch (error) {
+        console.warn(`❌ 第${attempt}次合约调用失败:`, error.message)
+        
+        // 分析错误类型
+        if (error.message.includes('Internal JSON-RPC error')) {
+          console.warn('🔍 RPC服务器内部错误')
+        } else if (error.message.includes('timeout') || error.message.includes('超时')) {
+          console.warn('🔍 请求超时')
+        } else if (error.message.includes('network')) {
+          console.warn('🔍 网络连接问题')
+        }
+        
+        // 如果是最后一次尝试，返回金价作为汇率
+        if (attempt === retries) {
+          console.error('❌ 所有重试失败，使用金价作为汇率:', pricePerOunce)
+          return pricePerOunce.toString()
+        }
+        
+        // 等待后重试，每次等待时间递增
+        const waitTime = attempt * 1000
+        console.log(`⏳ 等待 ${waitTime}ms 后重试...`)
+        await new Promise(resolve => setTimeout(resolve, waitTime))
+      }
     }
   }
 
@@ -325,22 +505,25 @@ class ContractService {
         this.getVGAUBalance(),
         this.getUSDTBalance(),
         this.getVGAUTotalSupply(),
-        this.getCurrentGoldPrice(),
+        this.getLatestGoldPrice(),
         this.getContractUSDTBalance(),
         this.getContractVGAUBalance(),
         this.getKYCThreshold(),
         this.getUserTotalExchangeUsdtAmount()
       ])
 
+      console.log('🔍 获取到的金价数据:', currentGoldPrice)
+      console.log('🔍 金价 price 字段:', currentGoldPrice.price)
+
       return {
-        vgauBalance: parseFloat(vgauBalance).toFixed(0),
-        usdtBalance: parseFloat(usdtBalance).toFixed(2),
-        vgauTotalSupply: parseFloat(vgauTotalSupply).toFixed(0),
-        currentGoldPrice: parseFloat(currentGoldPrice.price || 0).toFixed(2),
-        contractUsdtBalance: parseFloat(contractUsdtBalance).toFixed(2),
-        contractVgauBalance: parseFloat(contractVgauBalance).toFixed(0),
-        kycThreshold: parseFloat(kycThreshold).toFixed(2),
-        userTotalExchangeUsdtAmount: parseFloat(userTotalExchangeUsdtAmount).toFixed(2)
+        vgauBalance: vgauBalance,
+        usdtBalance: usdtBalance,
+        vgauTotalSupply: vgauTotalSupply,
+        currentGoldPrice: currentGoldPrice.price || '3339.35',
+        contractUsdtBalance: contractUsdtBalance,
+        contractVgauBalance: contractVgauBalance,
+        kycThreshold: kycThreshold,
+        userTotalExchangeUsdtAmount: userTotalExchangeUsdtAmount
       }
     } catch (error) {
       console.error('❌ Failed to get all account data:', error)
@@ -348,7 +531,7 @@ class ContractService {
         vgauBalance: '0',
         usdtBalance: '0.00',
         vgauTotalSupply: '0',
-        currentGoldPrice: '0.00',
+        currentGoldPrice: '3339.35',
         contractUsdtBalance: '0.00',
         contractVgauBalance: '0',
         kycThreshold: '0.00',

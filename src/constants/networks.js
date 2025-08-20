@@ -3,7 +3,7 @@ export const NETWORKS = {
   BSC_TESTNET: {
     id: 97,
     name: 'BNB Smart Chain Testnet',
-    rpcUrl: 'https://data-seed-prebsc-1-s1.binance.org:8545',
+    rpcUrl: 'https://go.getblock.io/002ecef7d24140e6b6ab4bf8d5d33afa',
     explorer: 'https://testnet.bscscan.com',
     chainId: '0x61',
     nativeCurrency: {

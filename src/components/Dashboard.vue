@@ -97,6 +97,7 @@
                       <span class="token-name">VGAU</span>
                       <span class="token-amount">0.00</span>
                     </div>
+
                   </div>
                 </div>
               </div>
@@ -124,7 +125,7 @@
             </div>
             <div class="card-value">
               <span class="value-number">{{ accountData.currentGoldPrice }}</span>
-              <span class="value-unit">g/USDT</span>
+              <span class="value-unit">USDT/g</span>
             </div>
           </div>
         </div>
@@ -137,7 +138,7 @@
             </div>
             <div class="card-value">
               <span class="value-number">{{ accountData.currentGoldPrice }}</span>
-              <span class="value-unit">g/USDT</span>
+              <span class="value-unit">USDT/g</span>
             </div>
           </div>
         </div>
@@ -292,18 +293,19 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { onMounted, ref, reactive } from 'vue'
+import { onMounted, onUnmounted, ref, reactive } from 'vue'
 import TopNavbar from './TopNavbar.vue'
 import BottomNavbar from './BottomNavbar.vue'
 import ExchangeModal from './ExchangeModal.vue'
 import { useScrollMemory } from '../utils/scrollMemory.js'
 import contractService from '../services/contractService.js'
 import web3Service from '../services/web3Service.js'
+import refreshHandler from '../utils/refreshHandler.js'
 
 const router = useRouter()
 
 // 使用滚动位置记忆功能
-const { scrollToTop, scrollToBottom, scrollToPosition, getCurrentScrollPosition, clearScrollPosition } = useScrollMemory('dashboard')
+const { scrollToTop, scrollToBottom, scrollToPosition, getCurrentScrollPosition, clearScrollPosition, saveScrollPosition } = useScrollMemory('dashboard')
 
 // 响应式数据
 const accountData = reactive({
@@ -347,7 +349,24 @@ const handleLogout = () => {
 }
 
 // 组件挂载时检查是否从登录页面跳转过来
-onMounted(() => {
+onMounted(async () => {
+  // 初始化刷新处理器
+  refreshHandler.init()
+  
+  // 注册Dashboard的刷新处理器
+  refreshHandler.registerHandler('dashboard', {
+    beforeRefresh: () => {
+      console.log('📝 Dashboard: 页面刷新前保存状态...')
+      // 保存当前滚动位置
+      saveScrollPosition()
+    },
+    afterRefresh: async () => {
+      console.log('🔄 Dashboard: 页面刷新后恢复状态...')
+      // 检查钱包连接状态
+      await checkWalletConnectionOnRefresh()
+    }
+  })
+  
   // 检查是否从登录页面跳转过来
   const fromLogin = sessionStorage.getItem('fromLogin')
   if (fromLogin === 'true') {
@@ -358,11 +377,13 @@ onMounted(() => {
     sessionStorage.removeItem('fromLogin')
   }
   
+  // 先移除可能存在的旧监听器，避免重复注册
+  window.removeEventListener('connectWallet', handleConnectWallet)
+  window.removeEventListener('walletConnected', handleWalletConnected)
+  window.removeEventListener('walletDisconnected', handleWalletDisconnected)
+  
   // 监听连接钱包事件（用于测试）
   window.addEventListener('connectWallet', handleConnectWallet)
-  
-  // 监听断开钱包连接事件（用于测试）
-  window.addEventListener('walletDisconnected', handleDisconnectWallet)
   
   // 监听钱包连接成功事件
   window.addEventListener('walletConnected', handleWalletConnected)
@@ -370,14 +391,22 @@ onMounted(() => {
   // 监听钱包断开连接事件
   window.addEventListener('walletDisconnected', handleWalletDisconnected)
   
-  // 检查是否已经连接钱包
-  if (web3Service.isConnected()) {
-    isWalletConnected.value = true
-    loadContractData()
-  }
+  // 检查页面刷新后的钱包连接状态
+  await checkWalletConnectionOnRefresh()
   
   // 启动数据定期刷新
   startDataRefresh()
+})
+
+// 组件卸载时清理事件监听器
+onUnmounted(() => {
+  // 清理事件监听器
+  window.removeEventListener('connectWallet', handleConnectWallet)
+  window.removeEventListener('walletConnected', handleWalletConnected)
+  window.removeEventListener('walletDisconnected', handleWalletDisconnected)
+  
+  // 移除Dashboard的刷新处理器
+  refreshHandler.removeHandler('dashboard')
 })
 
 // 处理连接钱包事件（测试功能）
@@ -426,11 +455,137 @@ const loadContractData = async () => {
     // 更新响应式数据
     Object.assign(accountData, data)
     
+    // 预加载汇率信息
+    await preloadExchangeRates(data.currentGoldPrice)
+    
     console.log('✅ Contract data loaded successfully:', data)
   } catch (error) {
     console.error('❌ Failed to load contract data:', error)
   } finally {
     isLoading.value = false
+  }
+}
+
+// 检查页面刷新后的钱包连接状态
+const checkWalletConnectionOnRefresh = async () => {
+  try {
+    console.log('🔄 检查页面刷新后的钱包连接状态...')
+    
+    // 检查 localStorage 中是否有保存的钱包连接状态
+    const savedWalletConnected = localStorage.getItem('isWalletConnected')
+    const savedWalletAddress = localStorage.getItem('walletAddress')
+    
+    if (savedWalletConnected === 'true' && savedWalletAddress) {
+      console.log('📱 发现保存的钱包连接状态:', savedWalletAddress)
+      
+      // 尝试重新连接钱包
+      try {
+        // 检查 MetaMask 是否可用
+        if (window.ethereum) {
+          // 请求账户访问
+          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' })
+          
+          if (accounts && accounts.length > 0) {
+            const currentAddress = accounts[0]
+            
+            // 检查地址是否匹配
+            if (currentAddress.toLowerCase() === savedWalletAddress.toLowerCase()) {
+              console.log('✅ 钱包重新连接成功:', currentAddress)
+              
+              // 更新 web3Service 状态
+              await web3Service.initialize()
+              
+              // 更新 Dashboard 状态
+              isWalletConnected.value = true
+              
+              // 加载合约数据
+              await loadContractData()
+              
+              // 触发钱包连接成功事件
+              window.dispatchEvent(new CustomEvent('walletConnected', {
+                detail: { address: currentAddress }
+              }))
+              
+              return
+            } else {
+              console.log('⚠️ 保存的钱包地址与当前地址不匹配')
+              // 清除不匹配的保存状态
+              localStorage.removeItem('isWalletConnected')
+              localStorage.removeItem('walletAddress')
+            }
+          }
+        }
+      } catch (error) {
+        console.error('❌ 重新连接钱包失败:', error)
+        // 清除无效的保存状态
+        localStorage.removeItem('isWalletConnected')
+        localStorage.removeItem('walletAddress')
+      }
+    }
+    
+    // 如果没有保存的状态或重新连接失败，检查 web3Service 当前状态
+    if (web3Service.isConnected()) {
+      console.log('✅ Web3Service 已连接，加载数据...')
+      isWalletConnected.value = true
+      await loadContractData()
+    } else {
+      console.log('ℹ️ 钱包未连接，等待用户手动连接')
+    }
+  } catch (error) {
+    console.error('❌ 检查钱包连接状态失败:', error)
+  }
+}
+
+// 预加载汇率信息
+const preloadExchangeRates = async (goldPrice) => {
+  try {
+    console.log('🔄 Preloading exchange rates...')
+    console.log('🔍 输入金价:', goldPrice)
+    
+    // 检查金价是否有效
+    const goldPriceNum = parseFloat(goldPrice)
+    if (!goldPriceNum || goldPriceNum <= 0) {
+      console.log('⚠️ 金价无效，使用默认金价')
+      accountData.vgauToUsdtRate = '3339.35'
+      accountData.usdtToVgauRate = '0.0003'
+      return
+    }
+    
+    // 预加载 VGAU 到 USDT 的汇率
+    const vgauToUsdtRate = await contractService.getRequiredUSDTByVGAU(1, goldPriceNum)
+    console.log('✅ Preloaded VGAU to USDT rate:', vgauToUsdtRate)
+    
+    // 预加载 USDT 到 VGAU 的汇率
+    // 通过getRequiredUSDTByVGAU反推：1 USDT = (1 / usdtRequired) VGAU
+    const usdtRequired = await contractService.getRequiredUSDTByVGAU(1, goldPriceNum)
+    const usdtToVgauRate = (1 / parseFloat(usdtRequired)).toFixed(6)
+    console.log('✅ Preloaded USDT to VGAU rate:', usdtToVgauRate)
+    
+    // 将汇率信息存储到 accountData 中，供 ExchangeModal 使用
+    accountData.vgauToUsdtRate = vgauToUsdtRate
+    accountData.usdtToVgauRate = usdtToVgauRate
+    
+    console.log('✅ Exchange rates preloaded successfully')
+  } catch (error) {
+    console.error('❌ Failed to preload exchange rates:', error)
+    // 如果合约调用失败，使用默认计算
+    const goldPriceNum = parseFloat(goldPrice)
+    if (goldPriceNum > 0) {
+      accountData.vgauToUsdtRate = goldPriceNum.toFixed(2)
+      accountData.usdtToVgauRate = (1 / goldPriceNum).toFixed(4)
+      console.log('⚠️ 使用默认汇率计算:', {
+        vgauToUsdt: accountData.vgauToUsdtRate,
+        usdtToVgau: accountData.usdtToVgauRate
+      })
+    } else {
+      // 使用默认金价
+      accountData.vgauToUsdtRate = '3339.35'
+      accountData.usdtToVgauRate = '0.0003'
+      console.log('⚠️ 使用默认金价汇率:', {
+        vgauToUsdt: accountData.vgauToUsdtRate,
+        usdtToVgau: accountData.usdtToVgauRate
+      })
+    }
   }
 }
 
@@ -1268,3 +1423,4 @@ const handleExchangeSuccess = async (data) => {
   }
 }
 </style>
+
