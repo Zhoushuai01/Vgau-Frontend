@@ -318,6 +318,20 @@ class ContractService {
   async approveVGAU(spender, amount) {
     try {
       this.checkInitialized()
+
+      const allowance = await this.getVGAUAllowance(this.currentAccount, spender)
+      if (parseFloat(allowance) === parseFloat(amount)) {
+        console.log('✅ VGAU授权额度已足够，无需重复授权')
+        return;
+      } else if (parseFloat(allowance) > 0) {
+        console.log('🔄 重置VGAU授权额度为0')
+        await this.vgauTokenContract.methods
+          .approve(spender, "0")
+          .send({ from: this.currentAccount });
+      }
+             
+      console.log(`🔐 开始授权VGAU: ${amount} VGAU`)
+      // VGAU代币精度为0，不需要toWei转换
       const gasEstimate = await this.vgauTokenContract.methods
         .approve(spender, amount.toString())
         .estimateGas({ from: this.currentAccount })
@@ -329,6 +343,7 @@ class ContractService {
           gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
+      console.log('✅ VGAU授权成功')
       return result
     } catch (error) {
       console.error('❌ Failed to approve VGAU:', error)
@@ -340,6 +355,19 @@ class ContractService {
   async approveUSDT(spender, amount) {
     try {
       this.checkInitialized()
+
+      const allowance = await this.getUSDTAllowance(this.currentAccount, spender)
+      if (parseFloat(allowance) === parseFloat(amount)) {
+        console.log('✅ USDT授权额度已足够，无需重复授权')
+        return;
+      } else if (parseFloat(allowance) > 0) {
+        console.log('🔄 重置USDT授权额度为0')
+        await this.usdtContract.methods
+          .approve(spender, "0")
+          .send({ from: this.currentAccount });
+      }
+
+      console.log(`🔐 开始授权USDT: ${amount} USDT`)
       const weiAmount = this.web3.utils.toWei(amount.toString(), 'ether')
       const gasEstimate = await this.usdtContract.methods
         .approve(spender, weiAmount)
@@ -352,6 +380,7 @@ class ContractService {
           gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
         })
       
+      console.log('✅ USDT授权成功')
       return result
     } catch (error) {
       console.error('❌ Failed to approve USDT:', error)

@@ -19,6 +19,32 @@ class KYCService {
   }
 
   /**
+   * 获取KYC申请信息
+   */
+  async getKycApplication() {
+    try {
+      const response = await this.apiClient.get('/api/kyc/application')
+      return response
+    } catch (error) {
+      console.error('获取KYC申请信息失败:', error)
+      throw error
+    }
+  }
+
+  /**
+   * 检查用户是否已通过KYC认证
+   */
+  async checkKycVerified() {
+    try {
+      const response = await this.apiClient.get('/api/kyc/verified')
+      return response
+    } catch (error) {
+      console.error('检查KYC认证状态失败:', error)
+      throw error
+    }
+  }
+
+  /**
    * 获取文件上传配置
    */
   async getUploadConfig() {
@@ -57,9 +83,50 @@ class KYCService {
           }
         }
       )
+      
+      // 确保返回正确的文件ID结构
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: {
+            tempFileId: response.data.tempFileId || response.data.fileId,
+            fileId: response.data.tempFileId || response.data.fileId,
+            fileName: response.data.fileName || file.name,
+            fileSize: response.data.fileSize || file.size,
+            uploadTime: response.data.uploadTime || new Date().toISOString()
+          }
+        }
+      }
+      
       return response
     } catch (error) {
       console.error('文件上传失败:', error)
+      throw error
+    }
+  }
+
+  /**
+   * 获取文件预览URL
+   */
+  async getFilePreviewUrl(tempFileId) {
+    try {
+      const response = await this.apiClient.get(`/api/kyc/files/preview/${tempFileId}`)
+      return response
+    } catch (error) {
+      console.error('获取文件预览URL失败:', error)
+      throw error
+    }
+  }
+
+  /**
+   * 删除临时文件
+   */
+  async deleteTemporaryFile(tempFileId) {
+    try {
+      const response = await this.apiClient.delete(`/api/kyc/files/temporary/${tempFileId}`)
+      return response
+    } catch (error) {
+      console.error('删除临时文件失败:', error)
       throw error
     }
   }
@@ -102,6 +169,52 @@ class KYCService {
     const holdingDocumentPhoto = uploadedFiles.find(f => f.type === 'HOLDING_DOCUMENT_PHOTO')?.fileId
     const addressProofs = uploadedFiles.filter(f => f.type === 'ADDRESS_PROOF').map(f => f.fileId)
 
+    // 验证必填字段
+    if (!formData.name) {
+      throw new Error('真实姓名不能为空')
+    }
+    if (!formData.nationality) {
+      throw new Error('国籍不能为空')
+    }
+    if (!formData.gender) {
+      throw new Error('性别不能为空')
+    }
+    if (!formData.dateOfBirth) {
+      throw new Error('出生日期不能为空')
+    }
+    if (!addressData.country) {
+      throw new Error('国家/地区不能为空')
+    }
+    if (!addressData.area) {
+      throw new Error('州/省/郡不能为空')
+    }
+    if (!addressData.city) {
+      throw new Error('城市不能为空')
+    }
+    if (!addressData.street) {
+      throw new Error('详细地址不能为空')
+    }
+
+    // 验证文件ID
+    if (!documentPhotos.length) {
+      throw new Error('证件照片不能为空，至少需要1张')
+    }
+    if (documentPhotos.length > 3) {
+      throw new Error('证件照片最多只能上传3张')
+    }
+    if (!portraitPhoto) {
+      throw new Error('用户单独人像照不能为空')
+    }
+    if (!holdingDocumentPhoto) {
+      throw new Error('用户手持证件人像照不能为空')
+    }
+    if (!addressProofs.length) {
+      throw new Error('地址证明文件不能为空，至少需要1份')
+    }
+    if (addressProofs.length > 3) {
+      throw new Error('地址证明文件最多只能上传3份')
+    }
+
     return {
       // 个人信息
       realName: formData.name,
@@ -111,7 +224,7 @@ class KYCService {
       
       // 证件信息
       documentType: formData.documentType || 'ID_CARD',
-      documentNumber: formData.documentNumber,
+      documentNumber: formData.documentNumber || formData.name + '_' + Date.now(), // 如果没有证件号码，生成一个临时的
       otherDocumentDescription: formData.otherDocumentDescription,
       
       // 地址信息

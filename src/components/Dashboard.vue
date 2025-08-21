@@ -721,7 +721,7 @@ const handleExchange = async () => {
       
       // 安全处理BigInt转换
       const allowanceStr = safeBigIntToString(allowance)
-      if (parseFloat(allowanceStr) < inputAmount) {
+      if (parseFloat(allowanceStr) !== inputAmount) {
         // 需要授权
         await contractService.approveVGAU(
           contractService.vgauExchangeContract._address,
