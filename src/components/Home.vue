@@ -44,7 +44,7 @@
           </p>
           
           <div class="action-buttons">
-            <button class="btn-primary">Buy VGAU</button>
+            <button class="btn-primary" @click="goToDashboard">Buy VGAU</button>
             <button class="btn-secondary">Whitepaper</button>
           </div>
         </div>
@@ -81,7 +81,7 @@
           <h2 class="redemption-title">Instant Gold Redemption</h2>
           <p class="redemption-subtitle">Easy Gold Redemption - Secure & Reliable</p>
           <div class="redemption-button">
-            <button class="redemption-btn">
+            <button class="redemption-btn" @click="goToDashboard">
               <span class="btn-text">Apply Now</span>
               <span class="btn-arrow">→</span>
             </button>
@@ -103,7 +103,7 @@
           <p class="advantages-subtitle">Gold-Pegged Token - Digitizing Physical Gold on Blockchain</p>
           <p class="advantages-description">*Each token is 1:1 backed by 1 gram of London Good Delivery gold bars, with real-time price alignment to LBMA gold benchmarks.</p>
           <div class="advantages-button">
-            <button class="advantages-btn">
+            <button class="advantages-btn" @click="goToDashboard">
               <span class="btn-text">Buy VGT</span>
             </button>
           </div>
@@ -239,6 +239,11 @@ const router = useRouter()
 // 导航到登录页面的方法
 const goToLogin = () => {
   router.push('/login')
+}
+
+// 导航到Dashboard页面的方法
+const goToDashboard = () => {
+  router.push('/dashboard')
 }
 
 // 处理语言容器进入事件

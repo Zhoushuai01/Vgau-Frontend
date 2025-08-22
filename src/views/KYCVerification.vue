@@ -168,27 +168,50 @@
                     <input 
                       type="text" 
                       v-model="formData.dateOfBirth" 
-                      placeholder="Date of Birth" 
+                      placeholder="Date of Birth (YYYY-MM-DD)" 
                       class="form-input"
-                      readonly
-                      @click="showDatePicker = true"
+                      @keydown="handleDateKeydown"
+                      @blur="formatDateOnBlur"
+                      maxlength="10"
                     />
-                    <div class="input-icon">
-                      <img src="../assets/images/h55.png" alt="Calendar" class="icon-image">
-                    </div>
                   </div>
                 </div>
                 
-                <div class="form-group">
+                <div class="form-group nationality-group">
                   <div class="input-wrapper">
                     <input 
                       type="text" 
                       v-model="formData.nationality" 
                       placeholder="Nationality" 
                       class="form-input"
+                      readonly
+                      @click="toggleNationalityDropdown"
                     />
-                    <div class="input-icon">
+                    <div class="input-icon" @click="toggleNationalityDropdown">
                       <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
+                    </div>
+                  </div>
+                  
+                  <!-- 国籍下拉框 -->
+                  <div v-if="showNationalityDropdown" class="nationality-dropdown">
+                    <div class="dropdown-search">
+                      <input 
+                        type="text" 
+                        v-model="nationalitySearch" 
+                        placeholder="Search nationality..." 
+                        class="search-input"
+                        @input="filterNationalities"
+                      />
+                    </div>
+                    <div class="dropdown-list">
+                      <div 
+                        v-for="nationality in filteredNationalities" 
+                        :key="nationality.code"
+                        class="dropdown-item"
+                        @click="selectNationality(nationality)"
+                      >
+                        <span class="nationality-name">{{ nationality.name }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -276,6 +299,20 @@
                 </div>
               </div>
               
+              <!-- 证件号码输入区域 -->
+              <div class="document-number-section">
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      v-model="formData.documentNumber" 
+                      placeholder="Document Number" 
+                      class="form-input document-number-input"
+                    />
+                  </div>
+                </div>
+              </div>
+              
               <!-- 要求说明区域 -->
               <div class="requirements-section">
                 <h3 class="requirements-title">Please note:</h3>
@@ -309,7 +346,7 @@
               
               <!-- 文件上传区域 -->
               <div class="upload-section">
-                <div class="upload-area" @click="triggerFileUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
+                <div class="upload-area" @click="triggerDocumentUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
@@ -320,8 +357,8 @@
                 </div>
                 <input 
                   type="file" 
-                  ref="fileInput" 
-                  @change="handleFileUpload" 
+                  ref="documentFileInput" 
+                  @change="handleDocumentFileUpload" 
                   accept="image/*,.pdf" 
                   multiple 
                   style="display: none;"
@@ -329,11 +366,42 @@
               </div>
               
               <!-- 已上传文件列表 -->
-              <div class="uploaded-files" v-if="uploadedFiles.length > 0">
+              <div class="uploaded-files" v-if="documentFiles.length > 0">
                 <div class="file-list">
-                  <div v-for="(file, index) in uploadedFiles" :key="index" class="file-item">
+                  <div v-for="(file, index) in documentFiles" :key="index" class="file-item">
                     <span class="file-name">{{ file.name }}</span>
-                    <button class="remove-file" @click="removeFile(index)">×</button>
+                    <button class="remove-file" @click="removeDocumentFile(index)">×</button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 第二个文件上传区域 -->
+              <div class="upload-section">
+                <div class="upload-area" @click="triggerHandheldUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
+                  <div class="upload-icon">
+                    <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
+                  </div>
+                  <span class="upload-text">Upload ID photo</span>
+                </div>
+                <div class="uploaded-attachments">
+                  <span class="uploaded-text">Handheld ID photo</span>
+                </div>
+                <input 
+                  type="file" 
+                  ref="handheldFileInput" 
+                  @change="handleHandheldFileUpload" 
+                  accept="image/*,.pdf" 
+                  multiple 
+                  style="display: none;"
+                />
+              </div>
+              
+              <!-- 手持证件照片文件列表 -->
+              <div class="uploaded-files" v-if="handheldFiles.length > 0">
+                <div class="file-list">
+                  <div v-for="(file, index) in handheldFiles" :key="index" class="file-item">
+                    <span class="file-name">{{ file.name }}</span>
+                    <button class="remove-file" @click="removeHandheldFile(index)">×</button>
                   </div>
                 </div>
               </div>
@@ -348,7 +416,7 @@
               <!-- 地址表单区域 -->
               <div class="address-form-section">
                 <div class="form-grid">
-                  <!-- 第一行：Country 和 Area -->
+                  <!-- 第一行：Country 和 Province -->
                   <div class="form-row">
                     <div class="form-group">
                       <div class="input-wrapper">
@@ -368,8 +436,8 @@
                       <div class="input-wrapper">
                         <input 
                           type="text" 
-                          v-model="addressData.area" 
-                          placeholder="Area" 
+                          v-model="addressData.province" 
+                          placeholder="Province" 
                           class="form-input"
                         />
                       </div>
@@ -401,14 +469,14 @@
                     </div>
                   </div>
                   
-                  <!-- 第三行：Unit Number -->
+                  <!-- 第三行：Postal Code -->
                   <div class="form-row">
                     <div class="form-group">
                       <div class="input-wrapper">
                         <input 
                           type="text" 
-                          v-model="addressData.unitNumber" 
-                          placeholder="Unit Number" 
+                          v-model="addressData.postalCode" 
+                          placeholder="Postal Code" 
                           class="form-input"
                         />
                       </div>
@@ -421,29 +489,14 @@
               <div class="proof-of-residence-section">
                 <h3 class="proof-title">Proof of Residence</h3>
                 <p class="proof-description">
-                  Acceptable proof of residence includes utility bills, government correspondence, bank statements, or tax declarations issued within the last 90 days, which must clearly display your full name and residential address.
+                  Acceptable proof of residence includes utility bills, government correspondence, tax statements, and bank statements (with bank information not exceeding 90 days).
                 </p>
                 
-                <!-- Document Type 选择 -->
-                <div class="document-type-section">
-                  <div class="form-group document-type-group">
-                    <div class="input-wrapper">
-                      <input 
-                        type="text" 
-                        v-model="addressData.documentType" 
-                        placeholder="Document Type" 
-                        class="form-input"
-                      />
-                      <div class="input-icon">
-                        <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
-                      </div>
-                    </div>
-                  </div>
-                </div>
+
                 
                 <!-- 文件上传区域 -->
                 <div class="upload-section">
-                  <div class="upload-area" @click="triggerFileUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
+                  <div class="upload-area" @click="triggerAddressUpload">
                     <div class="upload-icon">
                       <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                     </div>
@@ -454,8 +507,8 @@
                   </div>
                   <input 
                     type="file" 
-                    ref="fileInput" 
-                    @change="handleFileUpload" 
+                    ref="addressFileInput" 
+                    @change="handleAddressFileUpload" 
                     accept="image/*,.pdf" 
                     multiple 
                     style="display: none;"
@@ -463,11 +516,11 @@
                 </div>
                 
                 <!-- 已上传文件列表 -->
-                <div class="uploaded-files" v-if="uploadedFiles.length > 0">
+                <div class="uploaded-files" v-if="addressFiles.length > 0">
                   <div class="file-list">
-                    <div v-for="(file, index) in uploadedFiles" :key="index" class="file-item">
+                    <div v-for="(file, index) in addressFiles" :key="index" class="file-item">
                       <span class="file-name">{{ file.name }}</span>
-                      <button class="remove-file" @click="removeFile(index)">×</button>
+                      <button class="remove-file" @click="removeAddressFile(index)">×</button>
                     </div>
                   </div>
                 </div>
@@ -546,7 +599,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import kycService from '../services/kycService.js'
 
@@ -555,14 +608,23 @@ const router = useRouter()
 
 // 响应式数据
 const currentStep = ref('declaration')
-const showDatePicker = ref(false)
 const selectedIdType = ref('passport')
-const uploadedFiles = ref([])
-const fileInput = ref(null)
+const documentFiles = ref([])
+const handheldFiles = ref([])
+const addressFiles = ref([])
+const documentFileInput = ref(null)
+const handheldFileInput = ref(null)
+const addressFileInput = ref(null)
 const userName = ref('')
 const showSubmitModal = ref(false)
 const isLoading = ref(false)
 const errorMessage = ref('')
+
+// 国籍相关数据
+const showNationalityDropdown = ref(false)
+const nationalitySearch = ref('')
+const nationalityList = ref([])
+const filteredNationalities = ref([])
 
 const formData = ref({
   name: '',
@@ -576,12 +638,10 @@ const formData = ref({
 
 const addressData = ref({
   country: '',
-  area: '',
+  province: '',
   city: '',
   street: '',
-  unitNumber: '',
-  postalCode: '000000',
-  documentType: ''
+  postalCode: ''
 })
       
 // 计算属性：是否可以进入下一步
@@ -617,11 +677,34 @@ const goToStep = (step) => {
 // 处理提交
 const handleSubmit = async () => {
   try {
+    // 验证个人信息
+    if (!formData.value.name) {
+      errorMessage.value = '请填写姓名'
+      return
+    }
+    if (!formData.value.dateOfBirth) {
+      errorMessage.value = '请填写出生日期'
+      return
+    }
+    if (!validateDateFormat(formData.value.dateOfBirth)) {
+      errorMessage.value = '请输入正确的出生日期格式 (YYYY-MM-DD)'
+      return
+    }
+    if (!formData.value.nationality) {
+      errorMessage.value = '请选择国籍'
+      return
+    }
+    if (!formData.value.gender) {
+      errorMessage.value = '请填写性别'
+      return
+    }
+    
     // 验证地址信息
     if (!addressData.value.city || 
-        !addressData.value.area || 
+        !addressData.value.province || 
         !addressData.value.street || 
-        !addressData.value.country) {
+        !addressData.value.country ||
+        !addressData.value.postalCode) {
       errorMessage.value = '请填写所有必填的地址字段'
       return
     }
@@ -630,7 +713,7 @@ const handleSubmit = async () => {
     errorMessage.value = ''
     
     // 构建申请数据
-    const applicationData = kycService.buildApplicationData(formData.value, addressData.value, uploadedFiles.value)
+    const applicationData = kycService.buildApplicationData(formData.value, addressData.value, documentFiles.value, handheldFiles.value, addressFiles.value)
     
     // 提交申请
     const response = await kycService.submitApplication(applicationData)
@@ -651,6 +734,460 @@ const handleSubmit = async () => {
 // 选择ID类型
 const selectIdType = (type) => {
   selectedIdType.value = type
+  
+  // 同时更新formData中的documentType
+  switch (type) {
+    case 'passport':
+      formData.value.documentType = 'PASSPORT'
+      break
+    case 'national-id':
+      formData.value.documentType = 'ID_CARD'
+      break
+    case 'driving-license':
+      formData.value.documentType = 'DRIVER_LICENSE'
+      break
+    case 'other':
+      formData.value.documentType = 'OTHER'
+      break
+    default:
+      formData.value.documentType = 'ID_CARD'
+  }
+  
+  console.log('📄 选择证件类型:', type, '-> documentType:', formData.value.documentType)
+}
+
+// 获取国籍列表
+const loadNationalities = async () => {
+  try {
+    console.log('🌍 开始获取国籍列表...')
+    const response = await kycService.getNationalityCodes()
+    console.log('🌍 国籍API响应:', response)
+    
+    if (response.success && response.data) {
+      const countryCodes = response.data.countryCodes || []
+      console.log('✅ 获取到的国家代码:', countryCodes)
+      
+      // 将国家代码转换为包含name和code的对象数组
+      nationalityList.value = countryCodes.map(code => {
+        const translatedName = getCountryNameByCode(code)
+        console.log(`🔄 代码 ${code} -> 名称 ${translatedName}`)
+        return {
+          code: code,
+          name: translatedName
+        }
+      })
+      
+      filteredNationalities.value = nationalityList.value
+      console.log('✅ 国籍列表已设置，共', nationalityList.value.length, '个国家')
+    } else {
+      console.warn('⚠️ 国籍API返回失败:', response.message)
+      // 使用默认的国家列表作为fallback
+      nationalityList.value = getDefaultNationalities()
+      filteredNationalities.value = nationalityList.value
+    }
+  } catch (error) {
+    console.error('❌ 获取国籍列表失败:', error)
+    // 使用默认的国家列表作为fallback
+    nationalityList.value = getDefaultNationalities()
+    filteredNationalities.value = nationalityList.value
+  }
+}
+
+// 切换国籍下拉框
+const toggleNationalityDropdown = () => {
+  console.log('🔽 切换国籍下拉框, 当前状态:', showNationalityDropdown.value)
+  showNationalityDropdown.value = !showNationalityDropdown.value
+  console.log('🔽 新状态:', showNationalityDropdown.value, '国籍列表长度:', nationalityList.value.length)
+  
+  if (showNationalityDropdown.value && nationalityList.value.length === 0) {
+    console.log('🔄 开始加载国籍列表...')
+    loadNationalities()
+  }
+}
+
+// 过滤国籍列表
+const filterNationalities = () => {
+  if (!nationalitySearch.value) {
+    filteredNationalities.value = nationalityList.value
+  } else {
+    const searchTerm = nationalitySearch.value.toLowerCase()
+    filteredNationalities.value = nationalityList.value.filter(nationality => 
+      nationality.name.toLowerCase().includes(searchTerm) ||
+      nationality.code.toLowerCase().includes(searchTerm)
+    )
+  }
+}
+
+// 根据国家代码获取国家名称
+const getCountryNameByCode = (code) => {
+  const countryNames = {
+    // 亚洲
+    'CN': 'China',
+    'JP': 'Japan',
+    'KR': 'South Korea',
+    'IN': 'India',
+    'SG': 'Singapore',
+    'TH': 'Thailand',
+    'VN': 'Vietnam',
+    'MY': 'Malaysia',
+    'ID': 'Indonesia',
+    'PH': 'Philippines',
+    'BD': 'Bangladesh',
+    'PK': 'Pakistan',
+    'LK': 'Sri Lanka',
+    'MM': 'Myanmar',
+    'KH': 'Cambodia',
+    'LA': 'Laos',
+    'MN': 'Mongolia',
+    'KZ': 'Kazakhstan',
+    'UZ': 'Uzbekistan',
+    'TJ': 'Tajikistan',
+    'KG': 'Kyrgyzstan',
+    'TM': 'Turkmenistan',
+    'AF': 'Afghanistan',
+    'NP': 'Nepal',
+    'BT': 'Bhutan',
+    'MV': 'Maldives',
+    'HK': 'Hong Kong',
+    'MO': 'Macao',
+    'TW': 'Taiwan',
+    
+    // 北美洲
+    'US': 'United States',
+    'CA': 'Canada',
+    'MX': 'Mexico',
+    'GT': 'Guatemala',
+    'BZ': 'Belize',
+    'SV': 'El Salvador',
+    'HN': 'Honduras',
+    'NI': 'Nicaragua',
+    'CR': 'Costa Rica',
+    'PA': 'Panama',
+    'CU': 'Cuba',
+    'JM': 'Jamaica',
+    'HT': 'Haiti',
+    'DO': 'Dominican Republic',
+    'TT': 'Trinidad and Tobago',
+    'BB': 'Barbados',
+    'BS': 'Bahamas',
+    
+    // 南美洲
+    'BR': 'Brazil',
+    'AR': 'Argentina',
+    'CL': 'Chile',
+    'CO': 'Colombia',
+    'PE': 'Peru',
+    'VE': 'Venezuela',
+    'EC': 'Ecuador',
+    'BO': 'Bolivia',
+    'PY': 'Paraguay',
+    'UY': 'Uruguay',
+    'GY': 'Guyana',
+    'SR': 'Suriname',
+    'GF': 'French Guiana',
+    
+    // 欧洲
+    'GB': 'United Kingdom',
+    'DE': 'Germany',
+    'FR': 'France',
+    'IT': 'Italy',
+    'ES': 'Spain',
+    'NL': 'Netherlands',
+    'SE': 'Sweden',
+    'NO': 'Norway',
+    'DK': 'Denmark',
+    'FI': 'Finland',
+    'CH': 'Switzerland',
+    'AT': 'Austria',
+    'BE': 'Belgium',
+    'PL': 'Poland',
+    'CZ': 'Czech Republic',
+    'HU': 'Hungary',
+    'RO': 'Romania',
+    'BG': 'Bulgaria',
+    'GR': 'Greece',
+    'PT': 'Portugal',
+    'IE': 'Ireland',
+    'LU': 'Luxembourg',
+    'MT': 'Malta',
+    'CY': 'Cyprus',
+    'SK': 'Slovakia',
+    'SI': 'Slovenia',
+    'EE': 'Estonia',
+    'LV': 'Latvia',
+    'LT': 'Lithuania',
+    'HR': 'Croatia',
+    'RS': 'Serbia',
+    'BA': 'Bosnia and Herzegovina',
+    'ME': 'Montenegro',
+    'MK': 'North Macedonia',
+    'AL': 'Albania',
+    'MD': 'Moldova',
+    'UA': 'Ukraine',
+    'BY': 'Belarus',
+    'RU': 'Russia',
+    'IS': 'Iceland',
+    
+    // 非洲
+    'NG': 'Nigeria',
+    'EG': 'Egypt',
+    'ZA': 'South Africa',
+    'KE': 'Kenya',
+    'GH': 'Ghana',
+    'MA': 'Morocco',
+    'DZ': 'Algeria',
+    'TN': 'Tunisia',
+    'LY': 'Libya',
+    'SD': 'Sudan',
+    'SS': 'South Sudan',
+    'ET': 'Ethiopia',
+    'UG': 'Uganda',
+    'TZ': 'Tanzania',
+    'RW': 'Rwanda',
+    'BI': 'Burundi',
+    'ZM': 'Zambia',
+    'ZW': 'Zimbabwe',
+    'BW': 'Botswana',
+    'NA': 'Namibia',
+    'MW': 'Malawi',
+    'MZ': 'Mozambique',
+    'MG': 'Madagascar',
+    'MU': 'Mauritius',
+    'SC': 'Seychelles',
+    'SN': 'Senegal',
+    'CI': 'Cote d\'Ivoire',
+    'BF': 'Burkina Faso',
+    'ML': 'Mali',
+    'NE': 'Niger',
+    'TD': 'Chad',
+    'CF': 'Central African Republic',
+    'CM': 'Cameroon',
+    'GA': 'Gabon',
+    'CG': 'Congo',
+    'CD': 'Democratic Republic of the Congo',
+    'AO': 'Angola',
+    
+    // 大洋洲
+    'AU': 'Australia',
+    'NZ': 'New Zealand',
+    'FJ': 'Fiji',
+    'PG': 'Papua New Guinea',
+    'SB': 'Solomon Islands',
+    'VU': 'Vanuatu',
+    'NC': 'New Caledonia',
+    'WS': 'Samoa',
+    'TO': 'Tonga',
+    'TV': 'Tuvalu',
+    'KI': 'Kiribati',
+    'NR': 'Nauru',
+    'PW': 'Palau',
+    'FM': 'Micronesia',
+    'MH': 'Marshall Islands',
+    'CK': 'Cook Islands',
+    
+    // 中东
+    'AE': 'United Arab Emirates',
+    'SA': 'Saudi Arabia',
+    'IL': 'Israel',
+    'TR': 'Turkey',
+    'IR': 'Iran',
+    'IQ': 'Iraq',
+    'SY': 'Syria',
+    'JO': 'Jordan',
+    'LB': 'Lebanon',
+    'PS': 'Palestine',
+    'KW': 'Kuwait',
+    'QA': 'Qatar',
+    'BH': 'Bahrain',
+    'OM': 'Oman',
+    'YE': 'Yemen',
+    'GE': 'Georgia',
+    'AM': 'Armenia',
+    'AZ': 'Azerbaijan',
+    
+    // 补充其他常见国家
+    'LI': 'Liechtenstein',
+    'MC': 'Monaco',
+    'SM': 'San Marino',
+    'VA': 'Vatican City',
+    'AD': 'Andorra',
+    'IS': 'Iceland',
+    'FO': 'Faroe Islands',
+    'GL': 'Greenland',
+    'IM': 'Isle of Man',
+    'JE': 'Jersey',
+    'GG': 'Guernsey',
+    'GI': 'Gibraltar',
+    'FK': 'Falkland Islands',
+    'GS': 'South Georgia and the South Sandwich Islands',
+    'SH': 'Saint Helena',
+    'PN': 'Pitcairn',
+    'TC': 'Turks and Caicos Islands',
+    'BM': 'Bermuda',
+    'VG': 'British Virgin Islands',
+    'AI': 'Anguilla',
+    'MS': 'Montserrat',
+    'KY': 'Cayman Islands',
+    'VI': 'U.S. Virgin Islands',
+    'PR': 'Puerto Rico',
+    'GU': 'Guam',
+    'AS': 'American Samoa',
+    'MP': 'Northern Mariana Islands',
+    'UM': 'United States Minor Outlying Islands',
+    'BV': 'Bouvet Island',
+    'HM': 'Heard Island and McDonald Islands',
+    'NF': 'Norfolk Island',
+    'CX': 'Christmas Island',
+    'CC': 'Cocos (Keeling) Islands',
+    'TF': 'French Southern Territories',
+    'AQ': 'Antarctica',
+    'SJ': 'Svalbard and Jan Mayen',
+    'XK': 'Kosovo'
+  }
+  
+  // 如果找不到对应的国家名称，返回一个格式化的名称
+  if (countryNames[code]) {
+    return countryNames[code]
+  } else {
+    console.warn(`⚠️ 未找到国家代码 ${code} 对应的国家名称，使用代码作为显示名称`)
+    // 可以选择返回更友好的格式，比如 "Unknown Country (XX)"
+    return `Unknown (${code})`
+  }
+}
+
+// 获取默认国籍列表
+const getDefaultNationalities = () => {
+  return [
+    // 常用国家/地区
+    { code: 'CN', name: 'China' },
+    { code: 'US', name: 'United States' },
+    { code: 'JP', name: 'Japan' },
+    { code: 'KR', name: 'South Korea' },
+    { code: 'GB', name: 'United Kingdom' },
+    { code: 'DE', name: 'Germany' },
+    { code: 'FR', name: 'France' },
+    { code: 'CA', name: 'Canada' },
+    { code: 'AU', name: 'Australia' },
+    { code: 'SG', name: 'Singapore' },
+    { code: 'HK', name: 'Hong Kong' },
+    { code: 'TW', name: 'Taiwan' },
+    { code: 'IN', name: 'India' },
+    { code: 'BR', name: 'Brazil' },
+    { code: 'RU', name: 'Russia' },
+    { code: 'IT', name: 'Italy' },
+    { code: 'ES', name: 'Spain' },
+    { code: 'NL', name: 'Netherlands' },
+    { code: 'SE', name: 'Sweden' },
+    { code: 'CH', name: 'Switzerland' },
+    { code: 'TH', name: 'Thailand' },
+    { code: 'VN', name: 'Vietnam' },
+    { code: 'MY', name: 'Malaysia' },
+    { code: 'ID', name: 'Indonesia' },
+    { code: 'PH', name: 'Philippines' },
+    { code: 'AE', name: 'United Arab Emirates' },
+    { code: 'SA', name: 'Saudi Arabia' },
+    { code: 'IL', name: 'Israel' },
+    { code: 'TR', name: 'Turkey' },
+    { code: 'MX', name: 'Mexico' },
+    { code: 'AR', name: 'Argentina' },
+    { code: 'CL', name: 'Chile' },
+    { code: 'ZA', name: 'South Africa' },
+    { code: 'NG', name: 'Nigeria' },
+    { code: 'EG', name: 'Egypt' },
+    { code: 'NZ', name: 'New Zealand' },
+    { code: 'NO', name: 'Norway' },
+    { code: 'DK', name: 'Denmark' },
+    { code: 'FI', name: 'Finland' },
+    { code: 'AT', name: 'Austria' },
+    { code: 'BE', name: 'Belgium' },
+    { code: 'PT', name: 'Portugal' },
+    { code: 'GR', name: 'Greece' },
+    { code: 'PL', name: 'Poland' },
+    { code: 'IE', name: 'Ireland' },
+    { code: 'CZ', name: 'Czech Republic' },
+    { code: 'HU', name: 'Hungary' },
+    { code: 'RO', name: 'Romania' },
+    { code: 'BG', name: 'Bulgaria' }
+  ]
+}
+
+// 处理日期输入键盘事件
+const handleDateKeydown = (event) => {
+  // 允许删除键、退格键、方向键等
+  const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Enter', 'Home', 'End']
+  if (allowedKeys.includes(event.key)) {
+    return
+  }
+  
+  // 只允许数字和连字符
+  if (!/[\d-]/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+
+
+// 失焦时格式化日期
+const formatDateOnBlur = (event) => {
+  const input = event.target
+  let value = input.value.trim()
+  
+  // 如果为空，直接返回
+  if (!value) {
+    formData.value.dateOfBirth = ''
+    return
+  }
+  
+  // 只保留数字
+  const numbers = value.replace(/[^\d]/g, '')
+  
+  // 格式化日期
+  if (numbers.length >= 4) {
+    const year = numbers.slice(0, 4)
+    const month = numbers.slice(4, 6)
+    const day = numbers.slice(6, 8)
+    
+    if (numbers.length >= 6) {
+      value = `${year}-${month}`
+      if (numbers.length >= 8) {
+        value = `${year}-${month}-${day}`
+      }
+    } else {
+      value = year
+    }
+  } else {
+    // 如果数字不足4位，保持原值
+    value = numbers
+  }
+  
+  // 更新输入框和数据
+  input.value = value
+  formData.value.dateOfBirth = value
+  
+  console.log('📅 失焦格式化:', value)
+}
+
+// 验证日期格式
+const validateDateFormat = (dateString) => {
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/
+  if (!dateRegex.test(dateString)) {
+    return false
+  }
+  
+  const date = new Date(dateString)
+  const [year, month, day] = dateString.split('-').map(Number)
+  
+  return date.getFullYear() === year &&
+         date.getMonth() === month - 1 &&
+         date.getDate() === day
+}
+
+// 选择国籍
+const selectNationality = (nationality) => {
+  formData.value.nationality = nationality.name
+  showNationalityDropdown.value = false
+  nationalitySearch.value = ''
+  filteredNationalities.value = nationalityList.value
 }
 
 // 关闭提交成功弹窗
@@ -667,25 +1204,31 @@ const handleAccessVGTDAO = () => {
   // router.push('/dashboard')
 }
 
-// 触发文件上传
-const triggerFileUpload = () => {
-  console.log('🔍 triggerFileUpload 被调用')
-  console.log('🔍 fileInput.value:', fileInput.value)
-  if (fileInput.value) {
-    fileInput.value.click()
-    console.log('✅ 文件输入框点击事件已触发')
-  } else {
-    console.error('❌ fileInput.value 为 null')
+// 触发证件文件上传
+const triggerDocumentUpload = () => {
+  if (documentFileInput.value) {
+    documentFileInput.value.click()
   }
 }
 
-// 处理文件上传
-const handleFileUpload = async (event) => {
-  console.log('🔍 handleFileUpload 被调用')
-  console.log('🔍 event.target.files:', event.target.files)
+// 触发手持证件文件上传
+const triggerHandheldUpload = () => {
+  if (handheldFileInput.value) {
+    handheldFileInput.value.click()
+  }
+}
+
+// 触发地址文件上传
+const triggerAddressUpload = () => {
+  if (addressFileInput.value) {
+    addressFileInput.value.click()
+  }
+}
+
+// 处理证件文件上传
+const handleDocumentFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
-    console.log('🔍 选择的文件数量:', files.length)
     
     for (const file of files) {
       // 检查文件大小
@@ -697,30 +1240,32 @@ const handleFileUpload = async (event) => {
       isLoading.value = true
       errorMessage.value = ''
       
-      // 根据当前步骤确定文件类型
-      let fileType = 'DOCUMENT_PHOTO'
+      // 根据选择的证件类型设置描述
       let description = '身份证件照片'
-      
-      if (currentStep.value === 'identity-proof') {
-        if (selectedIdType.value === 'passport') {
-          fileType = 'DOCUMENT_PHOTO'
+      switch (selectedIdType.value) {
+        case 'passport':
           description = '护照照片'
-        } else {
-          fileType = 'DOCUMENT_PHOTO'
+          break
+        case 'national-id':
           description = '身份证照片'
-        }
-      } else if (currentStep.value === 'address') {
-        fileType = 'ADDRESS_PROOF'
-        description = '地址证明文件'
+          break
+        case 'driving-license':
+          description = '驾驶证照片'
+          break
+        case 'other':
+          description = '其他证件照片'
+          break
+        default:
+          description = '身份证件照片'
       }
       
       // 上传文件
-      const response = await kycService.uploadFile(file, fileType, description)
+      const response = await kycService.uploadFile(file, 'DOCUMENT_PHOTO', description)
       if (response.success) {
-        uploadedFiles.value.push({
+        documentFiles.value.push({
           file: file,
           fileId: response.data.tempFileId,
-          type: fileType,
+          type: 'DOCUMENT_PHOTO',
           name: file.name,
           size: file.size
         })
@@ -737,9 +1282,95 @@ const handleFileUpload = async (event) => {
   }
 }
 
-// 移除文件
-const removeFile = (index) => {
-  uploadedFiles.value.splice(index, 1)
+// 处理手持证件文件上传
+const handleHandheldFileUpload = async (event) => {
+  try {
+    const files = Array.from(event.target.files)
+    
+    for (const file of files) {
+      // 检查文件大小
+      if (file.size > 50 * 1024 * 1024) { // 50MB限制
+        errorMessage.value = '文件大小不能超过50MB'
+        continue
+      }
+      
+      isLoading.value = true
+      errorMessage.value = ''
+      
+      // 上传手持证件照片
+      const response = await kycService.uploadFile(file, 'HOLDING_DOCUMENT_PHOTO', '手持证件照片')
+      if (response.success) {
+        handheldFiles.value.push({
+          file: file,
+          fileId: response.data.tempFileId,
+          type: 'HOLDING_DOCUMENT_PHOTO',
+          name: file.name,
+          size: file.size
+        })
+      } else {
+        errorMessage.value = response.message || '文件上传失败'
+      }
+    }
+  } catch (error) {
+    console.error('文件上传失败:', error)
+    errorMessage.value = '文件上传失败，请重试'
+  } finally {
+    isLoading.value = false
+    event.target.value = '' // 清空input
+  }
+}
+
+// 移除证件文件
+const removeDocumentFile = (index) => {
+  documentFiles.value.splice(index, 1)
+}
+
+// 移除手持证件文件
+const removeHandheldFile = (index) => {
+  handheldFiles.value.splice(index, 1)
+}
+
+// 处理地址文件上传
+const handleAddressFileUpload = async (event) => {
+  try {
+    const files = Array.from(event.target.files)
+    
+    for (const file of files) {
+      // 检查文件大小
+      if (file.size > 50 * 1024 * 1024) { // 50MB限制
+        errorMessage.value = '文件大小不能超过50MB'
+        continue
+      }
+      
+      isLoading.value = true
+      errorMessage.value = ''
+      
+      // 上传地址证明文件
+      const response = await kycService.uploadFile(file, 'ADDRESS_PROOF', '地址证明文件')
+      if (response.success) {
+        addressFiles.value.push({
+          file: file,
+          fileId: response.data.tempFileId,
+          type: 'ADDRESS_PROOF',
+          name: file.name,
+          size: file.size
+        })
+      } else {
+        errorMessage.value = response.message || '文件上传失败'
+      }
+    }
+  } catch (error) {
+    console.error('文件上传失败:', error)
+    errorMessage.value = '文件上传失败，请重试'
+  } finally {
+    isLoading.value = false
+    event.target.value = '' // 清空input
+  }
+}
+
+// 移除地址文件
+const removeAddressFile = (index) => {
+  addressFiles.value.splice(index, 1)
 }
 
 // 加载用户名
@@ -763,7 +1394,26 @@ onMounted(() => {
   
   // 监听用户名更新事件
   window.addEventListener('userNameUpdated', handleUserNameUpdate)
+  
+  // 监听点击外部关闭国籍下拉框
+  document.addEventListener('click', handleClickOutside)
 })
+
+// 组件卸载时
+onUnmounted(() => {
+  window.removeEventListener('userNameUpdated', handleUserNameUpdate)
+  document.removeEventListener('click', handleClickOutside)
+})
+
+// 处理点击外部关闭下拉框
+const handleClickOutside = (event) => {
+  const nationalityInput = event.target.closest('.form-group')
+  if (!nationalityInput && showNationalityDropdown.value) {
+    showNationalityDropdown.value = false
+    nationalitySearch.value = ''
+    filteredNationalities.value = nationalityList.value
+  }
+}
 </script>
 
 <style scoped>
@@ -1507,6 +2157,54 @@ onMounted(() => {
   text-align: left;
 }
 
+/* 证件号码输入区域样式 */
+.document-number-section {
+  margin: 24px 0;
+  max-width: 1096px;
+}
+
+.document-number-section .form-group {
+  max-width: 536px;
+}
+
+.document-number-input {
+  width: 100%;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.document-number-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.document-number-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #FFED8A;
+  box-shadow: 0 0 0 2px rgba(255, 237, 138, 0.1);
+}
+
+/* 日期输入框样式增强 */
+.form-input[placeholder*="Date of Birth"] {
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.form-input[placeholder*="Date of Birth"]:focus {
+  border-color: #FFED8A;
+  box-shadow: 0 0 0 2px rgba(255, 237, 138, 0.1);
+}
+
 .upload-section {
   display: flex;
   gap: 16px;
@@ -2032,6 +2730,15 @@ onMounted(() => {
     gap: 12px;
   }
   
+  .document-number-section .form-group {
+    max-width: none;
+  }
+  
+  .document-number-input {
+    height: 48px;
+    font-size: 14px;
+  }
+  
   .upload-section {
     flex-direction: column;
     gap: 12px;
@@ -2217,6 +2924,126 @@ onMounted(() => {
 
 .access-button:active {
   transform: translateY(0);
+}
+
+/* 国籍下拉框样式 */
+.nationality-group {
+  position: relative;
+}
+
+.nationality-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  max-height: 400px;
+  overflow: hidden;
+  margin-top: 4px;
+  min-width: 400px;
+  width: 100%;
+}
+
+.dropdown-search {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #FFFFFF;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.search-input:focus {
+  border-color: #FFD700;
+  box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.1);
+}
+
+.dropdown-list {
+  max-height: 350px;
+  overflow-y: auto;
+  min-height: 200px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  min-height: 48px;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.nationality-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #FFFFFF;
+  width: 100%;
+  text-align: left;
+}
+
+/* 自定义滚动条 */
+.dropdown-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdown-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.dropdown-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 响应式样式 */
+@media (max-width: 768px) {
+  .nationality-dropdown {
+    min-width: 300px;
+    max-height: 350px;
+  }
+  
+  .dropdown-list {
+    max-height: 300px;
+  }
+  
+  .dropdown-item {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  
+  .nationality-name {
+    font-size: 13px;
+  }
 }
 
 /* Modal responsive styles */

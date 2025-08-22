@@ -126,13 +126,26 @@
                   <div class="label-container">
                     <label class="form-label">Referrer</label>
                   </div>
-                  <div class="input-container">
+                  <div class="input-container referrer-input-container">
                     <input 
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.referrer"
                       placeholder="Enter referral code"
                     >
+                    <div class="action-container" @click.stop>
+                      <!-- 显示保存成功消息 -->
+                      <span v-if="showReferrerSavedMessage" class="saved-message">Saved successfully</span>
+                      
+                      <!-- 显示保存按钮 -->
+                      <button 
+                        v-else
+                        class="edit-button" 
+                        @click="saveReferrer"
+                      >
+                        <span class="save-text">Save</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -237,8 +250,8 @@
             </div>
           </div>
           
-          <!-- 保存按钮 -->
-          <div class="actions-section">
+          <!-- 保存按钮 - 只在非Account标签页显示 -->
+          <div v-if="activeTab !== 'account'" class="actions-section">
             <button 
               class="save-button"
               @click="saveSettings"
@@ -274,9 +287,11 @@ const isSaving = ref(false)
 const isEditingName = ref(false)
 const nameInput = ref(null)
 const showSavedMessage = ref(false)
+const showReferrerSavedMessage = ref(false)
 const hasNameBeenSaved = ref(false) // 跟踪昵称是否已保存过
 let originalUsername = '' // 保存原始用户名，用于取消编辑
 let savedMessageTimeout = null // 用于控制成功消息的显示时间
+let referrerSavedMessageTimeout = null // 用于控制推荐人成功消息的显示时间
 const activeTab = ref('account') // 当前激活的标签
 const userInfo = ref({
   username: '',
@@ -293,12 +308,15 @@ const loadUserData = () => {
   // 从localStorage获取已保存的用户名
   const savedUserName = localStorage.getItem('userName') || ''
   
+  // 从localStorage获取已保存的推荐人
+  const savedReferrer = localStorage.getItem('userReferrer') || ''
+  
   // 模拟加载用户数据
   userInfo.value = {
     username: savedUserName, // 使用保存的用户名
     email: savedEmail, // 使用保存的邮箱
     walletAddress: '0x1234...5678',
-    referrer: ''
+    referrer: savedReferrer // 使用保存的推荐人
   }
 }
 
@@ -417,6 +435,28 @@ const cancelNameEdit = () => {
   userInfo.value.username = originalUsername
 }
 
+// 保存推荐人
+const saveReferrer = () => {
+  // 保存推荐人到localStorage
+  localStorage.setItem('userReferrer', userInfo.value.referrer)
+  
+  // 显示保存成功消息
+  showReferrerSavedMessage.value = true
+  
+  // 清除之前的定时器（如果存在）
+  if (referrerSavedMessageTimeout) {
+    clearTimeout(referrerSavedMessageTimeout)
+  }
+  
+  // 1.5秒后隐藏成功消息
+  referrerSavedMessageTimeout = setTimeout(() => {
+    showReferrerSavedMessage.value = false
+  }, 1500)
+  
+  // 这里可以添加保存到服务器的逻辑
+  console.log('推荐人已保存:', userInfo.value.referrer)
+}
+
 // 处理键盘事件
 const handleKeyDown = (event) => {
   // 确保删除键（Backspace和Delete）正常工作
@@ -489,6 +529,9 @@ onUnmounted(() => {
   // 清除任何可能存在的定时器
   if (savedMessageTimeout) {
     clearTimeout(savedMessageTimeout)
+  }
+  if (referrerSavedMessageTimeout) {
+    clearTimeout(referrerSavedMessageTimeout)
   }
 })
 </script>
@@ -700,6 +743,12 @@ onUnmounted(() => {
 }
 
 .name-input-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.referrer-input-container {
   display: flex;
   align-items: center;
   position: relative;

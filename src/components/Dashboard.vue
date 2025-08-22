@@ -217,14 +217,23 @@
                 </div>
                 
                 <div class="upload-section">
-                  <div class="upload-icon">
-                    <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
-                      <path d="M8 1L8 11M8 11L3 6M8 11L13 6" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M1 13H15" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                  <div class="upload-icon" @click="triggerFileUpload">
+                    <img src="../assets/dashboard/upload.png" alt="Upload" class="upload-image">
                   </div>
                   <span class="upload-text">Upload Transaction Certificate</span>
                 </div>
+                <!-- 显示已选择的文件 -->
+                <div v-if="transactionFileName" class="selected-file">
+                  <span class="file-name">{{ transactionFileName }}</span>
+                  <button class="remove-file" @click="removeTransactionFile">×</button>
+                </div>
+                <input 
+                  type="file" 
+                  ref="transactionFileInput" 
+                  @change="handleTransactionFileUpload" 
+                  accept="image/*,.pdf,.doc,.docx" 
+                  style="display: none;"
+                />
                 
                 <div class="form-note">
                   <span class="note-text">Note: Please ensure sufficient transaction amount. All transactions will be processed according to VGAU...</span>
@@ -280,6 +289,11 @@ const accountData = reactive({
 
 const isLoading = ref(false)
 const isWalletConnected = ref(false)
+
+// 文件上传相关
+const transactionFileInput = ref(null)
+const transactionFile = ref(null)
+const transactionFileName = ref('')
 
 // 兑换相关数据
 const vgauAmount = ref('')
@@ -693,6 +707,62 @@ const handleVgauInput = (event) => {
 const safeBigIntToString = (value) => {
   // 导入BigIntUtils并使用其安全转换方法
   return BigIntUtils.safeToString(value)
+}
+
+// 触发文件上传
+const triggerFileUpload = () => {
+  transactionFileInput.value.click()
+}
+
+// 移除交易证书文件
+const removeTransactionFile = () => {
+  transactionFile.value = null
+  transactionFileName.value = ''
+  console.log('🗑️ 交易证书文件已移除')
+}
+
+// 处理交易证书文件上传
+const handleTransactionFileUpload = async (event) => {
+  try {
+    const file = event.target.files[0]
+    if (!file) return
+    
+    // 检查文件大小（50MB限制）
+    if (file.size > 50 * 1024 * 1024) {
+      alert('文件大小不能超过50MB')
+      return
+    }
+    
+    // 检查文件类型
+    const allowedTypes = [
+      'image/jpeg', 
+      'image/png', 
+      'image/gif', 
+      'image/webp', 
+      'application/pdf',
+      'application/msword', // .doc
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
+    ]
+    if (!allowedTypes.includes(file.type)) {
+      alert('Only images, PDF and Word files are supported')
+      return
+    }
+    
+    // 保存文件信息
+    transactionFile.value = file
+    transactionFileName.value = file.name
+    
+    console.log('✅ 交易证书文件已选择:', file.name, '大小:', file.size, '字节')
+    
+    // 可以在这里添加文件预览或其他处理逻辑
+    
+  } catch (error) {
+    console.error('❌ 文件上传失败:', error)
+    alert('文件上传失败，请重试')
+  } finally {
+    // 清空input，允许重复选择同一文件
+    event.target.value = ''
+  }
 }
 
 // 处理兑换
@@ -1558,12 +1628,73 @@ const handleExchange = async () => {
   justify-content: center;
 }
 
+.upload-image {
+  width: 16px;
+  height: 18px;
+  object-fit: contain;
+}
+
 .upload-text {
   font-family: 'Geist', sans-serif;
   font-weight: 400;
   font-size: 14px;
   line-height: 1.43;
   color: #FFD700;
+}
+
+.upload-icon {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-icon:hover {
+  transform: scale(1.1);
+}
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+.file-name {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.33;
+  color: #E0E0E0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-file {
+  background: none;
+  border: none;
+  color: #f44336;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 8px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.remove-file:hover {
+  background: rgba(244, 67, 54, 0.1);
+  transform: scale(1.1);
 }
 
 .form-note {

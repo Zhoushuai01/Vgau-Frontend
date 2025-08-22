@@ -1,8 +1,8 @@
-import ApiClient from '../utils/ApiClient.js'
+import { api } from '../utils/ApiClient.js'
 
 class KYCService {
   constructor() {
-    this.apiClient = new ApiClient()
+    this.apiClient = api
   }
 
   /**
@@ -62,31 +62,45 @@ class KYCService {
    */
   async uploadFile(file, fileType, description, tag = null) {
     try {
+      console.log('📁 开始文件上传:', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        kycFileType: fileType,
+        description: description
+      })
+
+      // 文件大小验证
+      if (file.size > 50 * 1024 * 1024) { // 50MB
+        throw new Error('文件大小不能超过50MB')
+      }
+
+      // 文件类型验证
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'application/pdf']
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error('不支持的文件类型，请上传图片或PDF文件')
+      }
+
       const formData = new FormData()
       formData.append('file', file)
 
-      const params = new URLSearchParams({
-        fileType,
-        description
-      })
+      // 根据API文档，似乎不需要查询参数，先尝试简单上传
+      const uploadUrl = `/api/kyc/files/direct-upload`
+      console.log('📤 上传URL:', uploadUrl)
 
-      if (tag) {
-        params.append('tag', tag)
+      console.log('📤 开始上传文件...')
+      console.log('📤 FormData内容:')
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1])
       }
-
-      const response = await this.apiClient.post(
-        `/api/kyc/files/direct-upload?${params.toString()}`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        }
-      )
+      
+      const response = await this.apiClient.upload(uploadUrl, formData)
+      
+      console.log('📥 上传响应:', response)
       
       // 确保返回正确的文件ID结构
       if (response.success && response.data) {
-        return {
+        const result = {
           success: true,
           data: {
             tempFileId: response.data.tempFileId || response.data.fileId,
@@ -96,12 +110,29 @@ class KYCService {
             uploadTime: response.data.uploadTime || new Date().toISOString()
           }
         }
+        console.log('✅ 文件上传成功:', result)
+        return result
+      } else {
+        console.error('❌ 上传失败，服务器响应:', response)
+        throw new Error(response.message || '文件上传失败')
       }
-      
-      return response
     } catch (error) {
-      console.error('文件上传失败:', error)
-      throw error
+      console.error('❌ 文件上传异常:', error)
+      
+      // 提供更详细的错误信息
+      if (error.code === 'NETWORK_ERROR') {
+        throw new Error('网络连接失败，请检查网络设置')
+      } else if (error.code === 'UNAUTHORIZED') {
+        throw new Error('未授权，请重新登录')
+      } else if (error.code === 'BAD_REQUEST') {
+        throw new Error('请求参数错误: ' + (error.message || '请检查文件格式和大小'))
+      } else if (error.message.includes('413')) {
+        throw new Error('文件太大，请选择较小的文件')
+      } else if (error.message.includes('415')) {
+        throw new Error('不支持的文件类型')
+      } else {
+        throw new Error('文件上传失败: ' + (error.message || '未知错误'))
+      }
     }
   }
 
@@ -127,6 +158,21 @@ class KYCService {
       return response
     } catch (error) {
       console.error('删除临时文件失败:', error)
+      throw error
+    }
+  }
+
+  /**
+   * 获取国籍代码列表
+   */
+  async getNationalityCodes() {
+    try {
+      console.log('🌍 KYCService: 调用国籍API...')
+      const response = await this.apiClient.get('/api/nationality/codes')
+      console.log('🌍 KYCService: API响应:', response)
+      return response
+    } catch (error) {
+      console.error('❌ KYCService: 获取国籍代码列表失败:', error)
       throw error
     }
   }
@@ -162,12 +208,11 @@ class KYCService {
   /**
    * 构建KYC申请数据
    */
-  buildApplicationData(formData, addressData, uploadedFiles) {
+  buildApplicationData(formData, addressData, documentFiles, handheldFiles, addressFiles = []) {
     // 按文件类型分组
-    const documentPhotos = uploadedFiles.filter(f => f.type === 'DOCUMENT_PHOTO').map(f => f.fileId)
-    const portraitPhoto = uploadedFiles.find(f => f.type === 'PORTRAIT_PHOTO')?.fileId
-    const holdingDocumentPhoto = uploadedFiles.find(f => f.type === 'HOLDING_DOCUMENT_PHOTO')?.fileId
-    const addressProofs = uploadedFiles.filter(f => f.type === 'ADDRESS_PROOF').map(f => f.fileId)
+    const documentPhotos = documentFiles.map(f => f.fileId)
+    const holdingDocumentPhoto = handheldFiles.length > 0 ? handheldFiles[0].fileId : null
+    const addressProofs = addressFiles.filter(f => f.type === 'ADDRESS_PROOF').map(f => f.fileId)
 
     // 验证必填字段
     if (!formData.name) {
@@ -185,7 +230,7 @@ class KYCService {
     if (!addressData.country) {
       throw new Error('国家/地区不能为空')
     }
-    if (!addressData.area) {
+    if (!addressData.province) {
       throw new Error('州/省/郡不能为空')
     }
     if (!addressData.city) {
@@ -193,6 +238,9 @@ class KYCService {
     }
     if (!addressData.street) {
       throw new Error('详细地址不能为空')
+    }
+    if (!addressData.postalCode) {
+      throw new Error('邮政编码不能为空')
     }
 
     // 验证文件ID
@@ -202,9 +250,7 @@ class KYCService {
     if (documentPhotos.length > 3) {
       throw new Error('证件照片最多只能上传3张')
     }
-    if (!portraitPhoto) {
-      throw new Error('用户单独人像照不能为空')
-    }
+
     if (!holdingDocumentPhoto) {
       throw new Error('用户手持证件人像照不能为空')
     }
@@ -224,19 +270,20 @@ class KYCService {
       
       // 证件信息
       documentType: formData.documentType || 'ID_CARD',
-      documentNumber: formData.documentNumber || formData.name + '_' + Date.now(), // 如果没有证件号码，生成一个临时的
+      documentNumber: formData.documentNumber && formData.documentNumber.trim() 
+        ? formData.documentNumber.trim() 
+        : '', // 如果用户输入了证件号码就使用，否则为空
       otherDocumentDescription: formData.otherDocumentDescription,
       
       // 地址信息
       countryRegion: addressData.country,
-      stateProvince: addressData.area,
+      stateProvince: addressData.province,
       city: addressData.city,
-      postalCode: addressData.postalCode || '000000',
-      addressLine: addressData.street + (addressData.unitNumber ? ` ${addressData.unitNumber}` : ''),
+      postalCode: addressData.postalCode || '',
+      addressLine: addressData.street,
       
       // 文件ID
       documentPhotoFileIds: documentPhotos,
-      portraitPhotoFileId: portraitPhoto,
       holdingDocumentPhotoFileId: holdingDocumentPhoto,
       addressProofFileIds: addressProofs
     }
