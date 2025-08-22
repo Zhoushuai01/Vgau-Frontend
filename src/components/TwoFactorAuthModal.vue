@@ -60,7 +60,11 @@
                       <path d="M12 6V12L16 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </div>
-                  <span>2FA - TOTP Verification</span>
+                  <div class="option-content">
+                    <span class="option-title">2FA - TOTP Verification</span>
+                    <span v-if="totpEnabled" class="option-status enabled">✓ TOTP已启用</span>
+                    <span v-else class="option-status disabled">⚠ TOTP未启用</span>
+                  </div>
                 </button>
                 
 
@@ -157,6 +161,11 @@ const props = defineProps({
   verifiedMethods: {
     type: Array,
     default: () => []
+  },
+  // 是否强制使用指定方法（如果为true，则忽略TOTP状态检查）
+  forceMethods: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -170,6 +179,8 @@ const emailCode = ref('')
 const totpCode = ref('')
 const emailCodeSent = ref(false)
 const loading = ref(false)
+const totpEnabled = ref(false) // TOTP是否已启用
+const availableMethods = ref([]) // 实际可用的验证方法
 
 // 计算属性
 const canSubmit = computed(() => {
@@ -197,8 +208,8 @@ const getTitle = () => {
 }
 
 // 是否允许的方式
-const allowEmail = computed(() => props.availableMethods.includes('EMAIL_VERIFY_CODE'))
-const allowTotp = computed(() => props.availableMethods.includes('TOTP_CODE'))
+const allowEmail = computed(() => availableMethods.value.includes('EMAIL_VERIFY_CODE'))
+const allowTotp = computed(() => availableMethods.value.includes('TOTP_CODE'))
 
 // 选择邮箱验证
 const selectEmailVerification = () => {
@@ -211,6 +222,51 @@ const selectEmailVerification = () => {
 const selectTOTPVerification = () => {
   currentStep.value = 'totp'
   totpCode.value = ''
+}
+
+// 检查TOTP状态
+const checkTotpStatus = async () => {
+  try {
+    console.log('🔍 检查用户TOTP状态...')
+    const result = await authService.checkTotpStatus()
+    
+    if (result.success && result.data) {
+      totpEnabled.value = result.data.enabled === true
+      console.log('✅ TOTP状态检查完成:', { enabled: totpEnabled.value })
+    } else {
+      totpEnabled.value = false
+      console.log('❌ TOTP状态检查失败，默认未启用')
+    }
+  } catch (error) {
+    console.error('❌ 检查TOTP状态失败:', error)
+    totpEnabled.value = false
+  }
+}
+
+// 初始化可用方法
+const initializeAvailableMethods = async () => {
+  if (props.forceMethods) {
+    // 如果强制使用指定方法，直接使用props中的方法
+    availableMethods.value = [...props.availableMethods]
+    return
+  }
+  
+  // 检查TOTP状态
+  await checkTotpStatus()
+  
+  // 根据TOTP状态和props中的方法确定实际可用的方法
+  const methods = [...props.availableMethods]
+  
+  // 如果用户没有启用TOTP，从可用方法中移除TOTP_CODE
+  if (!totpEnabled.value && methods.includes('TOTP_CODE')) {
+    const index = methods.indexOf('TOTP_CODE')
+    if (index > -1) {
+      methods.splice(index, 1)
+    }
+  }
+  
+  availableMethods.value = methods
+  console.log('📋 实际可用方法:', availableMethods.value)
 }
 
 // 发送邮箱验证码
@@ -350,7 +406,7 @@ const resetModal = () => {
 // 当模态框打开时，自动选择验证方式
 watch(
   () => props.visible,
-  (isVisible) => {
+  async (isVisible) => {
     console.log('🔍 2FA模态框visible变化:', isVisible)
     console.log('🔍 当前可用方法:', props.availableMethods)
     
@@ -359,8 +415,11 @@ watch(
       // 重置模态框状态
       resetModal()
       
+      // 初始化可用方法
+      await initializeAvailableMethods()
+      
       // 自动选择验证方式
-      const methods = props.availableMethods || []
+      const methods = availableMethods.value || []
       
       if (methods.length === 1) {
         // 只有一种方式时自动选择
@@ -523,6 +582,32 @@ watch(
   background: rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   flex-shrink: 0;
+}
+
+.option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.option-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+}
+
+.option-status {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.option-status.enabled {
+  color: #4CAF50;
+}
+
+.option-status.disabled {
+  color: #FF9800;
 }
 
 /* 验证表单样式 */

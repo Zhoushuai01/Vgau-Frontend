@@ -83,6 +83,32 @@ class AuthService {
     }
 
     /**
+     * 检查TOTP状态
+     * 接口：GET /api/auth/2fa/totp/status
+     * 响应：CommonApiResponseObject
+     * 
+     * @returns {Promise<Object>} TOTP状态响应
+     */
+    async checkTotpStatus() {
+        try {
+            console.log('🔍 开始检查TOTP状态');
+            
+            const response = await api.get('/api/auth/2fa/totp/status');
+            
+            console.log('📥 收到TOTP状态响应:', response);
+            
+            const responseData = response.getData();
+            console.log('📊 解析后的TOTP状态数据:', responseData);
+            
+            return responseData;
+            
+        } catch (error) {
+            console.error('❌ 检查TOTP状态失败:', error);
+            throw error;
+        }
+    }
+
+    /**
      * 发送邮箱验证码
      * 接口：POST /api/auth/2fa/email/send-code
      * 请求体：无
