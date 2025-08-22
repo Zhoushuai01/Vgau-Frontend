@@ -121,9 +121,6 @@
 
             <!-- 底部按钮 -->
             <div v-if="currentStep !== 'select'" class="modal-footer">
-              <button @click="goBack" class="back-btn">
-                ← Back
-              </button>
               <button @click="handleDone" class="done-btn" :disabled="!canSubmit">
                 <span v-if="loading" class="loading-spinner"></span>
                 Done
@@ -248,28 +245,40 @@ const checkTotpStatus = async () => {
 
 // 初始化可用方法
 const initializeAvailableMethods = async () => {
+  console.log('🔄 开始初始化可用方法...')
+  console.log('📋 props.availableMethods:', props.availableMethods)
+  console.log('🔒 props.forceMethods:', props.forceMethods)
+  
   if (props.forceMethods) {
     // 如果强制使用指定方法，直接使用props中的方法
     availableMethods.value = [...props.availableMethods]
+    console.log('🔒 强制模式，使用props方法:', availableMethods.value)
     return
   }
   
   // 检查TOTP状态
   await checkTotpStatus()
+  console.log('🔍 TOTP状态检查结果:', { totpEnabled: totpEnabled.value })
   
   // 根据TOTP状态和props中的方法确定实际可用的方法
   const methods = [...props.availableMethods]
+  console.log('📋 初始方法列表:', methods)
   
   // 如果用户没有启用TOTP，从可用方法中移除TOTP_CODE
   if (!totpEnabled.value && methods.includes('TOTP_CODE')) {
     const index = methods.indexOf('TOTP_CODE')
     if (index > -1) {
       methods.splice(index, 1)
+      console.log('❌ 用户未启用TOTP，已从可用方法中移除TOTP_CODE')
     }
+  } else if (totpEnabled.value && methods.includes('TOTP_CODE')) {
+    console.log('✅ 用户已启用TOTP，保留TOTP_CODE在可用方法中')
   }
   
   availableMethods.value = methods
-  console.log('📋 实际可用方法:', availableMethods.value)
+  console.log('📋 最终可用方法:', availableMethods.value)
+  console.log('🔍 allowEmail计算属性:', allowEmail.value)
+  console.log('🔍 allowTotp计算属性:', allowTotp.value)
 }
 
 // 发送邮箱验证码
@@ -714,30 +723,7 @@ watch(
 .modal-footer {
   margin-top: 32px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.back-btn {
-  padding: 12px 24px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  color: white;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
+  justify-content: center;
 }
 
 .done-btn {

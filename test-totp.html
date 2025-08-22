@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOTP测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>TOTP功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 检查TOTP状态</h2>
+        <button onclick="checkTotpStatus()">检查TOTP状态</button>
+        <div id="totp-status-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 测试2FA模态框</h2>
+        <button onclick="test2FAModal()">打开2FA模态框（包含TOTP）</button>
+        <button onclick="test2FAModalEmailOnly()">打开2FA模态框（仅邮箱）</button>
+        <div id="modal-result" class="result"></div>
+    </div>
+
+    <script>
+        // 模拟API调用
+        async function mockApiCall(endpoint) {
+            console.log(`调用API: ${endpoint}`);
+            
+            // 模拟网络延迟
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // 模拟不同的响应
+            if (endpoint === '/api/auth/2fa/totp/status') {
+                // 模拟TOTP已启用
+                return {
+                    success: true,
+                    data: {
+                        enabled: true,
+                        createdAt: new Date().toISOString()
+                    }
+                };
+            }
+            
+            return { success: false, message: 'API未实现' };
+        }
+        
+        async function checkTotpStatus() {
+            const resultDiv = document.getElementById('totp-status-result');
+            resultDiv.textContent = '检查中...';
+            
+            try {
+                const result = await mockApiCall('/api/auth/2fa/totp/status');
+                resultDiv.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                resultDiv.textContent = `错误: ${error.message}`;
+            }
+        }
+        
+        function test2FAModal() {
+            const resultDiv = document.getElementById('modal-result');
+            resultDiv.textContent = '测试2FA模态框（包含TOTP）\n';
+            resultDiv.textContent += '应该显示邮箱和TOTP两个选项\n';
+            resultDiv.textContent += 'TOTP选项应该显示"✓ TOTP已启用"';
+        }
+        
+        function test2FAModalEmailOnly() {
+            const resultDiv = document.getElementById('modal-result');
+            resultDiv.textContent = '测试2FA模态框（仅邮箱）\n';
+            resultDiv.textContent += '应该只显示邮箱选项\n';
+            resultDiv.textContent += 'TOTP选项应该被隐藏';
+        }
+    </script>
+</body>
+</html> 
