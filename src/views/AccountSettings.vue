@@ -299,10 +299,10 @@
                     <div class="totp-app-card">
                       <div class="totp-app-content">
                         <div class="totp-app-info">
-                          <h3 class="totp-app-title">TOTP 身份验证应用</h3>
+                          <h3 class="totp-app-title">TOTP Authentication App</h3>
                         </div>
                         <button class="totp-add-button" @click="addTotpApp">
-                          <span class="button-text">添加</span>
+                          <span class="button-text">Add</span>
                         </button>
                       </div>
                     </div>
