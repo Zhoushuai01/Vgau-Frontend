@@ -285,7 +285,7 @@
               </div>
             </div>
           </div>
-
+          
                     <!-- TOTP Authentication 标签内容 -->
           <div v-if="activeTab === 'totp'" class="tab-content">
             <div class="form-section">
@@ -1311,7 +1311,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
+          padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
@@ -1331,17 +1331,17 @@ onUnmounted(() => {
   width: 100%;
 }
 
-.page-title {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 30px;
-  background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin: 0;
-  text-align: center;
-}
+      .page-title {
+        font-family: 'Geist', sans-serif;
+        font-weight: 400;
+        font-size: 30px;
+        background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+        text-align: center;
+      }
 
 /* 导航标签 */
 .nav-tabs {

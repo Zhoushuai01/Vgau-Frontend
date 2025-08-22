@@ -121,6 +121,9 @@
 
             <!-- 底部按钮 -->
             <div v-if="currentStep !== 'select'" class="modal-footer">
+              <button @click="goBack" class="back-btn">
+                ← Back
+              </button>
               <button @click="handleDone" class="done-btn" :disabled="!canSubmit">
                 <span v-if="loading" class="loading-spinner"></span>
                 Done
@@ -711,7 +714,30 @@ watch(
 .modal-footer {
   margin-top: 32px;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-btn {
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
 }
 
 .done-btn {
