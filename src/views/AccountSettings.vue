@@ -373,8 +373,8 @@
             </div>
           </div>
           
-          <!-- 保存按钮 - 只在非Account标签页显示 -->
-          <div v-if="activeTab !== 'account'" class="actions-section">
+          <!-- 保存按钮 - 只在Password和Wallet标签页显示 -->
+          <div v-if="activeTab === 'password' || activeTab === 'wallet'" class="actions-section">
             <button 
               class="save-button"
               @click="activeTab === 'password' ? changePassword() : saveSettings"
