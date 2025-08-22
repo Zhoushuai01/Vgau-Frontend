@@ -296,7 +296,7 @@
                   </div>
                   <div class="totp-container">
                     <!-- TOTP身份验证应用框 -->
-                    <div class="totp-app-card">
+                    <div class="totp-app-card" :class="{ 'expanded': isTotpExpanded }">
                       <div class="totp-app-content">
                         <div class="totp-app-info">
                           <h3 class="totp-app-title">TOTP Authentication App</h3>
@@ -304,6 +304,65 @@
                         <button class="totp-add-button" @click="addTotpApp">
                           <span class="button-text">Add</span>
                         </button>
+                      </div>
+                      
+                      <!-- 展开后的内容 -->
+                      <div v-if="isTotpExpanded" class="totp-expanded-content">
+                        <!-- 说明文字 -->
+                        <div class="totp-instructions">
+                          <p class="instruction-text">
+                            You can use a third-party TOTP authentication application to scan the QR code below. 
+                            After successful scanning, a one-time password (token) will be generated, which can be used as the second factor for identity verification during login.
+                          </p>
+                          <p class="instruction-text">
+                            Common TOTP authentication applications include: 1Password, Authy, Microsoft Authenticator, etc.
+                          </p>
+                        </div>
+                        
+                        <!-- 二维码区域 -->
+                        <div class="qr-code-section">
+                          <h4 class="qr-code-title">Please use a TOTP authentication application to scan the QR code below:</h4>
+                          <div class="qr-code-wrapper">
+                            <img 
+                              v-if="totpQrCode" 
+                              :src="totpQrCode" 
+                              alt="TOTP QR Code" 
+                              class="qr-code-image"
+                            />
+                            <div v-else class="qr-code-placeholder">
+                              <span>QR Code will be generated here</span>
+                            </div>
+                          </div>
+                          <a href="#" class="manual-config-link">Cannot scan? Click here to get TOTP identity KEY for manual configuration</a>
+                        </div>
+                        
+                        <!-- 验证码输入区域 -->
+                        <div class="verification-section">
+                          <h4 class="verification-title">One-time password (token) verification</h4>
+                          <div class="verification-input-container">
+                            <input 
+                              type="text" 
+                              class="verification-input" 
+                              v-model="totpForm.verificationCode"
+                              placeholder="Please enter the 6-digit number obtained from the TOTP application for verification"
+                              maxlength="6"
+                              :class="{ 'error': totpErrors.verificationCode }"
+                            >
+                            <div v-if="totpErrors.verificationCode" class="error-message">
+                              {{ totpErrors.verificationCode }}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <!-- 操作按钮 -->
+                        <div class="totp-action-buttons">
+                          <button class="save-totp-button" @click="saveTotp" :disabled="isTotpLoading">
+                            <span class="button-text">Save</span>
+                          </button>
+                          <button class="cancel-totp-button" @click="cancelTotp">
+                            <span class="button-text">Cancel</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                     
@@ -415,6 +474,7 @@ const showConfirmPassword = ref(false)
 const totpQrCode = ref('')
 const isTotpEnabled = ref(false)
 const isTotpLoading = ref(false)
+const isTotpExpanded = ref(false)
 const showTotpSuccessMessage = ref(false)
 const totpSuccessMessage = ref('')
 let totpSuccessTimeout = null
@@ -949,12 +1009,48 @@ const checkTotpStatus = async () => {
 // 添加TOTP应用
 const addTotpApp = async () => {
   try {
+    // 展开TOTP设置界面
+    isTotpExpanded.value = true
+    
     // 获取TOTP二维码
     await getTotpQrCode()
     
-    // 如果成功获取二维码，显示成功消息
-    if (totpQrCode.value) {
-      totpSuccessMessage.value = 'TOTP二维码已生成，请扫描添加'
+  } catch (error) {
+    console.error('添加TOTP应用失败:', error)
+    alert('获取TOTP二维码失败，请重试')
+  }
+}
+
+// 保存TOTP设置
+const saveTotp = async () => {
+  // 验证表单
+  if (!validateTotpForm()) {
+    return
+  }
+  
+  isTotpLoading.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送启用TOTP请求
+    const response = await ApiClient.post('/api/user/enable-totp', {
+      verificationCode: totpForm.value.verificationCode
+    })
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // TOTP启用成功
+      isTotpEnabled.value = true
+      isTotpExpanded.value = false // 收起展开界面
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 清除表单
+      totpForm.value.verificationCode = ''
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
       showTotpSuccessMessage.value = true
       
       // 3秒后隐藏成功消息
@@ -964,12 +1060,56 @@ const addTotpApp = async () => {
       totpSuccessTimeout = setTimeout(() => {
         showTotpSuccessMessage.value = false
       }, 3000)
+      
+      console.log('TOTP启用成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to enable TOTP'
+      alert(errorMessage)
     }
     
   } catch (error) {
-    console.error('添加TOTP应用失败:', error)
-    alert('获取TOTP二维码失败，请重试')
+    console.error('TOTP启用失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          if (data && data.errors) {
+            if (data.errors.verificationCode) {
+              totpErrors.value.verificationCode = data.errors.verificationCode
+            }
+          } else {
+            alert(data?.message || 'Invalid request data')
+          }
+          break
+        case 401:
+          totpErrors.value.verificationCode = 'Invalid verification code'
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to enable TOTP')
+      }
+    } else if (error.request) {
+      alert('Network error. Please check your connection and try again')
+    } else {
+      alert('An unexpected error occurred. Please try again')
+    }
+  } finally {
+    isTotpLoading.value = false
   }
+}
+
+// 取消TOTP设置
+const cancelTotp = () => {
+  isTotpExpanded.value = false
+  totpQrCode.value = ''
+  totpForm.value.verificationCode = ''
+  totpErrors.value.verificationCode = ''
 }
 
 // 处理键盘事件
@@ -1481,17 +1621,14 @@ onUnmounted(() => {
   color: #000000;
   flex-shrink: 0;
   min-width: 60px;
-  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.5);
 }
 
 .totp-add-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0px 4px 20px 0px rgba(255, 215, 0, 0.7);
 }
 
 .totp-add-button:active {
   transform: translateY(0);
-  box-shadow: 0px 2px 10px 0px rgba(255, 215, 0, 0.6);
 }
 
 .totp-add-button .button-text {
@@ -1499,6 +1636,200 @@ onUnmounted(() => {
   font-weight: 500;
   font-size: 14px;
   color: #000000;
+}
+
+/* 展开后的内容样式 */
+.totp-expanded-content {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  animation: fadeIn 0.3s ease;
+}
+
+/* 说明文字样式 */
+.totp-instructions {
+  margin-bottom: 24px;
+}
+
+.instruction-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+/* 二维码区域样式 */
+.qr-code-section {
+  margin-bottom: 24px;
+}
+
+.qr-code-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin: 0 0 16px 0;
+}
+
+.qr-code-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.qr-code-image {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 8px;
+}
+
+.qr-code-placeholder {
+  width: 200px;
+  height: 200px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  text-align: center;
+}
+
+.manual-config-link {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #4CEFA8;
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.manual-config-link:hover {
+  color: #3DD894;
+}
+
+/* 验证区域样式 */
+.verification-section {
+  margin-bottom: 24px;
+}
+
+.verification-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin: 0 0 16px 0;
+}
+
+.verification-input-container {
+  width: 100%;
+}
+
+.verification-input {
+  width: 100%;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #FFFFFF;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.verification-input:focus {
+  border-color: #FFD700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.verification-input:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.verification-input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.verification-input.error {
+  border-color: #FF6B6B;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+/* 操作按钮样式 */
+.totp-action-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.save-totp-button {
+  width: 120px;
+  height: 48px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #000000;
+}
+
+.save-totp-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.save-totp-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cancel-totp-button {
+  width: 120px;
+  height: 48px;
+  background: transparent;
+  border: 1px solid #FF6B35;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FF6B35;
+}
+
+.cancel-totp-button:hover {
+  background: rgba(255, 107, 53, 0.1);
+  transform: translateY(-2px);
+}
+
+.cancel-totp-button:active {
+  transform: translateY(0);
 }
 
 /* 二维码容器样式 */
@@ -1918,6 +2249,33 @@ onUnmounted(() => {
   .totp-add-button {
     width: 100%;
     max-width: 120px;
+  }
+  
+  /* 展开内容的响应式样式 */
+  .qr-code-image,
+  .qr-code-placeholder {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .totp-action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .save-totp-button,
+  .cancel-totp-button {
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .instruction-text {
+    font-size: 13px;
+  }
+  
+  .qr-code-title,
+  .verification-title {
+    font-size: 14px;
   }
 }
 
