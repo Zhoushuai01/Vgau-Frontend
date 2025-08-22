@@ -1637,37 +1637,37 @@ onUnmounted(() => {
 
 /* 展开后的内容样式 */
 .totp-expanded-content {
-  margin-top: 24px;
-  padding-top: 24px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   animation: fadeIn 0.3s ease;
 }
 
 /* 说明文字样式 */
 .totp-instructions {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .instruction-text {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.8);
-  line-height: 1.6;
-  margin: 0 0 12px 0;
+  line-height: 1.4;
+  margin: 0 0 8px 0;
 }
 
 /* 二维码区域样式 */
 .qr-code-section {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .qr-code-title {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
   color: #FFFFFF;
-  margin: 0 0 16px 0;
+  margin: 0 0 12px 0;
 }
 
 .qr-code-wrapper {
@@ -1696,14 +1696,14 @@ onUnmounted(() => {
   justify-content: center;
   color: rgba(255, 255, 255, 0.5);
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   text-align: center;
 }
 
 .manual-config-link {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 12px;
   color: #4CEFA8;
   text-decoration: none;
   display: block;
@@ -1717,15 +1717,15 @@ onUnmounted(() => {
 
 /* 验证区域样式 */
 .verification-section {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .verification-title {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
   color: #FFFFFF;
-  margin: 0 0 16px 0;
+  margin: 0 0 12px 0;
 }
 
 .verification-input-container {
@@ -1734,15 +1734,15 @@ onUnmounted(() => {
 
 .verification-input {
   width: 100%;
-  height: 50px;
+  height: 44px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 8px;
-  padding: 12px 16px;
+  padding: 10px 16px;
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.4;
   color: #FFFFFF;
   outline: none;
   transition: all 0.3s ease;
@@ -1777,8 +1777,8 @@ onUnmounted(() => {
 }
 
 .save-totp-button {
-  width: 120px;
-  height: 48px;
+  width: 100px;
+  height: 40px;
   background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
   border: none;
   border-radius: 999px;
@@ -1789,7 +1789,7 @@ onUnmounted(() => {
   transition: all 0.3s ease;
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
   color: #000000;
 }
 
@@ -1804,8 +1804,8 @@ onUnmounted(() => {
 }
 
 .cancel-totp-button {
-  width: 120px;
-  height: 48px;
+  width: 100px;
+  height: 40px;
   background: transparent;
   border: 1px solid #FF6B35;
   border-radius: 999px;
@@ -1816,7 +1816,7 @@ onUnmounted(() => {
   transition: all 0.3s ease;
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
   color: #FF6B35;
 }
 
@@ -2251,8 +2251,8 @@ onUnmounted(() => {
   /* 展开内容的响应式样式 */
   .qr-code-image,
   .qr-code-placeholder {
-    width: 150px;
-    height: 150px;
+    width: 160px;
+    height: 160px;
   }
   
   .totp-action-buttons {
