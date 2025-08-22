@@ -182,14 +182,17 @@
                   <div class="label-container">
                     <label class="form-label">Current Password</label>
                   </div>
-                  <div class="input-container">
+                  <div class="input-container password-input-container">
                     <input 
-                      type="password" 
+                      :type="showCurrentPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.currentPassword"
                       placeholder="Enter current password"
                       :class="{ 'error': passwordErrors.currentPassword }"
                     >
+                    <button class="toggle-password" @click="toggleCurrentPassword">
+                      <img :src="showCurrentPassword ? showIcon : hideIcon" alt="Toggle password" />
+                    </button>
                     <div v-if="passwordErrors.currentPassword" class="error-message">
                       {{ passwordErrors.currentPassword }}
                     </div>
@@ -202,14 +205,17 @@
                   <div class="label-container">
                     <label class="form-label">New Password</label>
                   </div>
-                  <div class="input-container">
+                  <div class="input-container password-input-container">
                     <input 
-                      type="password" 
+                      :type="showNewPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.newPassword"
                       placeholder="Enter new password"
                       :class="{ 'error': passwordErrors.newPassword }"
                     >
+                    <button class="toggle-password" @click="toggleNewPassword">
+                      <img :src="showNewPassword ? showIcon : hideIcon" alt="Toggle password" />
+                    </button>
                     <div v-if="passwordErrors.newPassword" class="error-message">
                       {{ passwordErrors.newPassword }}
                     </div>
@@ -222,14 +228,17 @@
                   <div class="label-container">
                     <label class="form-label">Confirm Password</label>
                   </div>
-                  <div class="input-container">
+                  <div class="input-container password-input-container">
                     <input 
-                      type="password" 
+                      :type="showConfirmPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.confirmPassword"
                       placeholder="Confirm new password"
                       :class="{ 'error': passwordErrors.confirmPassword }"
                     >
+                    <button class="toggle-password" @click="toggleConfirmPassword">
+                      <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
+                    </button>
                     <div v-if="passwordErrors.confirmPassword" class="error-message">
                       {{ passwordErrors.confirmPassword }}
                     </div>
@@ -297,6 +306,8 @@ import { useRouter } from 'vue-router'
 import TopNavbar from '../components/TopNavbar.vue'
 import BottomNavbar from '../components/BottomNavbar.vue'
 import { useScrollMemory } from '../utils/scrollMemory'
+import hideIcon from '../assets/hide-icon.svg'
+import showIcon from '../assets/show-icon.svg'
 
 // 使用滚动记忆功能
 useScrollMemory('account-settings')
@@ -337,6 +348,11 @@ const passwordErrors = ref({
 
 const showPasswordSuccessMessage = ref(false)
 let passwordSuccessTimeout = null
+
+// 密码显示状态
+const showCurrentPassword = ref(false)
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 // 加载用户数据
 const loadUserData = () => {
@@ -512,6 +528,19 @@ const changePassword = async () => {
   } finally {
     isSaving.value = false
   }
+}
+
+// 密码显示/隐藏切换方法
+const toggleCurrentPassword = () => {
+  showCurrentPassword.value = !showCurrentPassword.value
+}
+
+const toggleNewPassword = () => {
+  showNewPassword.value = !showNewPassword.value
+}
+
+const toggleConfirmPassword = () => {
+  showConfirmPassword.value = !showConfirmPassword.value
 }
 
 // 导航处理方法
@@ -1009,6 +1038,11 @@ onUnmounted(() => {
   box-sizing: border-box;
 }
 
+/* 为密码输入框添加右侧内边距，为显示/隐藏按钮留出空间 */
+.password-input-container .form-input {
+  padding-right: 44px;
+}
+
 .form-input:focus {
   border-color: #FFD700;
   box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
@@ -1074,6 +1108,39 @@ onUnmounted(() => {
   border-radius: 8px;
   margin-top: 16px;
   animation: fadeIn 0.3s ease;
+}
+
+/* 密码显示/隐藏按钮样式 */
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: opacity 0.3s ease;
+}
+
+.toggle-password:hover {
+  opacity: 0.8;
+}
+
+.toggle-password img {
+  width: 100%;
+  height: 100%;
+  filter: brightness(0) invert(1);
+  opacity: 0.7;
+}
+
+.toggle-password:hover img {
+  opacity: 1;
 }
 
 /* KYC验证部分 */
