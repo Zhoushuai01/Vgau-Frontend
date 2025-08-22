@@ -186,15 +186,15 @@
                     <input 
                       :type="showCurrentPassword ? 'text' : 'password'"
                       class="form-input" 
-                      v-model="passwordForm.currentPassword"
+                      v-model="passwordForm.oldPassword"
                       placeholder="Enter current password"
-                      :class="{ 'error': passwordErrors.currentPassword }"
+                      :class="{ 'error': passwordErrors.oldPassword }"
                     >
                     <button class="toggle-password" @click="toggleCurrentPassword">
                       <img :src="showCurrentPassword ? showIcon : hideIcon" alt="Toggle password" />
                     </button>
-                    <div v-if="passwordErrors.currentPassword" class="error-message">
-                      {{ passwordErrors.currentPassword }}
+                    <div v-if="passwordErrors.oldPassword" class="error-message">
+                      {{ passwordErrors.oldPassword }}
                     </div>
                   </div>
                 </div>
@@ -335,13 +335,13 @@ const userInfo = ref({
 
 // 密码更改相关数据
 const passwordForm = ref({
-  currentPassword: '',
+  oldPassword: '',
   newPassword: '',
   confirmPassword: ''
 })
 
 const passwordErrors = ref({
-  currentPassword: '',
+  oldPassword: '',
   newPassword: '',
   confirmPassword: ''
 })
@@ -396,7 +396,7 @@ const saveSettings = async () => {
 const validatePasswordForm = () => {
   // 清除之前的错误
   passwordErrors.value = {
-    currentPassword: '',
+    oldPassword: '',
     newPassword: '',
     confirmPassword: ''
   }
@@ -404,8 +404,8 @@ const validatePasswordForm = () => {
   let isValid = true
   
   // 验证当前密码
-  if (!passwordForm.value.currentPassword.trim()) {
-    passwordErrors.value.currentPassword = 'Current password is required'
+  if (!passwordForm.value.oldPassword.trim()) {
+    passwordErrors.value.oldPassword = 'Current password is required'
     isValid = false
   }
   
@@ -445,25 +445,25 @@ const changePassword = async () => {
     
     // 发送更改密码请求
     const response = await ApiClient.post('/api/user/change-password', {
-      currentPassword: passwordForm.value.currentPassword,
+      oldPassword: passwordForm.value.oldPassword,
       newPassword: passwordForm.value.newPassword
     })
     
     // 处理成功响应
     if (response.data && response.data.success) {
-      // 显示成功消息
+      // 密码更改成功
       showPasswordSuccessMessage.value = true
       
       // 清除表单
       passwordForm.value = {
-        currentPassword: '',
+        oldPassword: '',
         newPassword: '',
         confirmPassword: ''
       }
       
       // 清除错误
       passwordErrors.value = {
-        currentPassword: '',
+        oldPassword: '',
         newPassword: '',
         confirmPassword: ''
       }
@@ -496,8 +496,8 @@ const changePassword = async () => {
           // 处理验证错误
           if (data && data.errors) {
             // 如果有具体的字段错误，显示在对应字段
-            if (data.errors.currentPassword) {
-              passwordErrors.value.currentPassword = data.errors.currentPassword
+            if (data.errors.oldPassword) {
+              passwordErrors.value.oldPassword = data.errors.oldPassword
             }
             if (data.errors.newPassword) {
               passwordErrors.value.newPassword = data.errors.newPassword
