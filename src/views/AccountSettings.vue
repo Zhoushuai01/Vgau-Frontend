@@ -9,7 +9,7 @@
     />
     
     <!-- 主要内容区域 -->
-    <div class="main-content">
+    <div class="main-content" :class="{ 'totp-active': activeTab === 'totp' }">
       <!-- 页面标题 -->
       <div class="page-header">
         <h1 class="page-title">Account Settings</h1>
@@ -48,7 +48,7 @@
       </div>
       
       <!-- 设置卡片 -->
-      <div class="settings-card">
+      <div class="settings-card" :class="{ 'totp-active': activeTab === 'totp' }">
         <div class="card-content">
           <!-- Account 标签内容 -->
           <div v-if="activeTab === 'account'" class="tab-content">
@@ -1203,11 +1203,16 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-          padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
+  padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   box-sizing: border-box;
+}
+
+/* TOTP标签页时调整顶部间距 */
+.main-content.totp-active {
+  padding-top: 80px;
 }
 
 /* 页面标题 */
@@ -1339,6 +1344,13 @@ onUnmounted(() => {
   backdrop-filter: blur(100px);
   display: flex;
   flex-direction: column;
+}
+
+/* TOTP标签页时隐藏背景卡片 */
+.settings-card.totp-active {
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
 }
 
 .card-content {
