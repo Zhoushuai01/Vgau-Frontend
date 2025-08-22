@@ -984,10 +984,11 @@ const checkTotpStatus = async () => {
     // 模拟API调用延迟
     await new Promise(resolve => setTimeout(resolve, 300))
     
-    // 测试模式：默认TOTP未启用
-    isTotpEnabled.value = false
+    // 测试模式：从localStorage获取TOTP状态
+    const savedTotpStatus = localStorage.getItem('totpEnabled')
+    isTotpEnabled.value = savedTotpStatus === 'true'
     
-    console.log('TOTP状态检查完成！(测试模式)')
+    console.log('TOTP状态检查完成！(测试模式)', isTotpEnabled.value)
     
   } catch (error) {
     console.error('检查TOTP状态失败:', error)
@@ -1027,6 +1028,8 @@ const saveTotp = async () => {
     // 测试模式：直接模拟成功响应
     // TOTP启用成功
     isTotpEnabled.value = true
+    // 保存TOTP状态到localStorage
+    localStorage.setItem('totpEnabled', 'true')
     isTotpExpanded.value = false // 收起展开界面
     totpQrCode.value = '' // 隐藏二维码
     
@@ -1075,6 +1078,8 @@ const removeTotpApp = async () => {
     // 测试模式：直接模拟成功响应
     // TOTP禁用成功
     isTotpEnabled.value = false
+    // 保存TOTP状态到localStorage
+    localStorage.setItem('totpEnabled', 'false')
     isTotpExpanded.value = false // 收起展开界面
     totpQrCode.value = '' // 隐藏二维码
     
