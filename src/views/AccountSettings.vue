@@ -1212,7 +1212,7 @@ onUnmounted(() => {
 
 /* TOTP标签页时调整顶部间距 */
 .main-content.totp-active {
-  padding-top: 80px;
+  padding-top: 80px !important;
 }
 
 /* 页面标题 */
@@ -1223,20 +1223,17 @@ onUnmounted(() => {
   width: 100%;
 }
 
-
-
-      .page-title {
-        font-family: 'Geist', sans-serif;
-        font-weight: 400;
-        font-size: 30px;
-        /* line-height: 1.2; */
-        background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin: 0;
-        text-align: center;
-      }
+.page-title {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+  text-align: center;
+}
 
 /* 导航标签 */
 .nav-tabs {
