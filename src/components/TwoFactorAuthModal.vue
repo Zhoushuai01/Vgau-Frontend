@@ -230,55 +230,59 @@ const checkTotpStatus = async () => {
     console.log('🔍 检查用户TOTP状态...')
     const result = await authService.checkTotpStatus()
     
-    if (result.success && result.data) {
+    console.log('📊 TOTP状态检查原始结果:', result)
+    
+    if (result && result.success && result.data) {
       totpEnabled.value = result.data.enabled === true
       console.log('✅ TOTP状态检查完成:', { enabled: totpEnabled.value })
     } else {
       totpEnabled.value = false
-      console.log('❌ TOTP状态检查失败，默认未启用')
+      console.log('❌ TOTP状态检查失败，响应格式不正确:', result)
     }
   } catch (error) {
     console.error('❌ 检查TOTP状态失败:', error)
-    totpEnabled.value = false
+    console.error('❌ 错误详情:', {
+      message: error.message,
+      code: error.code,
+      response: error.response?.data,
+      status: error.response?.status
+    })
+    
+    // 如果是401未授权错误，说明用户未登录，TOTP自然未启用
+    if (error.code === 'UNAUTHORIZED' || error.response?.status === 401) {
+      console.log('🔐 用户未登录，TOTP未启用')
+      totpEnabled.value = false
+    } else {
+      // 其他错误也默认为未启用
+      totpEnabled.value = false
+    }
   }
 }
 
 // 初始化可用方法
 const initializeAvailableMethods = async () => {
-  console.log('🔄 开始初始化可用方法...')
-  console.log('📋 props.availableMethods:', props.availableMethods)
-  console.log('🔒 props.forceMethods:', props.forceMethods)
-  
   if (props.forceMethods) {
     // 如果强制使用指定方法，直接使用props中的方法
     availableMethods.value = [...props.availableMethods]
-    console.log('🔒 强制模式，使用props方法:', availableMethods.value)
     return
   }
   
   // 检查TOTP状态
   await checkTotpStatus()
-  console.log('🔍 TOTP状态检查结果:', { totpEnabled: totpEnabled.value })
   
   // 根据TOTP状态和props中的方法确定实际可用的方法
   const methods = [...props.availableMethods]
-  console.log('📋 初始方法列表:', methods)
   
   // 如果用户没有启用TOTP，从可用方法中移除TOTP_CODE
   if (!totpEnabled.value && methods.includes('TOTP_CODE')) {
     const index = methods.indexOf('TOTP_CODE')
     if (index > -1) {
       methods.splice(index, 1)
-      console.log('❌ 用户未启用TOTP，已从可用方法中移除TOTP_CODE')
     }
-  } else if (totpEnabled.value && methods.includes('TOTP_CODE')) {
-    console.log('✅ 用户已启用TOTP，保留TOTP_CODE在可用方法中')
   }
   
   availableMethods.value = methods
-  console.log('📋 最终可用方法:', availableMethods.value)
-  console.log('🔍 allowEmail计算属性:', allowEmail.value)
-  console.log('🔍 allowTotp计算属性:', allowTotp.value)
+  console.log('📋 实际可用方法:', availableMethods.value)
 }
 
 // 发送邮箱验证码
