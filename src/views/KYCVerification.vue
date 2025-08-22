@@ -216,16 +216,32 @@
                   </div>
                 </div>
                 
-                <div class="form-group">
+                <div class="form-group gender-group">
                   <div class="input-wrapper">
                     <input 
                       type="text" 
                       v-model="formData.gender" 
                       placeholder="Gender" 
                       class="form-input"
+                      readonly
+                      @click="toggleGenderDropdown"
                     />
-                    <div class="input-icon">
+                    <div class="input-icon" @click="toggleGenderDropdown">
                       <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
+                    </div>
+                  </div>
+                  
+                  <!-- 性别下拉框 -->
+                  <div v-if="showGenderDropdown" class="gender-dropdown">
+                    <div class="dropdown-list">
+                      <div 
+                        v-for="gender in genderOptions" 
+                        :key="gender.value"
+                        class="dropdown-item"
+                        @click="selectGender(gender)"
+                      >
+                        <span class="gender-name">{{ gender.label }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -346,14 +362,20 @@
               
               <!-- 文件上传区域 -->
               <div class="upload-section">
-                <div class="upload-area" @click="triggerDocumentUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
+                <div 
+                  class="upload-area" 
+                  :class="{ 'upload-disabled': documentFiles.length >= 3 }"
+                  @click="documentFiles.length < 3 ? triggerDocumentUpload() : null" 
+                  @mousedown="console.log('Mouse down on upload area')" 
+                  @mouseup="console.log('Mouse up on upload area')"
+                >
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">Upload Attachment</span>
+                  <span class="upload-text">{{ documentFiles.length >= 3 ? 'Max files reached' : 'Upload Attachment' }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">Uploaded Attachments</span>
+                  <span class="uploaded-text">Uploaded Attachments ({{ documentFiles.length }}/3)</span>
                 </div>
                 <input 
                   type="file" 
@@ -377,21 +399,26 @@
               
               <!-- 第二个文件上传区域 -->
               <div class="upload-section">
-                <div class="upload-area" @click="triggerHandheldUpload" @mousedown="console.log('Mouse down on upload area')" @mouseup="console.log('Mouse up on upload area')">
+                <div 
+                  class="upload-area" 
+                  :class="{ 'upload-disabled': handheldFiles.length >= 1 }"
+                  @click="handheldFiles.length < 1 ? triggerHandheldUpload() : null" 
+                  @mousedown="console.log('Mouse down on upload area')" 
+                  @mouseup="console.log('Mouse up on upload area')"
+                >
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">Upload ID photo</span>
+                  <span class="upload-text">{{ handheldFiles.length >= 1 ? 'Uploaded' : 'Upload ID photo' }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">Handheld ID photo</span>
+                  <span class="uploaded-text">Handheld ID photo ({{ handheldFiles.length }}/1)</span>
                 </div>
                 <input 
                   type="file" 
                   ref="handheldFileInput" 
                   @change="handleHandheldFileUpload" 
                   accept="image/*,.pdf" 
-                  multiple 
                   style="display: none;"
                 />
               </div>
@@ -418,16 +445,41 @@
                 <div class="form-grid">
                   <!-- 第一行：Country 和 Province -->
                   <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group country-group">
                       <div class="input-wrapper">
                         <input 
                           type="text" 
                           v-model="addressData.country" 
                           placeholder="Country" 
                           class="form-input"
+                          readonly
+                          @click="toggleCountryDropdown"
                         />
-                        <div class="input-icon">
+                        <div class="input-icon" @click="toggleCountryDropdown">
                           <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
+                        </div>
+                      </div>
+                      
+                      <!-- 国家下拉框 -->
+                      <div v-if="showCountryDropdown" class="country-dropdown">
+                        <div class="dropdown-search">
+                          <input 
+                            type="text" 
+                            v-model="countrySearch" 
+                            placeholder="Search country..." 
+                            class="search-input"
+                            @input="filterCountries"
+                          />
+                        </div>
+                        <div class="dropdown-list">
+                          <div 
+                            v-for="country in filteredCountries" 
+                            :key="country.code"
+                            class="dropdown-item"
+                            @click="selectCountry(country)"
+                          >
+                            <span class="country-name">{{ country.name }}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -496,14 +548,18 @@
                 
                 <!-- 文件上传区域 -->
                 <div class="upload-section">
-                  <div class="upload-area" @click="triggerAddressUpload">
+                  <div 
+                    class="upload-area" 
+                    :class="{ 'upload-disabled': addressFiles.length >= 3 }"
+                    @click="addressFiles.length < 3 ? triggerAddressUpload() : null"
+                  >
                     <div class="upload-icon">
                       <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                     </div>
-                    <span class="upload-text">Upload Attachment</span>
+                    <span class="upload-text">{{ addressFiles.length >= 3 ? 'Max files reached' : 'Upload Attachment' }}</span>
                   </div>
                   <div class="uploaded-attachments">
-                    <span class="uploaded-text">Uploaded Attachments</span>
+                    <span class="uploaded-text">Uploaded Attachments ({{ addressFiles.length }}/3)</span>
                   </div>
                   <input 
                     type="file" 
@@ -626,6 +682,20 @@ const nationalitySearch = ref('')
 const nationalityList = ref([])
 const filteredNationalities = ref([])
 
+// 性别相关数据
+const showGenderDropdown = ref(false)
+const genderOptions = ref([
+  { value: 'MALE', label: 'Male' },
+  { value: 'FEMALE', label: 'Female' },
+  { value: 'OTHER', label: 'Other' }
+])
+
+// 国家相关数据
+const showCountryDropdown = ref(false)
+const countrySearch = ref('')
+const countryList = ref([])
+const filteredCountries = ref([])
+
 const formData = ref({
   name: '',
   dateOfBirth: '',
@@ -677,6 +747,8 @@ const goToStep = (step) => {
 // 处理提交
 const handleSubmit = async () => {
   try {
+    console.log('🚀 开始提交KYC申请...')
+    
     // 验证个人信息
     if (!formData.value.name) {
       errorMessage.value = '请填写姓名'
@@ -709,26 +781,66 @@ const handleSubmit = async () => {
       return
     }
     
+    // 验证文件
+    console.log('📊 文件验证:')
+    console.log('📄 证件文件数量:', documentFiles.value.length)
+    console.log('🤳 手持证件文件数量:', handheldFiles.value.length)
+    console.log('📋 地址证明文件数量:', addressFiles.value.length)
+    
+    if (documentFiles.value.length === 0) {
+      errorMessage.value = '请上传至少一张证件照片'
+      return
+    }
+    if (handheldFiles.value.length === 0) {
+      errorMessage.value = '请上传手持证件照片'
+      return
+    }
+    if (addressFiles.value.length === 0) {
+      errorMessage.value = '请上传地址证明文件'
+      return
+    }
+    
     isLoading.value = true
     errorMessage.value = ''
     
+    console.log('📄 表单数据:', formData.value)
+    console.log('🏠 地址数据:', addressData.value)
+    console.log('📁 证件文件:', documentFiles.value)
+    console.log('🤳 手持证件文件:', handheldFiles.value)
+    console.log('📋 地址证明文件:', addressFiles.value)
+    
     // 构建申请数据
     const applicationData = kycService.buildApplicationData(formData.value, addressData.value, documentFiles.value, handheldFiles.value, addressFiles.value)
+    console.log('📤 构建的申请数据:', applicationData)
     
     // 提交申请
+    console.log('📤 开始提交KYC申请...')
     const response = await kycService.submitApplication(applicationData)
+    console.log('📥 KYC申请提交响应:', response)
+    
     if (response.success) {
-      console.log('KYC申请提交成功:', response.data)
+      console.log('✅ KYC申请提交成功:', response.data)
       showSubmitModal.value = true
     } else {
+      console.error('❌ KYC申请提交失败:', response.message)
       errorMessage.value = response.message || '提交失败，请重试'
     }
-  } catch (error) {
-    console.error('提交KYC申请失败:', error)
-    errorMessage.value = '提交失败，请重试'
-  } finally {
-    isLoading.value = false
-  }
+      } catch (error) {
+      console.error('❌ 提交KYC申请异常:', error)
+      
+      // 特殊处理文件过期错误
+      if (error.message && error.message.includes('文件已过期')) {
+        errorMessage.value = '文件已过期，请重新上传所有文件后再次提交'
+        // 清空文件列表，强制用户重新上传
+        documentFiles.value = []
+        handheldFiles.value = []
+        addressFiles.value = []
+      } else {
+        errorMessage.value = error.message || '提交失败，请重试'
+      }
+    } finally {
+      isLoading.value = false
+    }
 }
 
 // 选择ID类型
@@ -1190,6 +1302,143 @@ const selectNationality = (nationality) => {
   filteredNationalities.value = nationalityList.value
 }
 
+// 切换性别下拉框
+const toggleGenderDropdown = () => {
+  showGenderDropdown.value = !showGenderDropdown.value
+}
+
+// 选择性别
+const selectGender = (gender) => {
+  formData.value.gender = gender.value
+  showGenderDropdown.value = false
+}
+
+// 切换国家下拉框
+const toggleCountryDropdown = () => {
+  console.log('🔽 切换国家下拉框, 当前状态:', showCountryDropdown.value)
+  showCountryDropdown.value = !showCountryDropdown.value
+  console.log('🔽 新状态:', showCountryDropdown.value, '国家列表长度:', countryList.value.length)
+  
+  if (showCountryDropdown.value && countryList.value.length === 0) {
+    console.log('🔄 开始加载国家列表...')
+    loadCountries()
+  }
+}
+
+// 过滤国家列表
+const filterCountries = () => {
+  if (!countrySearch.value) {
+    filteredCountries.value = countryList.value
+  } else {
+    const searchTerm = countrySearch.value.toLowerCase()
+    filteredCountries.value = countryList.value.filter(country => 
+      country.name.toLowerCase().includes(searchTerm) ||
+      country.code.toLowerCase().includes(searchTerm)
+    )
+  }
+}
+
+// 获取国家列表
+const loadCountries = async () => {
+  try {
+    console.log('🌍 开始获取国家列表...')
+    const response = await kycService.getNationalityCodes()
+    console.log('🌍 国家API响应:', response)
+    
+    if (response.success && response.data) {
+      const countryCodes = response.data.countryCodes || []
+      console.log('✅ 获取到的国家代码:', countryCodes)
+      
+      // 将国家代码转换为包含name和code的对象数组
+      countryList.value = countryCodes.map(code => {
+        const translatedName = getCountryNameByCode(code)
+        console.log(`🔄 代码 ${code} -> 名称 ${translatedName}`)
+        return {
+          code: code,
+          name: translatedName
+        }
+      })
+      
+      filteredCountries.value = countryList.value
+      console.log('✅ 国家列表已设置，共', countryList.value.length, '个国家')
+    } else {
+      console.warn('⚠️ 国家API返回失败:', response.message)
+      // 使用默认的国家列表作为fallback
+      countryList.value = getDefaultCountries()
+      filteredCountries.value = countryList.value
+    }
+  } catch (error) {
+    console.error('❌ 获取国家列表失败:', error)
+    // 使用默认的国家列表作为fallback
+    countryList.value = getDefaultCountries()
+    filteredCountries.value = countryList.value
+  }
+}
+
+// 获取默认国家列表
+const getDefaultCountries = () => {
+  return [
+    // 常用国家/地区
+    { code: 'CN', name: 'China' },
+    { code: 'US', name: 'United States' },
+    { code: 'JP', name: 'Japan' },
+    { code: 'KR', name: 'South Korea' },
+    { code: 'GB', name: 'United Kingdom' },
+    { code: 'DE', name: 'Germany' },
+    { code: 'FR', name: 'France' },
+    { code: 'CA', name: 'Canada' },
+    { code: 'AU', name: 'Australia' },
+    { code: 'SG', name: 'Singapore' },
+    { code: 'HK', name: 'Hong Kong' },
+    { code: 'TW', name: 'Taiwan' },
+    { code: 'IN', name: 'India' },
+    { code: 'BR', name: 'Brazil' },
+    { code: 'RU', name: 'Russia' },
+    { code: 'IT', name: 'Italy' },
+    { code: 'ES', name: 'Spain' },
+    { code: 'NL', name: 'Netherlands' },
+    { code: 'SE', name: 'Sweden' },
+    { code: 'CH', name: 'Switzerland' },
+    { code: 'TH', name: 'Thailand' },
+    { code: 'VN', name: 'Vietnam' },
+    { code: 'MY', name: 'Malaysia' },
+    { code: 'ID', name: 'Indonesia' },
+    { code: 'PH', name: 'Philippines' },
+    { code: 'AE', name: 'United Arab Emirates' },
+    { code: 'SA', name: 'Saudi Arabia' },
+    { code: 'IL', name: 'Israel' },
+    { code: 'TR', name: 'Turkey' },
+    { code: 'MX', name: 'Mexico' },
+    { code: 'AR', name: 'Argentina' },
+    { code: 'CL', name: 'Chile' },
+    { code: 'ZA', name: 'South Africa' },
+    { code: 'NG', name: 'Nigeria' },
+    { code: 'EG', name: 'Egypt' },
+    { code: 'NZ', name: 'New Zealand' },
+    { code: 'NO', name: 'Norway' },
+    { code: 'DK', name: 'Denmark' },
+    { code: 'FI', name: 'Finland' },
+    { code: 'AT', name: 'Austria' },
+    { code: 'BE', name: 'Belgium' },
+    { code: 'PT', name: 'Portugal' },
+    { code: 'GR', name: 'Greece' },
+    { code: 'PL', name: 'Poland' },
+    { code: 'IE', name: 'Ireland' },
+    { code: 'CZ', name: 'Czech Republic' },
+    { code: 'HU', name: 'Hungary' },
+    { code: 'RO', name: 'Romania' },
+    { code: 'BG', name: 'Bulgaria' }
+  ]
+}
+
+// 选择国家
+const selectCountry = (country) => {
+  addressData.value.country = country.name
+  showCountryDropdown.value = false
+  countrySearch.value = ''
+  filteredCountries.value = countryList.value
+}
+
 // 关闭提交成功弹窗
 const closeSubmitModal = () => {
   showSubmitModal.value = false
@@ -1229,8 +1478,18 @@ const triggerAddressUpload = () => {
 const handleDocumentFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
+    console.log('📁 开始上传证件文件，文件数量:', files.length)
+    
+    // 检查文件数量限制
+    if (documentFiles.value.length + files.length > 3) {
+      errorMessage.value = '证件照片最多只能上传3张，当前已有' + documentFiles.value.length + '张'
+      event.target.value = '' // 清空input
+      return
+    }
     
     for (const file of files) {
+      console.log('📄 处理文件:', file.name, '大小:', file.size)
+      
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
@@ -1259,22 +1518,30 @@ const handleDocumentFileUpload = async (event) => {
           description = '身份证件照片'
       }
       
+      console.log('📤 上传文件:', file.name, '类型:', selectedIdType.value, '描述:', description)
+      
       // 上传文件
       const response = await kycService.uploadFile(file, 'DOCUMENT_PHOTO', description)
+      console.log('📥 文件上传响应:', response)
+      
       if (response.success) {
-        documentFiles.value.push({
+        const fileInfo = {
           file: file,
           fileId: response.data.tempFileId,
           type: 'DOCUMENT_PHOTO',
           name: file.name,
           size: file.size
-        })
+        }
+        documentFiles.value.push(fileInfo)
+        console.log('✅ 证件文件上传成功，文件ID:', response.data.tempFileId)
+        console.log('📊 当前证件文件列表:', documentFiles.value)
       } else {
+        console.error('❌ 文件上传失败:', response.message)
         errorMessage.value = response.message || '文件上传失败'
       }
     }
   } catch (error) {
-    console.error('文件上传失败:', error)
+    console.error('❌ 文件上传异常:', error)
     errorMessage.value = '文件上传失败，请重试'
   } finally {
     isLoading.value = false
@@ -1286,8 +1553,24 @@ const handleDocumentFileUpload = async (event) => {
 const handleHandheldFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
+    console.log('📁 开始上传手持证件文件，文件数量:', files.length)
+    
+    // 检查文件数量限制 - 手持证件照片只能上传1张
+    if (handheldFiles.value.length > 0) {
+      errorMessage.value = '手持证件照片只能上传1张，请先删除现有文件'
+      event.target.value = '' // 清空input
+      return
+    }
+    
+    if (files.length > 1) {
+      errorMessage.value = '手持证件照片只能上传1张文件'
+      event.target.value = '' // 清空input
+      return
+    }
     
     for (const file of files) {
+      console.log('📄 处理手持证件文件:', file.name, '大小:', file.size)
+      
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
@@ -1297,22 +1580,30 @@ const handleHandheldFileUpload = async (event) => {
       isLoading.value = true
       errorMessage.value = ''
       
+      console.log('📤 上传手持证件文件:', file.name)
+      
       // 上传手持证件照片
       const response = await kycService.uploadFile(file, 'HOLDING_DOCUMENT_PHOTO', '手持证件照片')
+      console.log('📥 手持证件文件上传响应:', response)
+      
       if (response.success) {
-        handheldFiles.value.push({
+        const fileInfo = {
           file: file,
           fileId: response.data.tempFileId,
           type: 'HOLDING_DOCUMENT_PHOTO',
           name: file.name,
           size: file.size
-        })
+        }
+        handheldFiles.value.push(fileInfo)
+        console.log('✅ 手持证件文件上传成功，文件ID:', response.data.tempFileId)
+        console.log('📊 当前手持证件文件列表:', handheldFiles.value)
       } else {
+        console.error('❌ 手持证件文件上传失败:', response.message)
         errorMessage.value = response.message || '文件上传失败'
       }
     }
   } catch (error) {
-    console.error('文件上传失败:', error)
+    console.error('❌ 手持证件文件上传异常:', error)
     errorMessage.value = '文件上传失败，请重试'
   } finally {
     isLoading.value = false
@@ -1334,8 +1625,18 @@ const removeHandheldFile = (index) => {
 const handleAddressFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
+    console.log('📁 开始上传地址证明文件，文件数量:', files.length)
+    
+    // 检查文件数量限制
+    if (addressFiles.value.length + files.length > 3) {
+      errorMessage.value = '地址证明文件最多只能上传3份，当前已有' + addressFiles.value.length + '份'
+      event.target.value = '' // 清空input
+      return
+    }
     
     for (const file of files) {
+      console.log('📄 处理地址证明文件:', file.name, '大小:', file.size)
+      
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
@@ -1345,22 +1646,30 @@ const handleAddressFileUpload = async (event) => {
       isLoading.value = true
       errorMessage.value = ''
       
+      console.log('📤 上传地址证明文件:', file.name)
+      
       // 上传地址证明文件
       const response = await kycService.uploadFile(file, 'ADDRESS_PROOF', '地址证明文件')
+      console.log('📥 地址证明文件上传响应:', response)
+      
       if (response.success) {
-        addressFiles.value.push({
+        const fileInfo = {
           file: file,
           fileId: response.data.tempFileId,
           type: 'ADDRESS_PROOF',
           name: file.name,
           size: file.size
-        })
+        }
+        addressFiles.value.push(fileInfo)
+        console.log('✅ 地址证明文件上传成功，文件ID:', response.data.tempFileId)
+        console.log('📊 当前地址证明文件列表:', addressFiles.value)
       } else {
+        console.error('❌ 地址证明文件上传失败:', response.message)
         errorMessage.value = response.message || '文件上传失败'
       }
     }
   } catch (error) {
-    console.error('文件上传失败:', error)
+    console.error('❌ 地址证明文件上传异常:', error)
     errorMessage.value = '文件上传失败，请重试'
   } finally {
     isLoading.value = false
@@ -1407,11 +1716,24 @@ onUnmounted(() => {
 
 // 处理点击外部关闭下拉框
 const handleClickOutside = (event) => {
-  const nationalityInput = event.target.closest('.form-group')
+  const nationalityInput = event.target.closest('.nationality-group')
+  const genderInput = event.target.closest('.gender-group')
+  const countryInput = event.target.closest('.country-group')
+  
   if (!nationalityInput && showNationalityDropdown.value) {
     showNationalityDropdown.value = false
     nationalitySearch.value = ''
     filteredNationalities.value = nationalityList.value
+  }
+  
+  if (!genderInput && showGenderDropdown.value) {
+    showGenderDropdown.value = false
+  }
+  
+  if (!countryInput && showCountryDropdown.value) {
+    showCountryDropdown.value = false
+    countrySearch.value = ''
+    filteredCountries.value = countryList.value
   }
 }
 </script>
@@ -2948,6 +3270,78 @@ const handleClickOutside = (event) => {
   width: 100%;
 }
 
+/* 国家下拉框样式 */
+.country-group {
+  position: relative;
+}
+
+.country-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  max-height: 400px;
+  overflow: hidden;
+  margin-top: 4px;
+  min-width: 400px;
+  width: 100%;
+}
+
+/* 性别下拉框样式 */
+.gender-group {
+  position: relative;
+}
+
+.gender-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.gender-dropdown .dropdown-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.gender-dropdown .dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  min-height: 48px;
+}
+
+.gender-dropdown .dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gender-dropdown .dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.gender-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #FFFFFF;
+  width: 100%;
+  text-align: left;
+}
+
 .dropdown-search {
   padding: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -3007,6 +3401,14 @@ const handleClickOutside = (event) => {
   text-align: left;
 }
 
+.country-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #FFFFFF;
+  width: 100%;
+  text-align: left;
+}
+
 /* 自定义滚动条 */
 .dropdown-list::-webkit-scrollbar {
   width: 6px;
@@ -3032,6 +3434,15 @@ const handleClickOutside = (event) => {
     max-height: 350px;
   }
   
+  .country-dropdown {
+    min-width: 300px;
+    max-height: 350px;
+  }
+  
+  .gender-dropdown {
+    min-width: 200px;
+  }
+  
   .dropdown-list {
     max-height: 300px;
   }
@@ -3041,7 +3452,9 @@ const handleClickOutside = (event) => {
     min-height: 44px;
   }
   
-  .nationality-name {
+  .nationality-name,
+  .country-name,
+  .gender-name {
     font-size: 13px;
   }
 }
@@ -3064,5 +3477,23 @@ const handleClickOutside = (event) => {
     width: 100%;
     max-width: 300px;
   }
+}
+
+/* 上传区域禁用状态样式 */
+.upload-area.upload-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.upload-area.upload-disabled:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.upload-area:hover:not(.upload-disabled) {
+  border-color: #00BFFF;
+  background: rgba(0, 191, 255, 0.1);
 }
 </style> 

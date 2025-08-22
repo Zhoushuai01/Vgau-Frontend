@@ -104,7 +104,7 @@
           <p class="advantages-description">*Each token is 1:1 backed by 1 gram of London Good Delivery gold bars, with real-time price alignment to LBMA gold benchmarks.</p>
           <div class="advantages-button">
             <button class="advantages-btn" @click="goToDashboard">
-              <span class="btn-text">Buy VGT</span>
+              <span class="btn-text">Buy VGAU</span>
             </button>
           </div>
         </div>

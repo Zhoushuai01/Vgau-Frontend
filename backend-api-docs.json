@@ -468,39 +468,6 @@
         }
       }
     },
-    "/api/admin/user-funds/recharge-listener/config/event-listener": {
-      "put": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "updateEventListenerConfig",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": {
-
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseString"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/stake/products/{productId}": {
       "put": {
         "tags": [
@@ -3633,66 +3600,6 @@
         }
       }
     },
-    "/api/admin/user-funds/recharge-listener/stop": {
-      "post": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "stopListener",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseString"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/user-funds/recharge-listener/start": {
-      "post": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "startListener",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseString"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/user-funds/recharge-listener/restart": {
-      "post": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "restartListener",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseString"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/user-funds/balances/{userId}/freeze": {
       "post": {
         "tags": [
@@ -4110,7 +4017,7 @@
         ],
         "summary": "停止链监听器",
         "description": "停止指定链的事件监听器",
-        "operationId": "stopListener_1",
+        "operationId": "stopListener",
         "parameters": [
           {
             "name": "chainType",
@@ -4155,7 +4062,7 @@
         ],
         "summary": "启动链监听器",
         "description": "启动指定链的事件监听器",
-        "operationId": "startListener_1",
+        "operationId": "startListener",
         "parameters": [
           {
             "name": "chainType",
@@ -4276,7 +4183,7 @@
         ],
         "summary": "重启链监听器",
         "description": "手动重启指定链的事件监听器",
-        "operationId": "restartListener_1",
+        "operationId": "restartListener",
         "parameters": [
           {
             "name": "chainType",
@@ -9700,69 +9607,6 @@
         }
       }
     },
-    "/api/admin/user-funds/recharge-listener/status": {
-      "get": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "getStatus",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/user-funds/recharge-listener/health": {
-      "get": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "getHealth",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/user-funds/recharge-listener/config": {
-      "get": {
-        "tags": [
-          "recharge-listener-controller"
-        ],
-        "operationId": "getConfig",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseRechargeProperties"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/user-funds/operations/{userId}": {
       "get": {
         "tags": [
@@ -12926,9 +12770,6 @@
               "0"
             ]
           },
-          "mainnet": {
-            "type": "boolean"
-          },
           "displayName": {
             "type": "string"
           },
@@ -12939,17 +12780,20 @@
           "testnet": {
             "type": "boolean"
           },
-          "shortAddress": {
+          "chainName": {
             "type": "string"
+          },
+          "mainnet": {
+            "type": "boolean"
           },
           "fullDisplayInfo": {
             "type": "string"
           },
+          "shortAddress": {
+            "type": "string"
+          },
           "validAddress": {
             "type": "boolean"
-          },
-          "chainName": {
-            "type": "string"
           }
         }
       },
@@ -13661,8 +13505,14 @@
             "description": "放款时间",
             "example": "2024-01-20 10:31:00"
           },
+          "actualReceiveAmount": {
+            "type": "number"
+          },
           "statusDescription": {
             "type": "string"
+          },
+          "ltvRatioAsPercentage": {
+            "type": "number"
           },
           "annualRateAsPercentage": {
             "type": "number"
@@ -13670,14 +13520,8 @@
           "collateralAmountStandard": {
             "type": "number"
           },
-          "ltvRatioAsPercentage": {
-            "type": "number"
-          },
           "finalStatus": {
             "type": "boolean"
-          },
-          "actualReceiveAmount": {
-            "type": "number"
           }
         }
       },
@@ -13781,13 +13625,13 @@
             "description": "风险状态提示",
             "example": "订单已脱离清算风险"
           },
+          "additionalCollateralAmountInStandardUnit": {
+            "type": "number"
+          },
           "previousCollateralAmountInStandardUnit": {
             "type": "number"
           },
           "newTotalCollateralAmountInStandardUnit": {
-            "type": "number"
-          },
-          "additionalCollateralAmountInStandardUnit": {
             "type": "number"
           }
         }
@@ -13933,17 +13777,17 @@
             "description": "距离一级预警的缓冲比例",
             "example": 0.1
           },
-          "annualRateAsPercentage": {
-            "type": "number"
+          "safeLtvRatio": {
+            "type": "boolean"
           },
           "ltvRatioAsPercentage": {
             "type": "number"
           },
+          "annualRateAsPercentage": {
+            "type": "number"
+          },
           "riskNotice": {
             "type": "string"
-          },
-          "safeLtvRatio": {
-            "type": "boolean"
           }
         }
       },
@@ -13956,7 +13800,6 @@
             "description": "文件类型",
             "enum": [
               "DOCUMENT_PHOTO",
-              "PORTRAIT_PHOTO",
               "HOLDING_DOCUMENT_PHOTO",
               "ADDRESS_PROOF"
             ],
@@ -13991,20 +13834,20 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "formattedFileSize": {
+          "fileExtension": {
             "type": "string"
-          },
-          "validFileSizeForFileType": {
-            "type": "boolean"
           },
           "validMimeTypeForFileType": {
             "type": "boolean"
           },
-          "extensionMatchesMimeType": {
+          "validFileSizeForFileType": {
             "type": "boolean"
           },
-          "fileExtension": {
+          "formattedFileSize": {
             "type": "string"
+          },
+          "extensionMatchesMimeType": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -14023,7 +13866,6 @@
             "description": "文件类型",
             "enum": [
               "DOCUMENT_PHOTO",
-              "PORTRAIT_PHOTO",
               "HOLDING_DOCUMENT_PHOTO",
               "ADDRESS_PROOF"
             ],
@@ -14178,12 +14020,6 @@
             "maxItems": 3,
             "minItems": 1
           },
-          "portraitPhotoFileId": {
-            "type": "string",
-            "description": "用户单独人像照文件ID",
-            "example": "file_123457",
-            "minLength": 1
-          },
           "holdingDocumentPhotoFileId": {
             "type": "string",
             "description": "用户手持证件人像照文件ID",
@@ -14204,6 +14040,18 @@
             "maxItems": 3,
             "minItems": 1
           },
+          "multipleFilesValidationError": {
+            "type": "string"
+          },
+          "validationError": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "otherDocumentDescriptionRequired": {
+            "type": "boolean"
+          },
           "allFileIds": {
             "type": "array",
             "items": {
@@ -14212,18 +14060,6 @@
           },
           "usingMultipleFileMode": {
             "type": "boolean"
-          },
-          "otherDocumentDescriptionRequired": {
-            "type": "boolean"
-          },
-          "validationError": {
-            "type": "string"
-          },
-          "complete": {
-            "type": "boolean"
-          },
-          "multipleFilesValidationError": {
-            "type": "string"
           }
         },
         "required": [
@@ -14238,7 +14074,6 @@
           "gender",
           "holdingDocumentPhotoFileId",
           "nationality",
-          "portraitPhotoFileId",
           "postalCode",
           "realName",
           "stateProvince"
@@ -14511,15 +14346,23 @@
           "errorMessage": {
             "type": "string"
           },
-          "skippedUsers": {
-            "type": "integer",
-            "format": "int32"
+          "success": {
+            "type": "boolean"
           },
           "batchId": {
             "type": "string"
           },
-          "success": {
-            "type": "boolean"
+          "calculateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calculationDuration": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failedUsers": {
+            "type": "integer",
+            "format": "int32"
           },
           "totalInterest": {
             "type": "integer"
@@ -14528,7 +14371,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "failedUsers": {
+          "totalUsers": {
             "type": "integer",
             "format": "int32"
           },
@@ -14536,15 +14379,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "calculateTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "totalUsers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "calculationDuration": {
+          "skippedUsers": {
             "type": "integer",
             "format": "int32"
           }
@@ -15131,13 +14966,13 @@
             "example": "发现证件信息造假",
             "minLength": 1
           },
-          "formattedRevokeReason": {
+          "validationError": {
             "type": "string"
           },
           "validRevokeReason": {
             "type": "boolean"
           },
-          "validationError": {
+          "formattedRevokeReason": {
             "type": "string"
           }
         },
@@ -15163,6 +14998,9 @@
             "description": "审核备注",
             "example": "证件信息清晰，审核通过"
           },
+          "validationError": {
+            "type": "string"
+          },
           "statusDescription": {
             "type": "string"
           },
@@ -15174,9 +15012,6 @@
           },
           "validReviewStatus": {
             "type": "boolean"
-          },
-          "validationError": {
-            "type": "string"
           }
         },
         "required": [
@@ -15489,15 +15324,6 @@
       "IPageSavingsInterestDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -15511,6 +15337,15 @@
             "items": {
               "$ref": "#/components/schemas/SavingsInterestDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -15584,15 +15419,6 @@
       "IPageSavingsClaimDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -15606,6 +15432,15 @@
             "items": {
               "$ref": "#/components/schemas/SavingsClaimDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -16046,15 +15881,6 @@
       "IPagePointsRecordResponse": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -16068,6 +15894,15 @@
             "items": {
               "$ref": "#/components/schemas/PointsRecordResponse"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -16142,25 +15977,25 @@
             "type": "string",
             "format": "date-time"
           },
-          "operationTypeClass": {
-            "type": "string"
-          },
           "operatorTypeClass": {
             "type": "string"
           },
-          "userOperation": {
+          "operationTypeClass": {
+            "type": "string"
+          },
+          "adminOperation": {
             "type": "boolean"
           },
           "systemOperation": {
-            "type": "boolean"
-          },
-          "adminOperation": {
             "type": "boolean"
           },
           "consumeRecord": {
             "type": "boolean"
           },
           "earnRecord": {
+            "type": "boolean"
+          },
+          "userOperation": {
             "type": "boolean"
           }
         }
@@ -16407,17 +16242,17 @@
               "$ref": "#/components/schemas/LoanOrderDto"
             }
           },
-          "averageLtvRatioAsPercentage": {
-            "type": "number"
-          },
-          "borrowingExperienceLevel": {
-            "type": "string"
-          },
           "maxLtvRatioAsPercentage": {
             "type": "number"
           },
           "repaymentCompletionRate": {
             "type": "number"
+          },
+          "averageLtvRatioAsPercentage": {
+            "type": "number"
+          },
+          "borrowingExperienceLevel": {
+            "type": "string"
           },
           "riskNotice": {
             "type": "string"
@@ -16453,15 +16288,6 @@
       "IPageLoanOrderDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -16475,6 +16301,15 @@
             "items": {
               "$ref": "#/components/schemas/LoanOrderDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -16685,15 +16520,6 @@
       "IPageMapStringObject": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -16710,6 +16536,15 @@
 
               }
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -17098,15 +16933,6 @@
       "IPageUserFundsOperationDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -17120,6 +16946,15 @@
             "items": {
               "$ref": "#/components/schemas/UserFundsOperationDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -17152,15 +16987,6 @@
       "IPageUserFundsWithdrawAuditDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -17174,6 +17000,15 @@
             "items": {
               "$ref": "#/components/schemas/UserFundsWithdrawAuditDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -17388,134 +17223,6 @@
           }
         }
       },
-      "CircuitBreakerConfig": {
-        "type": "object",
-        "properties": {
-          "failureThreshold": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "recoveryInterval": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "suspensionDuration": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "CommonApiResponseRechargeProperties": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RechargeProperties",
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
-          }
-        }
-      },
-      "EventListenerConfig": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "pollingInterval": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pollBlockCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "blockUpdateInterval": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "threadPoolSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "timeout": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "retry": {
-            "$ref": "#/components/schemas/RetryConfig"
-          },
-          "circuitBreaker": {
-            "$ref": "#/components/schemas/CircuitBreakerConfig"
-          }
-        }
-      },
-      "RechargeContractConfig": {
-        "type": "object",
-        "properties": {
-          "address": {
-            "type": "string"
-          },
-          "deployedBlockHeight": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "RechargeProperties": {
-        "type": "object",
-        "properties": {
-          "contracts": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/RechargeContractConfig"
-            }
-          },
-          "eventListener": {
-            "$ref": "#/components/schemas/EventListenerConfig"
-          }
-        }
-      },
-      "RetryConfig": {
-        "type": "object",
-        "properties": {
-          "maxAttempts": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "baseDelay": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "multiplier": {
-            "type": "number",
-            "format": "double"
-          },
-          "maxDelay": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "cleanupInterval": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
       "CommonApiResponseIPageUserFundsLedgerDto": {
         "type": "object",
         "description": "统一API响应结构",
@@ -17545,15 +17252,6 @@
       "IPageUserFundsLedgerDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -17567,6 +17265,15 @@
             "items": {
               "$ref": "#/components/schemas/UserFundsLedgerDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -18036,15 +17743,6 @@
       "IPageRequestLog": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -18058,6 +17756,15 @@
             "items": {
               "$ref": "#/components/schemas/RequestLog"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -18291,12 +17998,12 @@
           "contextData": {
             "type": "string"
           },
+          "terminal": {
+            "type": "boolean"
+          },
           "remainingRetries": {
             "type": "integer",
             "format": "int32"
-          },
-          "terminal": {
-            "type": "boolean"
           }
         }
       },
@@ -18509,17 +18216,17 @@
             "description": "今日清算订单数",
             "example": 2
           },
+          "liquidationRate": {
+            "type": "number"
+          },
+          "riskOrderRate": {
+            "type": "number"
+          },
           "orderCompletionRate": {
             "type": "number"
           },
           "platformHealthStatus": {
             "type": "string"
-          },
-          "riskOrderRate": {
-            "type": "number"
-          },
-          "liquidationRate": {
-            "type": "number"
           },
           "averageLtvRatioAsPercentage": {
             "type": "number"
@@ -18688,12 +18395,6 @@
           "statusDescription": {
             "type": "string"
           },
-          "riskLevelDescription": {
-            "type": "string"
-          },
-          "currentCollateralValue": {
-            "type": "number"
-          },
           "rateModified": {
             "type": "boolean"
           },
@@ -18703,16 +18404,22 @@
           "annualRateAtCreationAsPercentage": {
             "type": "number"
           },
-          "initialLtvRatioAsPercentage": {
+          "currentCollateralValue": {
+            "type": "number"
+          },
+          "riskLevelDescription": {
+            "type": "string"
+          },
+          "currentAnnualRateAsPercentage": {
             "type": "number"
           },
           "collateralAmountStandard": {
             "type": "number"
           },
-          "currentAnnualRateAsPercentage": {
+          "currentLtvRatioAsPercentage": {
             "type": "number"
           },
-          "currentLtvRatioAsPercentage": {
+          "initialLtvRatioAsPercentage": {
             "type": "number"
           }
         }
@@ -18746,15 +18453,6 @@
       "IPageAdminLoanOrderDto": {
         "type": "object",
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "size": {
             "type": "integer",
             "format": "int64"
@@ -18768,6 +18466,15 @@
             "items": {
               "$ref": "#/components/schemas/AdminLoanOrderDto"
             }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -18908,19 +18615,13 @@
       "PageKycApplicationResponse": {
         "type": "object",
         "properties": {
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
           "totalElements": {
             "type": "integer",
             "format": "int64"
           },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           },
           "size": {
             "type": "integer",
@@ -18938,6 +18639,12 @@
           },
           "sort": {
             "$ref": "#/components/schemas/SortObject"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
           },
           "numberOfElements": {
             "type": "integer",
@@ -18961,6 +18668,9 @@
           "sort": {
             "$ref": "#/components/schemas/SortObject"
           },
+          "paged": {
+            "type": "boolean"
+          },
           "pageSize": {
             "type": "integer",
             "format": "int32"
@@ -18968,9 +18678,6 @@
           "pageNumber": {
             "type": "integer",
             "format": "int32"
-          },
-          "paged": {
-            "type": "boolean"
           },
           "unpaged": {
             "type": "boolean"
@@ -19091,9 +18798,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "portraitPhotoFileId": {
-            "type": "string"
           },
           "holdingDocumentPhotoFileId": {
             "type": "string"

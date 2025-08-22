@@ -121,14 +121,27 @@ const showPassword = ref(false) // 默认密码隐藏
 // 检查并填充注册的账户信息
 const loadRegisteredAccount = () => {
   try {
-    const registeredAccount = localStorage.getItem('registeredAccount')
-    if (registeredAccount) {
-      const accountData = JSON.parse(registeredAccount)
-      email.value = accountData.email || ''
-      password.value = accountData.password || ''
-      
-      // 清除存储的账户信息，避免重复使用
-      localStorage.removeItem('registeredAccount')
+    // 首先检查是否是重置密码后的登录
+    const isAfterPasswordReset = sessionStorage.getItem('afterPasswordReset') === 'true'
+    const resetEmail = sessionStorage.getItem('resetEmail')
+    
+    if (isAfterPasswordReset && resetEmail) {
+      console.log('🔄 检测到重置密码后的登录，自动填充邮箱:', resetEmail)
+      email.value = resetEmail
+      // 清除重置密码标记，但保留邮箱用于显示
+      sessionStorage.removeItem('afterPasswordReset')
+      // 不清除resetEmail，让用户可以看到邮箱
+    } else {
+      // 检查注册账户信息
+      const registeredAccount = localStorage.getItem('registeredAccount')
+      if (registeredAccount) {
+        const accountData = JSON.parse(registeredAccount)
+        email.value = accountData.email || ''
+        password.value = accountData.password || ''
+        
+        // 清除存储的账户信息，避免重复使用
+        localStorage.removeItem('registeredAccount')
+      }
     }
   } catch (error) {
     // 静默处理错误
@@ -191,6 +204,8 @@ const handleSignIn = async () => {
   
   try {
     console.log('🚀 开始登录流程...')
+    console.log('📧 登录邮箱:', email.value)
+    console.log('🔑 密码长度:', password.value.length)
     
     // 调用认证服务进行登录
     const loginData = await authService.login(email.value, password.value)
@@ -234,6 +249,10 @@ const handleSignIn = async () => {
     } else if (result.success) {
       // 登录完全成功，无需2FA
       console.log('✅ 登录成功，跳转到仪表板')
+      
+      // 清理重置密码相关的标记
+      sessionStorage.removeItem('resetEmail')
+      
       sessionStorage.setItem('fromLogin', 'true')
       router.push('/dashboard')
       return

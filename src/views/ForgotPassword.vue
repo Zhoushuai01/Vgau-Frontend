@@ -64,11 +64,19 @@
               v-model="verificationCode"
               autocomplete="off"
             />
-            <button class="verification-button" @click="getVerification">
+            <button class="verification-button" @click="getVerification" :disabled="!canSendCode || isLoading">
               <div class="verification-bg"></div>
-              <span class="verification-text">Get email verification</span>
+              <span class="verification-text">{{ canSendCode ? 'Get email verification' : `Sent (${formatCountdown(countdown)})` }}</span>
             </button>
           </div>
+        </div>
+        
+        <!-- 错误和成功消息 -->
+        <div v-if="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+        <div v-if="successMessage" class="success-message">
+          {{ successMessage }}
         </div>
         
         <!-- 验证码支持链接 -->
@@ -115,9 +123,9 @@
       
       <!-- Done按钮 -->
       <div class="action-section">
-        <button class="done-button" @click="handleDone">
+        <button class="done-button" @click="handleDone" :disabled="isLoading">
           <div class="button-background"></div>
-          <span class="button-text">Done</span>
+          <span class="button-text">{{ isLoading ? 'Resetting...' : 'Done' }}</span>
         </button>
       </div>
       
@@ -139,6 +147,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
+import { ApiClient } from '../utils/ApiClient.js'
 
 const router = useRouter()
 
@@ -149,16 +158,69 @@ const confirmPassword = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const verificationCode = ref('')
+const isLoading = ref(false)
+const errorMessage = ref('')
+const successMessage = ref('')
+const countdown = ref(0)
+const canSendCode = ref(true)
 
-// 方法
-const getVerification = () => {
+// 倒计时功能
+const startCountdown = () => {
+  countdown.value = 300
+  canSendCode.value = false
+  const timer = setInterval(() => {
+    countdown.value--
+    if (countdown.value <= 0) {
+      clearInterval(timer)
+      canSendCode.value = true
+    }
+  }, 1000)
+}
+
+// 格式化倒计时显示
+const formatCountdown = (seconds) => {
+  return `${seconds}s`
+}
+
+// 发送重置密码验证码
+const getVerification = async () => {
   if (!email.value) {
-    alert('请先输入邮箱地址')
+    errorMessage.value = 'Please enter your email address'
     return
   }
-  // 获取验证码逻辑
-  console.log('获取验证码:', email.value)
-  alert('验证码已发送到您的邮箱')
+  
+  // 验证邮箱格式
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email.value)) {
+    errorMessage.value = 'Please enter a valid email address'
+    return
+  }
+  
+  try {
+    isLoading.value = true
+    errorMessage.value = ''
+    successMessage.value = ''
+    
+    // 调用发送重置密码验证码接口
+    const response = await ApiClient.post('/api/auth/send-reset-password-email-verify-code', null, {
+      params: {
+        email: email.value
+      }
+    })
+    
+    // 直接处理axios响应数据
+    if (response.data && response.data.success) {
+      successMessage.value = 'Verification code has been sent to your email'
+      startCountdown()
+    } else {
+      errorMessage.value = response.data?.message || 'Failed to send verification code'
+    }
+  } catch (error) {
+    console.error('Send verification code error:', error)
+    errorMessage.value = error.response?.data?.message || 'Failed to send verification code. Please try again.'
+  } finally {
+    isLoading.value = false
+  }
 }
 
 const togglePassword = () => {
@@ -169,22 +231,68 @@ const toggleConfirmPassword = () => {
   showConfirmPassword.value = !showConfirmPassword.value
 }
 
-const handleDone = () => {
+// 确认重置密码
+const handleDone = async () => {
+  // 验证输入
   if (!email.value || !newPassword.value || !confirmPassword.value || !verificationCode.value) {
-    alert('请填写完整信息')
+    errorMessage.value = 'Please fill in all fields'
     return
   }
+  
   if (newPassword.value !== confirmPassword.value) {
-    alert('两次输入的密码不一致')
+    errorMessage.value = 'Passwords do not match'
     return
   }
-  console.log('重置密码信息:', {
-    email: email.value,
-    newPassword: newPassword.value,
-    verificationCode: verificationCode.value
-  })
-  // 直接返回登录页
-  router.push('/login')
+  
+  if (newPassword.value.length < 6) {
+    errorMessage.value = 'Password must be at least 6 characters long'
+    return
+  }
+  
+  try {
+    isLoading.value = true
+    errorMessage.value = ''
+    successMessage.value = ''
+    
+    // 调用确认重置密码接口
+    const response = await ApiClient.post('/api/auth/confirm-reset-password', {
+      password: newPassword.value,
+      verifyCode: verificationCode.value
+    })
+    
+    // 使用统一的响应处理方式
+    if (response.data && response.data.success) {
+      successMessage.value = 'Password reset successfully! Please login with your new password.'
+      
+      // 清理可能的缓存和会话状态
+      localStorage.removeItem('authToken')
+      localStorage.removeItem('userInfo')
+      localStorage.removeItem('userEmail')
+      sessionStorage.clear()
+      
+      // 设置重置密码后的登录标记
+      sessionStorage.setItem('afterPasswordReset', 'true')
+      sessionStorage.setItem('resetEmail', email.value)
+      
+      // 清空表单
+      email.value = ''
+      newPassword.value = ''
+      confirmPassword.value = ''
+      verificationCode.value = ''
+      
+      // 3秒后跳转到登录页
+      setTimeout(() => {
+        router.push('/login')
+      }, 3000)
+    } else {
+      errorMessage.value = response.data?.message || 'Failed to reset password'
+    }
+  } catch (error) {
+    console.error('Reset password error:', error)
+    errorMessage.value = error.response?.data?.message || 'Failed to reset password. Please try again.'
+  } finally {
+    isLoading.value = false
+  }
 }
 
 const goToLogin = () => {
@@ -193,9 +301,8 @@ const goToLogin = () => {
 
 const goToSupport = () => {
   // 暂时禁用客服链接功能
-  console.log('客服功能暂时不可用')
+  console.log('Customer service feature temporarily unavailable')
 }
-
 </script>
 
 <style scoped>
@@ -248,7 +355,7 @@ const goToSupport = () => {
   top: 50%;
   transform: translate(-50%, -50%);
   width: 586px;
-  min-height: 700px;
+  min-height: 800px;
   border-radius: 40px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: transparent;
@@ -261,7 +368,7 @@ const goToSupport = () => {
   left: 0;
   top: 0;
   width: 586px;
-  height: 700px;
+  height: 800px;
   border-radius: 40px;
   overflow: hidden;
 }
@@ -271,7 +378,7 @@ const goToSupport = () => {
   left: 0;
   top: 0;
   width: 586px;
-  height: 700px;
+  height: 800px;
   background: transparent;
   border-radius: 40px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -385,7 +492,7 @@ const goToSupport = () => {
 .forgot-form {
   position: absolute;
   left: 64px;
-  top: 150px;
+  top: 120px;
   width: 458px;
   display: flex;
   flex-direction: column;
@@ -474,6 +581,33 @@ const goToSupport = () => {
   color: #0099CC;
 }
 
+/* 错误和成功消息样式 */
+.error-message {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.43;
+  color: #f44336;
+}
+
+.success-message {
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.43;
+  color: #4caf50;
+}
+
 .verification-button {
   position: absolute;
   right: 0;
@@ -512,6 +646,17 @@ const goToSupport = () => {
   align-items: center;
   justify-content: center;
   white-space: nowrap;
+  text-align: center;
+  min-width: 120px;
+}
+
+.verification-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.verification-button:disabled .verification-bg {
+  background: #CCCCCC;
 }
 
 /* 密码输入框 */
@@ -544,10 +689,13 @@ const goToSupport = () => {
 
 .action-section {
   position: absolute;
-  left: 64px;
-  top: 560px;
+  left: 50%;
+  top: 700px;
+  transform: translateX(-50%);
   width: 458px;
   height: 44px;
+  display: flex;
+  justify-content: center;
 }
 
 .done-button {
@@ -558,10 +706,23 @@ const goToSupport = () => {
   border: none;
   cursor: pointer;
   transition: transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
 }
 
-.done-button:hover {
+.done-button:hover:not(:disabled) {
   transform: translateY(-2px);
+}
+
+.done-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.done-button:disabled:hover {
+  transform: none;
 }
 
 .button-background {
@@ -573,15 +734,10 @@ const goToSupport = () => {
   background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
   border-radius: 7.48px;
   box-shadow: 0px 0px 11.21px 0px rgba(255, 215, 0, 0.5);
+  z-index: 1;
 }
 
 .button-text {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: auto;
-  height: 24px;
   font-family: 'Inter', sans-serif;
   font-weight: 600;
   font-size: 20px;
@@ -590,12 +746,15 @@ const goToSupport = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
+  position: relative;
+  z-index: 10;
 }
 
 .helper-links {
   position: absolute;
   left: 50%;
-  top: 620px;
+  top: 760px;
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -638,26 +797,26 @@ const goToSupport = () => {
     width: 90vw;
     max-width: 586px;
     height: auto;
-    min-height: 700px;
+    min-height: 800px;
   }
   
   .forgot-form {
     left: 20px;
     width: calc(100% - 40px);
-    top: 150px;
+    top: 120px;
   }
   
   .action-section {
     left: 20px;
     width: calc(100% - 40px);
-    top: 520px;
+    top: 660px;
   }
   
   .helper-links {
     left: 20px;
     flex-direction: column;
     gap: 12px;
-    top: 580px;
+    top: 720px;
   }
   
   .background-blur {

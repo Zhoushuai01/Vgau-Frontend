@@ -197,11 +197,28 @@ class KYCService {
    */
   async submitApplication(applicationData) {
     try {
+      console.log('📤 KYCService: 开始提交申请...')
+      console.log('📄 申请数据:', applicationData)
+      
       const response = await this.apiClient.post('/api/kyc/application', applicationData)
+      console.log('📥 KYCService: 提交响应:', response)
+      
       return response
     } catch (error) {
-      console.error('KYC申请提交失败:', error)
-      throw error
+      console.error('❌ KYCService: 申请提交失败:', error)
+      
+      // 提供更详细的错误信息
+      if (error.message && error.message.includes('临时文件不存在或已失效')) {
+        throw new Error('文件已过期，请重新上传文件后再次提交')
+      } else if (error.code === 'NETWORK_ERROR') {
+        throw new Error('网络连接失败，请检查网络设置')
+      } else if (error.code === 'UNAUTHORIZED') {
+        throw new Error('未授权，请重新登录')
+      } else if (error.code === 'BAD_REQUEST') {
+        throw new Error('请求参数错误: ' + (error.message || '请检查所有必填字段'))
+      } else {
+        throw new Error('KYC申请提交失败: ' + (error.message || '未知错误'))
+      }
     }
   }
 
@@ -209,10 +226,43 @@ class KYCService {
    * 构建KYC申请数据
    */
   buildApplicationData(formData, addressData, documentFiles, handheldFiles, addressFiles = []) {
+    console.log('🔍 开始构建KYC申请数据...')
+    console.log('📄 表单数据:', formData)
+    console.log('🏠 地址数据:', addressData)
+    console.log('📁 证件文件:', documentFiles)
+    console.log('🤳 手持证件文件:', handheldFiles)
+    console.log('📋 地址证明文件:', addressFiles)
+
     // 按文件类型分组
     const documentPhotos = documentFiles.map(f => f.fileId)
     const holdingDocumentPhoto = handheldFiles.length > 0 ? handheldFiles[0].fileId : null
     const addressProofs = addressFiles.filter(f => f.type === 'ADDRESS_PROOF').map(f => f.fileId)
+
+    console.log('📊 文件ID统计:', {
+      documentPhotos: documentPhotos.length,
+      holdingDocumentPhoto: !!holdingDocumentPhoto,
+      addressProofs: addressProofs.length
+    })
+
+    // 验证文件ID格式
+    const validateFileId = (fileId) => {
+      return fileId && typeof fileId === 'string' && fileId.length > 0
+    }
+
+    // 验证所有文件ID
+    const invalidDocumentPhotos = documentPhotos.filter(id => !validateFileId(id))
+    if (invalidDocumentPhotos.length > 0) {
+      throw new Error('证件照片文件ID无效，请重新上传')
+    }
+
+    if (!validateFileId(holdingDocumentPhoto)) {
+      throw new Error('手持证件照片文件ID无效，请重新上传')
+    }
+
+    const invalidAddressProofs = addressProofs.filter(id => !validateFileId(id))
+    if (invalidAddressProofs.length > 0) {
+      throw new Error('地址证明文件ID无效，请重新上传')
+    }
 
     // 验证必填字段
     if (!formData.name) {
@@ -243,7 +293,7 @@ class KYCService {
       throw new Error('邮政编码不能为空')
     }
 
-    // 验证文件ID
+    // 验证文件数量
     if (!documentPhotos.length) {
       throw new Error('证件照片不能为空，至少需要1张')
     }
@@ -254,6 +304,11 @@ class KYCService {
     if (!holdingDocumentPhoto) {
       throw new Error('用户手持证件人像照不能为空')
     }
+    // 手持证件照片只能有1张
+    if (handheldFiles.length > 1) {
+      throw new Error('用户手持证件人像照只能上传1张')
+    }
+
     if (!addressProofs.length) {
       throw new Error('地址证明文件不能为空，至少需要1份')
     }
@@ -265,7 +320,7 @@ class KYCService {
       // 个人信息
       realName: formData.name,
       nationality: formData.nationality,
-      gender: formData.gender,
+      gender: formData.gender, // 直接使用下拉框的值，已经是 MALE/FEMALE/OTHER
       birthDate: formData.dateOfBirth,
       
       // 证件信息

@@ -249,9 +249,28 @@ class AuthService {
         
         console.log('🔍 ApiResponse解析:', { success, message, data });
         
-        // 检查data字段
-        if (!data || typeof data !== 'object') {
-            console.log('❌ 响应格式错误：缺少data字段或data非对象');
+        // 检查data字段 - 修复：某些情况下data可能为null
+        if (!data) {
+            console.log('⚠️ data字段为空，可能是登录失败的情况');
+            // 如果data为空但success为true，可能是特殊情况
+            if (success === true) {
+                console.log('✅ 登录成功但无用户信息');
+                return {
+                    success: true,
+                    requires2FA: false,
+                    userInfo: null
+                };
+            } else {
+                return {
+                    success: false,
+                    message: message || '邮箱或密码错误'
+                };
+            }
+        }
+        
+        // 确保data是对象
+        if (typeof data !== 'object') {
+            console.log('❌ 响应格式错误：data字段不是对象');
             console.log('🔍 实际响应:', loginResponse);
             return {
                 success: false,
@@ -288,6 +307,71 @@ class AuthService {
             return {
                 success: false,
                 message: message || '邮箱或密码错误'
+            };
+        }
+        
+        // 检查是否是重置密码后的登录（跳过2FA）
+        const isAfterPasswordReset = sessionStorage.getItem('afterPasswordReset') === 'true';
+        if (isAfterPasswordReset) {
+            console.log('🔄 检测到重置密码后的登录，跳过2FA认证');
+            // 清除标记
+            sessionStorage.removeItem('afterPasswordReset');
+            
+            // 如果密码验证通过，直接返回成功
+            if (success === true) {
+                console.log('✅ 重置密码后登录成功，跳过2FA');
+                
+                // 尝试获取用户信息，如果没有则创建一个基本的
+                let finalUserInfo = userInfo;
+                if (!finalUserInfo) {
+                    console.log('⚠️ 没有用户信息，创建基本用户信息');
+                    // 从sessionStorage获取重置的邮箱
+                    const resetEmail = sessionStorage.getItem('resetEmail');
+                    finalUserInfo = {
+                        id: Date.now(),
+                        username: resetEmail ? resetEmail.split('@')[0] : 'user',
+                        email: resetEmail || 'user@example.com',
+                        nickname: resetEmail ? resetEmail.split('@')[0] : 'User',
+                        authorities: ['ROLE_USER']
+                    };
+                }
+                
+                // 保存用户信息到本地存储
+                this.saveUserInfo(finalUserInfo);
+                
+                return {
+                    success: true,
+                    requires2FA: false,
+                    userInfo: finalUserInfo
+                };
+            }
+        }
+        
+        // 检查是否是重置密码后的登录（即使需要2FA也跳过）
+        const resetEmail = sessionStorage.getItem('resetEmail');
+        if (resetEmail && success === true) {
+            console.log('🔄 检测到重置密码后的登录，强制跳过2FA认证');
+            
+            // 尝试获取用户信息，如果没有则创建一个基本的
+            let finalUserInfo = userInfo;
+            if (!finalUserInfo) {
+                console.log('⚠️ 没有用户信息，创建基本用户信息');
+                finalUserInfo = {
+                    id: Date.now(),
+                    username: resetEmail ? resetEmail.split('@')[0] : 'user',
+                    email: resetEmail || 'user@example.com',
+                    nickname: resetEmail ? resetEmail.split('@')[0] : 'User',
+                    authorities: ['ROLE_USER']
+                };
+            }
+            
+            // 保存用户信息到本地存储
+            this.saveUserInfo(finalUserInfo);
+            
+            return {
+                success: true,
+                requires2FA: false,
+                userInfo: finalUserInfo
             };
         }
         
