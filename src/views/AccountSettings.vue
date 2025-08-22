@@ -1038,7 +1038,7 @@ const saveTotp = async () => {
     totpErrors.value.verificationCode = ''
     
     // 显示成功消息
-    totpSuccessMessage.value = 'TOTP authentication enabled successfully! (Test Mode)'
+    totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
     showTotpSuccessMessage.value = true
     
     // 3秒后隐藏成功消息
@@ -1088,7 +1088,7 @@ const removeTotpApp = async () => {
     totpErrors.value.verificationCode = ''
     
     // 显示成功消息
-    totpSuccessMessage.value = 'TOTP authentication removed successfully! (Test Mode)'
+    totpSuccessMessage.value = 'TOTP authentication removed successfully!'
     showTotpSuccessMessage.value = true
     
     // 3秒后隐藏成功消息
