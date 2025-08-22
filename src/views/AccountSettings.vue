@@ -307,66 +307,17 @@
                       </p>
                     </div>
                     
-                    <!-- 验证码输入区域 -->
-                    <div class="verification-section">
-                      <div class="form-row">
-                        <div class="form-group">
-                          <div class="label-container">
-                            <label class="form-label">Verification Code</label>
-                          </div>
-                          <div class="input-container">
-                            <input 
-                              type="text" 
-                              class="form-input" 
-                              v-model="totpForm.verificationCode"
-                              placeholder="Enter 6-digit code"
-                              maxlength="6"
-                              :class="{ 'error': totpErrors.verificationCode }"
-                            >
-                            <div v-if="totpErrors.verificationCode" class="error-message">
-                              {{ totpErrors.verificationCode }}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- TOTP操作按钮 -->
-                      <div class="totp-actions">
-                        <button 
-                          v-if="!isTotpEnabled"
-                          class="enable-totp-button"
-                          @click="enableTOTP"
-                          :disabled="isTotpLoading"
-                        >
-                          <span class="button-text">
-                            {{ isTotpLoading ? 'Enabling...' : 'Enable TOTP' }}
-                          </span>
-                        </button>
-                        
-                        <button 
-                          v-else
-                          class="disable-totp-button"
-                          @click="disableTOTP"
-                          :disabled="isTotpLoading"
-                        >
-                          <span class="button-text">
-                            {{ isTotpLoading ? 'Disabling...' : 'Disable TOTP' }}
-                          </span>
-                        </button>
-                      </div>
-                      
-                      <!-- TOTP状态显示 -->
-                      <div v-if="isTotpEnabled" class="totp-status">
-                        <div class="status-indicator enabled">
-                          <span class="status-text">TOTP Authentication Enabled</span>
-                        </div>
-                      </div>
-                      
-                      <!-- 成功消息 -->
-                      <div v-if="showTotpSuccessMessage" class="success-message">
-                        {{ totpSuccessMessage }}
-                      </div>
-                    </div>
+                                         <!-- TOTP状态显示 -->
+                     <div v-if="isTotpEnabled" class="totp-status">
+                       <div class="status-indicator enabled">
+                         <span class="status-text">TOTP Authentication Enabled</span>
+                       </div>
+                     </div>
+                     
+                     <!-- 成功消息 -->
+                     <div v-if="showTotpSuccessMessage" class="success-message">
+                       {{ totpSuccessMessage }}
+                     </div>
                   </div>
                 </div>
               </div>
