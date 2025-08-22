@@ -301,8 +301,19 @@
                         <div class="totp-app-info">
                           <h3 class="totp-app-title">TOTP Authentication App</h3>
                         </div>
-                        <button class="totp-add-button" @click="addTotpApp">
+                        <button 
+                          v-if="!isTotpEnabled" 
+                          class="totp-add-button" 
+                          @click="addTotpApp"
+                        >
                           <span class="button-text">Add</span>
+                        </button>
+                        <button 
+                          v-else 
+                          class="totp-remove-button" 
+                          @click="removeTotpApp"
+                        >
+                          <span class="button-text">Remove</span>
                         </button>
                       </div>
                       
@@ -1034,8 +1045,9 @@ const saveTotp = async () => {
       isTotpExpanded.value = false // 收起展开界面
       totpQrCode.value = '' // 隐藏二维码
       
-      // 清除表单
+      // 清除表单和错误
       totpForm.value.verificationCode = ''
+      totpErrors.value.verificationCode = ''
       
       // 显示成功消息
       totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
@@ -1098,6 +1110,74 @@ const cancelTotp = () => {
   totpQrCode.value = ''
   totpForm.value.verificationCode = ''
   totpErrors.value.verificationCode = ''
+}
+
+// 移除TOTP应用
+const removeTotpApp = async () => {
+  isTotpLoading.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送禁用TOTP请求
+    const response = await ApiClient.post('/api/user/disable-totp')
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // TOTP禁用成功
+      isTotpEnabled.value = false
+      isTotpExpanded.value = false // 收起展开界面
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 清除表单
+      totpForm.value.verificationCode = ''
+      totpErrors.value.verificationCode = ''
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication removed successfully!'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('TOTP移除成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to remove TOTP'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('TOTP移除失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 401:
+          alert('You are not authorized to perform this action')
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to remove TOTP')
+      }
+    } else if (error.request) {
+      alert('Network error. Please check your connection and try again')
+    } else {
+      alert('An unexpected error occurred. Please try again')
+    }
+  } finally {
+    isTotpLoading.value = false
+  }
 }
 
 // 处理键盘事件
@@ -1633,6 +1713,39 @@ onUnmounted(() => {
   font-weight: 500;
   font-size: 14px;
   color: #000000;
+}
+
+.totp-remove-button {
+  background: linear-gradient(90deg, #FF6B6B 0%, #FF8E53 100%);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.totp-remove-button:hover {
+  transform: translateY(-2px);
+}
+
+.totp-remove-button:active {
+  transform: translateY(0);
+}
+
+.totp-remove-button .button-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
 }
 
 /* 展开后的内容样式 */
@@ -2243,7 +2356,8 @@ onUnmounted(() => {
     font-size: 14px;
   }
   
-  .totp-add-button {
+  .totp-add-button,
+  .totp-remove-button {
     width: 100%;
     max-width: 120px;
   }
