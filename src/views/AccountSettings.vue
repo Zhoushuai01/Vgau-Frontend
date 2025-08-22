@@ -1730,13 +1730,13 @@ onUnmounted(() => {
 .qr-code-placeholder {
   width: 200px;
   height: 200px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px dashed rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px dashed rgba(255, 255, 255, 0.5);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(0, 0, 0, 0.6);
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   text-align: center;
