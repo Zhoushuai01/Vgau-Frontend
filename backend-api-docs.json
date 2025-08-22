@@ -6545,12 +6545,12 @@
           "testnet": {
             "type": "boolean"
           },
+          "chainName": {
+            "type": "string"
+          },
           "chainId": {
             "type": "integer",
             "format": "int32"
-          },
-          "chainName": {
-            "type": "string"
           },
           "mainnet": {
             "type": "boolean"
@@ -6558,11 +6558,11 @@
           "shortAddress": {
             "type": "string"
           },
-          "fullDisplayInfo": {
-            "type": "string"
-          },
           "validAddress": {
             "type": "boolean"
+          },
+          "fullDisplayInfo": {
+            "type": "string"
           }
         }
       },
@@ -6864,17 +6864,17 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "validMimeTypeForFileType": {
+          "formattedFileSize": {
+            "type": "string"
+          },
+          "validFileSizeForFileType": {
             "type": "boolean"
           },
           "extensionMatchesMimeType": {
             "type": "boolean"
           },
-          "validFileSizeForFileType": {
+          "validMimeTypeForFileType": {
             "type": "boolean"
-          },
-          "formattedFileSize": {
-            "type": "string"
           },
           "fileExtension": {
             "type": "string"
@@ -7073,10 +7073,16 @@
           "complete": {
             "type": "boolean"
           },
-          "validationError": {
-            "type": "string"
+          "otherDocumentDescriptionRequired": {
+            "type": "boolean"
+          },
+          "usingMultipleFileMode": {
+            "type": "boolean"
           },
           "multipleFilesValidationError": {
+            "type": "string"
+          },
+          "validationError": {
             "type": "string"
           },
           "allFileIds": {
@@ -7084,12 +7090,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "usingMultipleFileMode": {
-            "type": "boolean"
-          },
-          "otherDocumentDescriptionRequired": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -7477,11 +7477,11 @@
           "validationError": {
             "type": "string"
           },
-          "validRevokeReason": {
-            "type": "boolean"
-          },
           "formattedRevokeReason": {
             "type": "string"
+          },
+          "validRevokeReason": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7837,15 +7837,15 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
-            "type": "integer",
-            "format": "int64"
-          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PointsRecordResponse"
             }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
           },
           "current": {
             "type": "integer",
@@ -7929,26 +7929,26 @@
             "type": "string",
             "format": "date-time"
           },
+          "operatorTypeClass": {
+            "type": "string"
+          },
+          "operationTypeClass": {
+            "type": "string"
+          },
           "earnRecord": {
-            "type": "boolean"
-          },
-          "consumeRecord": {
-            "type": "boolean"
-          },
-          "systemOperation": {
-            "type": "boolean"
-          },
-          "adminOperation": {
             "type": "boolean"
           },
           "userOperation": {
             "type": "boolean"
           },
-          "operationTypeClass": {
-            "type": "string"
+          "systemOperation": {
+            "type": "boolean"
           },
-          "operatorTypeClass": {
-            "type": "string"
+          "consumeRecord": {
+            "type": "boolean"
+          },
+          "adminOperation": {
+            "type": "boolean"
           }
         }
       },
@@ -8538,15 +8538,15 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
-            "type": "integer",
-            "format": "int64"
-          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RequestLog"
             }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
           },
           "current": {
             "type": "integer",
@@ -8858,19 +8858,13 @@
       "PageKycApplicationResponse": {
         "type": "object",
         "properties": {
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
           "totalElements": {
             "type": "integer",
             "format": "int64"
           },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           },
           "size": {
             "type": "integer",
@@ -8888,6 +8882,12 @@
           },
           "sort": {
             "$ref": "#/components/schemas/SortObject"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
           },
           "numberOfElements": {
             "type": "integer",
@@ -9039,16 +9039,19 @@
           "documentPhotoFileIds": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           "holdingDocumentPhotoFileId": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "addressProofFileIds": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           "status": {

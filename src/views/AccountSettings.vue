@@ -377,12 +377,7 @@
                       </div>
                     </div>
                     
-                    <!-- TOTP状态显示 -->
-                    <div v-if="isTotpEnabled" class="totp-status">
-                      <div class="status-indicator enabled">
-                        <span class="status-text">TOTP Authentication Enabled</span>
-                      </div>
-                    </div>
+
                     
                     <!-- 成功消息 -->
                     <div v-if="showTotpSuccessMessage" class="success-message">
@@ -963,16 +958,50 @@ const disableTOTP = async () => {
 // 获取TOTP二维码
 const getTotpQrCode = async () => {
   try {
-    // 模拟API调用延迟
-    await new Promise(resolve => setTimeout(resolve, 500))
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
     
-    // 测试模式：不显示二维码，保持隐藏状态
-    totpQrCode.value = ''
+    // 调用TOTP设置接口
+    const response = await ApiClient.post('/api/auth/2fa/totp/setup')
     
-    console.log('TOTP二维码生成成功！(测试模式)')
+    if (response.data && response.data.success && response.data.data) {
+      // 从响应中获取二维码图片
+      const setupData = response.data.data
+      if (setupData.qrCodeImage) {
+        totpQrCode.value = setupData.qrCodeImage
+        console.log('TOTP二维码生成成功！')
+      } else {
+        console.warn('TOTP设置成功但未返回二维码图片')
+        totpQrCode.value = ''
+      }
+    } else {
+      console.error('TOTP设置失败:', response.data?.message || '未知错误')
+      totpQrCode.value = ''
+    }
     
   } catch (error) {
     console.error('获取TOTP二维码失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 409:
+          alert('您已经启用了TOTP认证，无需重复设置')
+          break
+        case 500:
+          alert('服务器错误，请稍后重试')
+          break
+        default:
+          alert(data?.message || '获取TOTP设置失败')
+      }
+    } else if (error.request) {
+      alert('网络错误，请检查连接后重试')
+    } else {
+      alert('获取TOTP设置时发生未知错误')
+    }
+    
     // 如果获取失败，保持二维码隐藏状态
     totpQrCode.value = ''
   }
@@ -981,14 +1010,26 @@ const getTotpQrCode = async () => {
 // 检查TOTP状态
 const checkTotpStatus = async () => {
   try {
-    // 模拟API调用延迟
-    await new Promise(resolve => setTimeout(resolve, 300))
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
     
-    // 测试模式：从localStorage获取TOTP状态
-    const savedTotpStatus = localStorage.getItem('totpEnabled')
-    isTotpEnabled.value = savedTotpStatus === 'true'
+    // 调用TOTP状态接口
+    const response = await ApiClient.get('/api/auth/2fa/totp/status')
     
-    console.log('TOTP状态检查完成！(测试模式)', isTotpEnabled.value)
+    if (response.data && response.data.success) {
+      // 根据后端返回的数据判断TOTP是否已启用
+      isTotpEnabled.value = response.data.data && response.data.data.enabled === true
+      
+      // 如果TOTP未启用，不需要获取二维码
+      if (!isTotpEnabled.value) {
+        totpQrCode.value = ''
+      }
+    } else {
+      // 如果接口调用失败，默认TOTP未启用
+      isTotpEnabled.value = false
+    }
+    
+    console.log('TOTP状态检查完成！', isTotpEnabled.value)
     
   } catch (error) {
     console.error('检查TOTP状态失败:', error)
@@ -1022,38 +1063,71 @@ const saveTotp = async () => {
   isTotpLoading.value = true
   
   try {
-    // 模拟API调用延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
     
-    // 测试模式：直接模拟成功响应
-    // TOTP启用成功
-    isTotpEnabled.value = true
-    // 保存TOTP状态到localStorage
-    localStorage.setItem('totpEnabled', 'true')
-    isTotpExpanded.value = false // 收起展开界面
-    totpQrCode.value = '' // 隐藏二维码
+    // 调用TOTP验证接口
+    const response = await ApiClient.post('/api/auth/2fa/totp/verify', {
+      code: totpForm.value.verificationCode
+    })
     
-    // 清除表单和错误
-    totpForm.value.verificationCode = ''
-    totpErrors.value.verificationCode = ''
-    
-    // 显示成功消息
-    totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
-    showTotpSuccessMessage.value = true
-    
-    // 3秒后隐藏成功消息
-    if (totpSuccessTimeout) {
-      clearTimeout(totpSuccessTimeout)
+    if (response.data && response.data.success) {
+      // TOTP验证成功，启用TOTP
+      isTotpEnabled.value = true
+      isTotpExpanded.value = false // 收起展开界面
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 清除表单和错误
+      totpForm.value.verificationCode = ''
+      totpErrors.value.verificationCode = ''
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('TOTP启用成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to enable TOTP'
+      alert(errorMessage)
     }
-    totpSuccessTimeout = setTimeout(() => {
-      showTotpSuccessMessage.value = false
-    }, 3000)
-    
-    console.log('TOTP启用成功！(测试模式)')
     
   } catch (error) {
     console.error('TOTP启用失败:', error)
-    alert('An unexpected error occurred. Please try again')
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          totpErrors.value.verificationCode = '验证码错误或格式无效'
+          break
+        case 404:
+          alert('未找到TOTP配置，请重新开始设置流程')
+          break
+        case 409:
+          alert('TOTP已启用，无需重复操作')
+          break
+        case 500:
+          alert('服务器错误，请稍后重试')
+          break
+        default:
+          alert(data?.message || 'TOTP启用失败')
+      }
+    } else if (error.request) {
+      alert('网络错误，请检查连接后重试')
+    } else {
+      alert('TOTP启用时发生未知错误')
+    }
   } finally {
     isTotpLoading.value = false
   }
@@ -1072,38 +1146,63 @@ const removeTotpApp = async () => {
   isTotpLoading.value = true
   
   try {
-    // 模拟API调用延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
     
-    // 测试模式：直接模拟成功响应
-    // TOTP禁用成功
-    isTotpEnabled.value = false
-    // 保存TOTP状态到localStorage
-    localStorage.setItem('totpEnabled', 'false')
-    isTotpExpanded.value = false // 收起展开界面
-    totpQrCode.value = '' // 隐藏二维码
+    // 调用TOTP解绑接口
+    const response = await ApiClient.delete('/api/auth/2fa/totp/unbind')
     
-    // 清除表单
-    totpForm.value.verificationCode = ''
-    totpErrors.value.verificationCode = ''
-    
-    // 显示成功消息
-    totpSuccessMessage.value = 'TOTP authentication removed successfully!'
-    showTotpSuccessMessage.value = true
-    
-    // 3秒后隐藏成功消息
-    if (totpSuccessTimeout) {
-      clearTimeout(totpSuccessTimeout)
+    if (response.data && response.data.success) {
+      // TOTP解绑成功
+      isTotpEnabled.value = false
+      isTotpExpanded.value = false // 收起展开界面
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 清除表单
+      totpForm.value.verificationCode = ''
+      totpErrors.value.verificationCode = ''
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication removed successfully!'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('TOTP解绑成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to remove TOTP'
+      alert(errorMessage)
     }
-    totpSuccessTimeout = setTimeout(() => {
-      showTotpSuccessMessage.value = false
-    }, 3000)
-    
-    console.log('TOTP移除成功！(测试模式)')
     
   } catch (error) {
-    console.error('TOTP移除失败:', error)
-    alert('An unexpected error occurred. Please try again')
+    console.error('TOTP解绑失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 404:
+          alert('未找到TOTP配置，可能已经解绑')
+          break
+        case 500:
+          alert('服务器错误，请稍后重试')
+          break
+        default:
+          alert(data?.message || 'TOTP解绑失败')
+      }
+    } else if (error.request) {
+      alert('网络错误，请检查连接后重试')
+    } else {
+      alert('TOTP解绑时发生未知错误')
+    }
   } finally {
     isTotpLoading.value = false
   }
