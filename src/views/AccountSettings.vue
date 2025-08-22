@@ -286,7 +286,7 @@
             </div>
           </div>
 
-          <!-- TOTP Authentication 标签内容 -->
+                    <!-- TOTP Authentication 标签内容 -->
           <div v-if="activeTab === 'totp'" class="tab-content">
             <div class="form-section">
               <div class="form-row">
@@ -295,6 +295,18 @@
                     <label class="form-label">Two-Factor Authentication</label>
                   </div>
                   <div class="totp-container">
+                    <!-- TOTP身份验证应用框 -->
+                    <div class="totp-app-card">
+                      <div class="totp-app-content">
+                        <div class="totp-app-info">
+                          <h3 class="totp-app-title">TOTP 身份验证应用</h3>
+                        </div>
+                        <button class="totp-add-button" @click="addTotpApp">
+                          <span class="button-text">添加</span>
+                        </button>
+                      </div>
+                    </div>
+                    
                     <!-- 二维码显示区域 -->
                     <div v-if="totpQrCode" class="qr-code-container">
                       <img 
@@ -307,17 +319,17 @@
                       </p>
                     </div>
                     
-                                         <!-- TOTP状态显示 -->
-                     <div v-if="isTotpEnabled" class="totp-status">
-                       <div class="status-indicator enabled">
-                         <span class="status-text">TOTP Authentication Enabled</span>
-                       </div>
-                     </div>
-                     
-                     <!-- 成功消息 -->
-                     <div v-if="showTotpSuccessMessage" class="success-message">
-                       {{ totpSuccessMessage }}
-                     </div>
+                    <!-- TOTP状态显示 -->
+                    <div v-if="isTotpEnabled" class="totp-status">
+                      <div class="status-indicator enabled">
+                        <span class="status-text">TOTP Authentication Enabled</span>
+                      </div>
+                    </div>
+                    
+                    <!-- 成功消息 -->
+                    <div v-if="showTotpSuccessMessage" class="success-message">
+                      {{ totpSuccessMessage }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -934,6 +946,32 @@ const checkTotpStatus = async () => {
   }
 }
 
+// 添加TOTP应用
+const addTotpApp = async () => {
+  try {
+    // 获取TOTP二维码
+    await getTotpQrCode()
+    
+    // 如果成功获取二维码，显示成功消息
+    if (totpQrCode.value) {
+      totpSuccessMessage.value = 'TOTP二维码已生成，请扫描添加'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+    }
+    
+  } catch (error) {
+    console.error('添加TOTP应用失败:', error)
+    alert('获取TOTP二维码失败，请重试')
+  }
+}
+
 // 处理键盘事件
 const handleKeyDown = (event) => {
   // 确保删除键（Backspace和Delete）正常工作
@@ -1396,6 +1434,71 @@ onUnmounted(() => {
   width: 100%;
 }
 
+/* TOTP应用卡片样式 */
+.totp-app-card {
+  background: #000000;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.totp-app-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.totp-app-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.totp-app-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.totp-add-button {
+  background: #FF6B35;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.totp-add-button:hover {
+  background: #E55A2B;
+  transform: translateY(-1px);
+}
+
+.totp-add-button:active {
+  transform: translateY(0);
+}
+
+.totp-add-button .button-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
+}
+
 /* 二维码容器样式 */
 .qr-code-container {
   display: flex;
@@ -1798,6 +1901,21 @@ onUnmounted(() => {
   .disable-totp-button {
     width: 100%;
     max-width: 200px;
+  }
+  
+  .totp-app-content {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  
+  .totp-app-title {
+    font-size: 14px;
+  }
+  
+  .totp-add-button {
+    width: 100%;
+    max-width: 120px;
   }
 }
 
