@@ -366,18 +366,6 @@
                       </div>
                     </div>
                     
-                    <!-- 二维码显示区域 -->
-                    <div v-if="totpQrCode" class="qr-code-container">
-                      <img 
-                        :src="totpQrCode" 
-                        alt="TOTP QR Code" 
-                        class="qr-code-image"
-                      />
-                      <p class="qr-code-instruction">
-                        Scan this QR code with your authenticator app
-                      </p>
-                    </div>
-                    
                     <!-- TOTP状态显示 -->
                     <div v-if="isTotpEnabled" class="totp-status">
                       <div class="status-indicator enabled">
