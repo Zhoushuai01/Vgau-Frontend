@@ -166,7 +166,8 @@ const props = defineProps({
   forceMethods: {
     type: Boolean,
     default: false
-  }
+  },
+
 })
 
 
@@ -224,64 +225,40 @@ const selectTOTPVerification = () => {
   totpCode.value = ''
 }
 
-// 检查TOTP状态
-const checkTotpStatus = async () => {
+// 从可用方法推断TOTP状态
+const getTotpStatus = () => {
   try {
-    console.log('🔍 检查用户TOTP状态...')
-    const result = await authService.checkTotpStatus()
+    console.log('🔍 从可用方法推断TOTP状态...')
     
-    console.log('📊 TOTP状态检查原始结果:', result)
+    // 根据可用方法列表判断TOTP是否可用
+    const hasTotpMethod = props.availableMethods.includes('TOTP_CODE')
+    totpEnabled.value = hasTotpMethod
     
-    if (result && result.success && result.data) {
-      totpEnabled.value = result.data.enabled === true
-      console.log('✅ TOTP状态检查完成:', { enabled: totpEnabled.value })
-    } else {
-      totpEnabled.value = false
-      console.log('❌ TOTP状态检查失败，响应格式不正确:', result)
-    }
-  } catch (error) {
-    console.error('❌ 检查TOTP状态失败:', error)
-    console.error('❌ 错误详情:', {
-      message: error.message,
-      code: error.code,
-      response: error.response?.data,
-      status: error.response?.status
+    console.log('✅ TOTP状态推断完成:', { 
+      enabled: totpEnabled.value, 
+      availableMethods: props.availableMethods,
+      hasTotpMethod
     })
-    
-    // 如果是401未授权错误，说明用户未登录，TOTP自然未启用
-    if (error.code === 'UNAUTHORIZED' || error.response?.status === 401) {
-      console.log('🔐 用户未登录，TOTP未启用')
-      totpEnabled.value = false
-    } else {
-      // 其他错误也默认为未启用
-      totpEnabled.value = false
-    }
+  } catch (error) {
+    console.error('❌ 推断TOTP状态失败:', error)
+    totpEnabled.value = false
   }
 }
 
 // 初始化可用方法
-const initializeAvailableMethods = async () => {
+const initializeAvailableMethods = () => {
   if (props.forceMethods) {
     // 如果强制使用指定方法，直接使用props中的方法
     availableMethods.value = [...props.availableMethods]
     return
   }
   
-  // 检查TOTP状态
-  await checkTotpStatus()
+  // 直接使用从登录响应中获取的可用方法
+  availableMethods.value = [...props.availableMethods]
   
-  // 根据TOTP状态和props中的方法确定实际可用的方法
-  const methods = [...props.availableMethods]
+  // 获取TOTP状态（用于显示状态信息）
+  getTotpStatus()
   
-  // 如果用户没有启用TOTP，从可用方法中移除TOTP_CODE
-  if (!totpEnabled.value && methods.includes('TOTP_CODE')) {
-    const index = methods.indexOf('TOTP_CODE')
-    if (index > -1) {
-      methods.splice(index, 1)
-    }
-  }
-  
-  availableMethods.value = methods
   console.log('📋 实际可用方法:', availableMethods.value)
 }
 
@@ -422,7 +399,7 @@ const resetModal = () => {
 // 当模态框打开时，自动选择验证方式
 watch(
   () => props.visible,
-  async (isVisible) => {
+  (isVisible) => {
     console.log('🔍 2FA模态框visible变化:', isVisible)
     console.log('🔍 当前可用方法:', props.availableMethods)
     
@@ -432,7 +409,7 @@ watch(
       resetModal()
       
       // 初始化可用方法
-      await initializeAvailableMethods()
+      initializeAvailableMethods()
       
       // 自动选择验证方式
       const methods = availableMethods.value || []

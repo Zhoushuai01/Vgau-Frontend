@@ -96,8 +96,6 @@ class AuthService {
             const response = await api.get('/api/auth/2fa/totp/status');
             
             console.log('📥 收到TOTP状态响应:', response);
-            console.log('📥 响应原始数据:', response.data);
-            console.log('📥 响应状态:', response.status);
             
             const responseData = response.getData();
             console.log('📊 解析后的TOTP状态数据:', responseData);
@@ -106,13 +104,6 @@ class AuthService {
             
         } catch (error) {
             console.error('❌ 检查TOTP状态失败:', error);
-            console.error('❌ 错误类型:', error.constructor.name);
-            console.error('❌ 错误消息:', error.message);
-            console.error('❌ 错误代码:', error.code);
-            if (error.response) {
-                console.error('❌ 响应状态:', error.response.status);
-                console.error('❌ 响应数据:', error.response.data);
-            }
             throw error;
         }
     }

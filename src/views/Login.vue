@@ -95,6 +95,7 @@
       :requiredCount="twoFARequiredCount"
       :remainingCount="twoFARemainingCount"
       :verifiedMethods="twoFAVerifiedMethods"
+
       @close="handle2FAClose"
       @verify-success="handle2FASuccess"
       @partial-success="handle2FAPartialSuccess"
@@ -190,6 +191,7 @@ const twoFAVerifiedMethods = ref([])
 
 
 
+
 // 方法
 const togglePassword = () => {
   showPassword.value = !showPassword.value
@@ -224,6 +226,8 @@ const handleSignIn = async () => {
         verifiedMethods: result.verifiedMethods
       })
       
+
+      
       // 处理可用的2FA方法（只支持EMAIL和TOTP）
       const methods = (result.availableMethods || [])
         .map((method) => {
@@ -240,6 +244,7 @@ const handleSignIn = async () => {
       twoFARequiredCount.value = result.requiredMethodsCount || 1
       twoFARemainingCount.value = result.remainingRequiredCount || 1
       twoFAVerifiedMethods.value = result.verifiedMethods || []
+
       
       // 显示2FA模态框
       twoFAVisible.value = true
