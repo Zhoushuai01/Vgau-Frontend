@@ -966,8 +966,8 @@ const getTotpQrCode = async () => {
     // 模拟API调用延迟
     await new Promise(resolve => setTimeout(resolve, 500))
     
-    // 测试模式：使用一个示例二维码图片
-    totpQrCode.value = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSJ3aGl0ZSIvPgo8dGV4dCB4PSIxMDAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSJibGFjayIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlFSIENvZGUgVGVzdDwvdGV4dD4KPC9zdmc+'
+    // 测试模式：不显示二维码，保持隐藏状态
+    totpQrCode.value = ''
     
     console.log('TOTP二维码生成成功！(测试模式)')
     
@@ -1730,13 +1730,13 @@ onUnmounted(() => {
 .qr-code-placeholder {
   width: 200px;
   height: 200px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 2px dashed rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.5);
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   text-align: center;
