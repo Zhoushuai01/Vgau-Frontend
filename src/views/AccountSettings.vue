@@ -1466,9 +1466,9 @@ onUnmounted(() => {
 }
 
 .totp-add-button {
-  background: #FF6B35;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
   border: none;
-  border-radius: 6px;
+  border-radius: 999px;
   padding: 8px 16px;
   cursor: pointer;
   display: flex;
@@ -1478,25 +1478,27 @@ onUnmounted(() => {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #FFFFFF;
+  color: #000000;
   flex-shrink: 0;
   min-width: 60px;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.5);
 }
 
 .totp-add-button:hover {
-  background: #E55A2B;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 20px 0px rgba(255, 215, 0, 0.7);
 }
 
 .totp-add-button:active {
   transform: translateY(0);
+  box-shadow: 0px 2px 10px 0px rgba(255, 215, 0, 0.6);
 }
 
 .totp-add-button .button-text {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
-  color: #FFFFFF;
+  color: #000000;
 }
 
 /* 二维码容器样式 */
