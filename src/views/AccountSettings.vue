@@ -38,6 +38,13 @@
         >
           Change Wallet
         </div>
+        <div 
+          class="tab" 
+          :class="{ active: activeTab === 'totp' }"
+          @click="activeTab = 'totp'"
+        >
+          TOTP Authentication
+        </div>
       </div>
       
       <!-- 设置卡片 -->
@@ -278,6 +285,93 @@
               </div>
             </div>
           </div>
+
+          <!-- TOTP Authentication 标签内容 -->
+          <div v-if="activeTab === 'totp'" class="tab-content">
+            <div class="form-section">
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label-container">
+                    <label class="form-label">Two-Factor Authentication</label>
+                  </div>
+                  <div class="totp-container">
+                    <!-- 二维码显示区域 -->
+                    <div v-if="totpQrCode" class="qr-code-container">
+                      <img 
+                        :src="totpQrCode" 
+                        alt="TOTP QR Code" 
+                        class="qr-code-image"
+                      />
+                      <p class="qr-code-instruction">
+                        Scan this QR code with your authenticator app
+                      </p>
+                    </div>
+                    
+                    <!-- 验证码输入区域 -->
+                    <div class="verification-section">
+                      <div class="form-row">
+                        <div class="form-group">
+                          <div class="label-container">
+                            <label class="form-label">Verification Code</label>
+                          </div>
+                          <div class="input-container">
+                            <input 
+                              type="text" 
+                              class="form-input" 
+                              v-model="totpForm.verificationCode"
+                              placeholder="Enter 6-digit code"
+                              maxlength="6"
+                              :class="{ 'error': totpErrors.verificationCode }"
+                            >
+                            <div v-if="totpErrors.verificationCode" class="error-message">
+                              {{ totpErrors.verificationCode }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- TOTP操作按钮 -->
+                      <div class="totp-actions">
+                        <button 
+                          v-if="!isTotpEnabled"
+                          class="enable-totp-button"
+                          @click="enableTOTP"
+                          :disabled="isTotpLoading"
+                        >
+                          <span class="button-text">
+                            {{ isTotpLoading ? 'Enabling...' : 'Enable TOTP' }}
+                          </span>
+                        </button>
+                        
+                        <button 
+                          v-else
+                          class="disable-totp-button"
+                          @click="disableTOTP"
+                          :disabled="isTotpLoading"
+                        >
+                          <span class="button-text">
+                            {{ isTotpLoading ? 'Disabling...' : 'Disable TOTP' }}
+                          </span>
+                        </button>
+                      </div>
+                      
+                      <!-- TOTP状态显示 -->
+                      <div v-if="isTotpEnabled" class="totp-status">
+                        <div class="status-indicator enabled">
+                          <span class="status-text">TOTP Authentication Enabled</span>
+                        </div>
+                      </div>
+                      
+                      <!-- 成功消息 -->
+                      <div v-if="showTotpSuccessMessage" class="success-message">
+                        {{ totpSuccessMessage }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           
           <!-- 保存按钮 - 只在非Account标签页显示 -->
           <div v-if="activeTab !== 'account'" class="actions-section">
@@ -353,6 +447,22 @@ let passwordSuccessTimeout = null
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
+
+// TOTP相关数据
+const totpQrCode = ref('')
+const isTotpEnabled = ref(false)
+const isTotpLoading = ref(false)
+const showTotpSuccessMessage = ref(false)
+const totpSuccessMessage = ref('')
+let totpSuccessTimeout = null
+
+const totpForm = ref({
+  verificationCode: ''
+})
+
+const totpErrors = ref({
+  verificationCode: ''
+})
 
 // 加载用户数据
 const loadUserData = () => {
@@ -662,6 +772,217 @@ const saveReferrer = () => {
   console.log('推荐人已保存:', userInfo.value.referrer)
 }
 
+// 验证TOTP表单
+const validateTotpForm = () => {
+  // 清除之前的错误
+  totpErrors.value = {
+    verificationCode: ''
+  }
+  
+  let isValid = true
+  
+  // 验证验证码
+  if (!totpForm.value.verificationCode.trim()) {
+    totpErrors.value.verificationCode = 'Verification code is required'
+    isValid = false
+  } else if (!/^\d{6}$/.test(totpForm.value.verificationCode)) {
+    totpErrors.value.verificationCode = 'Please enter a valid 6-digit code'
+    isValid = false
+  }
+  
+  return isValid
+}
+
+// 启用TOTP
+const enableTOTP = async () => {
+  // 验证表单
+  if (!validateTotpForm()) {
+    return
+  }
+  
+  isTotpLoading.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送启用TOTP请求
+    const response = await ApiClient.post('/api/user/enable-totp', {
+      verificationCode: totpForm.value.verificationCode
+    })
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // TOTP启用成功
+      isTotpEnabled.value = true
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 清除表单
+      totpForm.value.verificationCode = ''
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('TOTP启用成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to enable TOTP'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('TOTP启用失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          if (data && data.errors) {
+            if (data.errors.verificationCode) {
+              totpErrors.value.verificationCode = data.errors.verificationCode
+            }
+          } else {
+            alert(data?.message || 'Invalid request data')
+          }
+          break
+        case 401:
+          totpErrors.value.verificationCode = 'Invalid verification code'
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to enable TOTP')
+      }
+    } else if (error.request) {
+      alert('Network error. Please check your connection and try again')
+    } else {
+      alert('An unexpected error occurred. Please try again')
+    }
+  } finally {
+    isTotpLoading.value = false
+  }
+}
+
+// 禁用TOTP
+const disableTOTP = async () => {
+  isTotpLoading.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送禁用TOTP请求
+    const response = await ApiClient.post('/api/user/disable-totp')
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // TOTP禁用成功
+      isTotpEnabled.value = false
+      totpQrCode.value = '' // 隐藏二维码
+      
+      // 显示成功消息
+      totpSuccessMessage.value = 'TOTP authentication disabled successfully!'
+      showTotpSuccessMessage.value = true
+      
+      // 3秒后隐藏成功消息
+      if (totpSuccessTimeout) {
+        clearTimeout(totpSuccessTimeout)
+      }
+      totpSuccessTimeout = setTimeout(() => {
+        showTotpSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('TOTP禁用成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to disable TOTP'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('TOTP禁用失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 401:
+          alert('You are not authorized to perform this action')
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to disable TOTP')
+      }
+    } else if (error.request) {
+      alert('Network error. Please check your connection and try again')
+    } else {
+      alert('An unexpected error occurred. Please try again')
+    }
+  } finally {
+    isTotpLoading.value = false
+  }
+}
+
+// 获取TOTP二维码
+const getTotpQrCode = async () => {
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 获取TOTP二维码
+    const response = await ApiClient.get('/api/user/totp-qr-code')
+    
+    if (response.data && response.data.success && response.data.qrCode) {
+      totpQrCode.value = response.data.qrCode
+    }
+    
+  } catch (error) {
+    console.error('获取TOTP二维码失败:', error)
+    // 如果获取失败，保持二维码隐藏状态
+    totpQrCode.value = ''
+  }
+}
+
+// 检查TOTP状态
+const checkTotpStatus = async () => {
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 检查TOTP状态
+    const response = await ApiClient.get('/api/user/totp-status')
+    
+    if (response.data && response.data.success) {
+      isTotpEnabled.value = response.data.isEnabled
+      
+      // 如果TOTP未启用，获取二维码
+      if (!isTotpEnabled.value) {
+        await getTotpQrCode()
+      }
+    }
+    
+  } catch (error) {
+    console.error('检查TOTP状态失败:', error)
+    // 如果检查失败，默认TOTP未启用
+    isTotpEnabled.value = false
+  }
+}
+
 // 处理键盘事件
 const handleKeyDown = (event) => {
   // 确保删除键（Backspace和Delete）正常工作
@@ -723,6 +1044,9 @@ const handleClickOutside = (event) => {
 onMounted(() => {
   loadUserData()
   
+  // 检查TOTP状态
+  checkTotpStatus()
+  
   // 添加点击事件监听器
   document.addEventListener('click', handleClickOutside)
 })
@@ -740,6 +1064,9 @@ onUnmounted(() => {
   }
   if (passwordSuccessTimeout) {
     clearTimeout(passwordSuccessTimeout)
+  }
+  if (totpSuccessTimeout) {
+    clearTimeout(totpSuccessTimeout)
   }
 })
 </script>
@@ -1110,6 +1437,163 @@ onUnmounted(() => {
   animation: fadeIn 0.3s ease;
 }
 
+/* TOTP容器样式 */
+.totp-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* 二维码容器样式 */
+.qr-code-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qr-code-image {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 8px;
+}
+
+.qr-code-instruction {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin: 0;
+}
+
+/* 验证区域样式 */
+.verification-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* TOTP操作按钮样式 */
+.totp-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.enable-totp-button {
+  width: 200px;
+  height: 48px;
+  background: linear-gradient(90deg, #4CEFA8 0%, #00D4FF 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #000000;
+}
+
+.enable-totp-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 20px 0px rgba(76, 239, 168, 0.4);
+}
+
+.enable-totp-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.disable-totp-button {
+  width: 200px;
+  height: 48px;
+  background: linear-gradient(90deg, #FF6B6B 0%, #FF8E53 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #FFFFFF;
+}
+
+.disable-totp-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 20px 0px rgba(255, 107, 107, 0.4);
+}
+
+.disable-totp-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* TOTP状态指示器样式 */
+.totp-status {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.status-indicator.enabled {
+  background: rgba(76, 239, 168, 0.1);
+  border: 1px solid rgba(76, 239, 168, 0.3);
+  color: #4CEFA8;
+}
+
+.status-indicator.enabled::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #4CEFA8;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 /* 密码显示/隐藏按钮样式 */
 .toggle-password {
   position: absolute;
@@ -1346,6 +1830,23 @@ onUnmounted(() => {
   .settings-card {
     height: auto;
     min-height: 800px;
+  }
+  
+  /* TOTP响应式样式 */
+  .qr-code-image {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .totp-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .enable-totp-button,
+  .disable-totp-button {
+    width: 100%;
+    max-width: 200px;
   }
 }
 
