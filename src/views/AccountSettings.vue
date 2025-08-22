@@ -186,8 +186,13 @@
                     <input 
                       type="password" 
                       class="form-input" 
+                      v-model="passwordForm.currentPassword"
                       placeholder="Enter current password"
+                      :class="{ 'error': passwordErrors.currentPassword }"
                     >
+                    <div v-if="passwordErrors.currentPassword" class="error-message">
+                      {{ passwordErrors.currentPassword }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -201,8 +206,13 @@
                     <input 
                       type="password" 
                       class="form-input" 
+                      v-model="passwordForm.newPassword"
                       placeholder="Enter new password"
+                      :class="{ 'error': passwordErrors.newPassword }"
                     >
+                    <div v-if="passwordErrors.newPassword" class="error-message">
+                      {{ passwordErrors.newPassword }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -216,10 +226,20 @@
                     <input 
                       type="password" 
                       class="form-input" 
+                      v-model="passwordForm.confirmPassword"
                       placeholder="Confirm new password"
+                      :class="{ 'error': passwordErrors.confirmPassword }"
                     >
+                    <div v-if="passwordErrors.confirmPassword" class="error-message">
+                      {{ passwordErrors.confirmPassword }}
+                    </div>
                   </div>
                 </div>
+              </div>
+              
+              <!-- 密码更改成功消息 -->
+              <div v-if="showPasswordSuccessMessage" class="success-message">
+                Password changed successfully!
               </div>
             </div>
           </div>
@@ -254,10 +274,12 @@
           <div v-if="activeTab !== 'account'" class="actions-section">
             <button 
               class="save-button"
-              @click="saveSettings"
+              @click="activeTab === 'password' ? changePassword() : saveSettings"
               :disabled="isSaving"
             >
-              <span class="button-text">{{ isSaving ? 'Saving...' : 'Save Changes' }}</span>
+              <span class="button-text">
+                {{ isSaving ? 'Saving...' : (activeTab === 'password' ? 'Change Password' : 'Save Changes') }}
+              </span>
             </button>
           </div>
         </div>
@@ -300,6 +322,22 @@ const userInfo = ref({
   referrer: ''
 })
 
+// 密码更改相关数据
+const passwordForm = ref({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const passwordErrors = ref({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const showPasswordSuccessMessage = ref(false)
+let passwordSuccessTimeout = null
+
 // 加载用户数据
 const loadUserData = () => {
   // 从localStorage获取用户邮箱
@@ -333,6 +371,144 @@ const saveSettings = async () => {
     
   } catch (error) {
     console.error('保存失败，请重试')
+  } finally {
+    isSaving.value = false
+  }
+}
+
+// 验证密码表单
+const validatePasswordForm = () => {
+  // 清除之前的错误
+  passwordErrors.value = {
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  }
+  
+  let isValid = true
+  
+  // 验证当前密码
+  if (!passwordForm.value.currentPassword.trim()) {
+    passwordErrors.value.currentPassword = 'Current password is required'
+    isValid = false
+  }
+  
+  // 验证新密码
+  if (!passwordForm.value.newPassword.trim()) {
+    passwordErrors.value.newPassword = 'New password is required'
+    isValid = false
+  } else if (passwordForm.value.newPassword.length < 6) {
+    passwordErrors.value.newPassword = 'New password must be at least 6 characters'
+    isValid = false
+  }
+  
+  // 验证确认密码
+  if (!passwordForm.value.confirmPassword.trim()) {
+    passwordErrors.value.confirmPassword = 'Please confirm your new password'
+    isValid = false
+  } else if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
+    passwordErrors.value.confirmPassword = 'Passwords do not match'
+    isValid = false
+  }
+  
+  return isValid
+}
+
+// 更改密码
+const changePassword = async () => {
+  // 验证表单
+  if (!validatePasswordForm()) {
+    return
+  }
+  
+  isSaving.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送更改密码请求
+    const response = await ApiClient.post('/api/user/change-password', {
+      currentPassword: passwordForm.value.currentPassword,
+      newPassword: passwordForm.value.newPassword
+    })
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // 显示成功消息
+      showPasswordSuccessMessage.value = true
+      
+      // 清除表单
+      passwordForm.value = {
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      }
+      
+      // 清除错误
+      passwordErrors.value = {
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      }
+      
+      // 3秒后隐藏成功消息
+      if (passwordSuccessTimeout) {
+        clearTimeout(passwordSuccessTimeout)
+      }
+      passwordSuccessTimeout = setTimeout(() => {
+        showPasswordSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('密码更改成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to change password'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('密码更改失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      // 服务器响应了错误状态码
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          // 处理验证错误
+          if (data && data.errors) {
+            // 如果有具体的字段错误，显示在对应字段
+            if (data.errors.currentPassword) {
+              passwordErrors.value.currentPassword = data.errors.currentPassword
+            }
+            if (data.errors.newPassword) {
+              passwordErrors.value.newPassword = data.errors.newPassword
+            }
+          } else {
+            alert(data?.message || 'Invalid request data')
+          }
+          break
+        case 401:
+          alert('Current password is incorrect')
+          break
+        case 403:
+          alert('You are not authorized to perform this action')
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to change password')
+      }
+    } else if (error.request) {
+      // 网络错误
+      alert('Network error. Please check your connection and try again')
+    } else {
+      // 其他错误
+      alert('An unexpected error occurred. Please try again')
+    }
   } finally {
     isSaving.value = false
   }
@@ -532,6 +708,9 @@ onUnmounted(() => {
   }
   if (referrerSavedMessageTimeout) {
     clearTimeout(referrerSavedMessageTimeout)
+  }
+  if (passwordSuccessTimeout) {
+    clearTimeout(passwordSuccessTimeout)
   }
 })
 </script>
@@ -858,6 +1037,43 @@ onUnmounted(() => {
 .form-input[readonly]:hover {
   border-color: rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.05);
+}
+
+/* 错误输入框样式 */
+.form-input.error {
+  border-color: #FF6B6B;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.form-input.error:focus {
+  border-color: #FF6B6B;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+
+/* 错误消息样式 */
+.error-message {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #FF6B6B;
+  margin-top: 4px;
+  margin-left: 4px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* 成功消息样式 */
+.success-message {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #4CEFA8;
+  text-align: center;
+  padding: 12px 16px;
+  background: rgba(76, 239, 168, 0.1);
+  border: 1px solid rgba(76, 239, 168, 0.3);
+  border-radius: 8px;
+  margin-top: 16px;
+  animation: fadeIn 0.3s ease;
 }
 
 /* KYC验证部分 */
