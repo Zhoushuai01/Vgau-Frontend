@@ -209,7 +209,14 @@
                 
                 <div class="form-input-group">
                   <div class="input-container">
-                    <input type="text" class="form-input" placeholder="Enter VGT amount to withdraw" />
+                    <input 
+                      type="number" 
+                      v-model="vgauWithdrawAmount" 
+                      class="form-input" 
+                      placeholder="Enter VGT amount to withdraw"
+                      step="1"
+                      min="0"
+                    />
                     <div class="input-suffix">
                       <span class="suffix-text">VGAU</span>
                     </div>
@@ -220,27 +227,32 @@
                   <div class="upload-icon" @click="triggerFileUpload">
                     <img src="../assets/dashboard/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">Upload Transaction Certificate</span>
+                  <span class="upload-text">Upload Transaction Certificate ({{ transactionFiles.length }}/3)</span>
                 </div>
                 <!-- 显示已选择的文件 -->
-                <div v-if="transactionFileName" class="selected-file">
-                  <span class="file-name">{{ transactionFileName }}</span>
-                  <button class="remove-file" @click="removeTransactionFile">×</button>
+                <div v-if="transactionFiles.length > 0" class="selected-files">
+                  <div v-for="(file, index) in transactionFiles" :key="index" class="selected-file">
+                    <span class="file-name">{{ file.name }}</span>
+                    <button class="remove-file" @click="removeTransactionFile(index)">×</button>
+                  </div>
                 </div>
                 <input 
                   type="file" 
                   ref="transactionFileInput" 
                   @change="handleTransactionFileUpload" 
                   accept="image/*,.pdf,.doc,.docx" 
+                  multiple
                   style="display: none;"
                 />
                 
-                <div class="form-note">
-                  <span class="note-text">Note: Please ensure sufficient transaction amount. All transactions will be processed according to VGAU...</span>
+                <!-- 靠近按钮的交易金额提示 -->
+                <div class="transaction-note">
+                  <span class="transaction-note-text">Note: Please ensure sufficient transaction amount. All transactions will be processed according to VGAU...</span>
                 </div>
                 
-                <button class="apply-button">
-                  <span class="button-text">Apply</span>
+                <button class="apply-button" @click="handleApplyWithdraw" :disabled="isApplying">
+                  <span v-if="isApplying" class="button-text">Processing...</span>
+                  <span v-else class="button-text">Apply</span>
                 </button>
               </div>
             </div>
@@ -269,6 +281,7 @@ import contractService from '../services/contractService.js'
 import web3Service from '../services/web3Service.js'
 import refreshHandler from '../utils/refreshHandler.js'
 import BigIntUtils from '../utils/bigIntUtils.js'
+import { api } from '../utils/ApiClient.js'
 
 const router = useRouter()
 
@@ -292,8 +305,9 @@ const isWalletConnected = ref(false)
 
 // 文件上传相关
 const transactionFileInput = ref(null)
-const transactionFile = ref(null)
-const transactionFileName = ref('')
+const transactionFiles = ref([])
+const isApplying = ref(false)
+const vgauWithdrawAmount = ref('')
 
 // 兑换相关数据
 const vgauAmount = ref('')
@@ -715,46 +729,52 @@ const triggerFileUpload = () => {
 }
 
 // 移除交易证书文件
-const removeTransactionFile = () => {
-  transactionFile.value = null
-  transactionFileName.value = ''
-  console.log('🗑️ 交易证书文件已移除')
+const removeTransactionFile = (index) => {
+  transactionFiles.value.splice(index, 1)
+  console.log('🗑️ 交易证书文件已移除，剩余文件数:', transactionFiles.value.length)
 }
 
 // 处理交易证书文件上传
 const handleTransactionFileUpload = async (event) => {
   try {
-    const file = event.target.files[0]
-    if (!file) return
+    const files = Array.from(event.target.files)
+    if (files.length === 0) return
     
-    // 检查文件大小（50MB限制）
-    if (file.size > 50 * 1024 * 1024) {
-      alert('文件大小不能超过50MB')
+    // 检查文件数量限制
+    if (transactionFiles.value.length + files.length > 3) {
+      alert('最多只能上传3个文件，当前已有' + transactionFiles.value.length + '个文件')
       return
     }
     
-    // 检查文件类型
-    const allowedTypes = [
-      'image/jpeg', 
-      'image/png', 
-      'image/gif', 
-      'image/webp', 
-      'application/pdf',
-      'application/msword', // .doc
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
-    ]
-    if (!allowedTypes.includes(file.type)) {
-      alert('Only images, PDF and Word files are supported')
-      return
+    for (const file of files) {
+      // 检查文件大小（50MB限制）
+      if (file.size > 50 * 1024 * 1024) {
+        alert('文件大小不能超过50MB')
+        continue
+      }
+      
+      // 检查文件类型
+      const allowedTypes = [
+        'image/jpeg', 
+        'image/png', 
+        'image/gif', 
+        'image/webp', 
+        'application/pdf',
+        'application/msword', // .doc
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
+      ]
+      if (!allowedTypes.includes(file.type)) {
+        alert('Only images, PDF and Word files are supported')
+        continue
+      }
+      
+      // 添加到文件列表
+      transactionFiles.value.push(file)
+      
+      console.log('✅ 交易证书文件已选择:', file.name, '大小:', file.size, '字节')
     }
     
-    // 保存文件信息
-    transactionFile.value = file
-    transactionFileName.value = file.name
-    
-    console.log('✅ 交易证书文件已选择:', file.name, '大小:', file.size, '字节')
-    
-    // 可以在这里添加文件预览或其他处理逻辑
+    console.log('📁 当前文件总数:', transactionFiles.value.length)
     
   } catch (error) {
     console.error('❌ 文件上传失败:', error)
@@ -762,6 +782,68 @@ const handleTransactionFileUpload = async (event) => {
   } finally {
     // 清空input，允许重复选择同一文件
     event.target.value = ''
+  }
+}
+
+// 处理提现申请
+const handleApplyWithdraw = async () => {
+  try {
+    // 检查VGAU数量
+    if (!vgauWithdrawAmount.value || parseFloat(vgauWithdrawAmount.value) <= 0) {
+      alert('请输入有效的VGAU提现数量')
+      return
+    }
+    
+    // 检查是否选择了文件
+    if (transactionFiles.value.length === 0) {
+      alert('请先上传交易证书文件')
+      return
+    }
+    
+    isApplying.value = true
+    
+    // 创建FormData对象
+    const formData = new FormData()
+    
+    // 添加VGAU数量到FormData
+    formData.append('vgauAmount', vgauWithdrawAmount.value)
+    
+    // 添加文件到FormData
+    transactionFiles.value.forEach((file, index) => {
+      formData.append('files', file)
+    })
+    
+    // 调用文件上传接口
+    const response = await api.upload('/api/vgau-cashout/files/upload', formData, {
+      onUploadProgress: (progressEvent) => {
+        const percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        )
+        console.log(`📤 文件上传进度: ${percentCompleted}%`)
+      }
+    })
+    
+    if (response.isSuccess()) {
+      console.log('✅ 提现申请提交成功:', response.getData())
+      alert('提现申请提交成功！')
+      
+      // 清空表单数据
+      vgauWithdrawAmount.value = ''
+      transactionFiles.value = []
+      
+      // 重置文件输入
+      if (transactionFileInput.value) {
+        transactionFileInput.value.value = ''
+      }
+    } else {
+      throw new Error(response.getMessage() || '提现申请失败')
+    }
+    
+  } catch (error) {
+    console.error('❌ 提现申请失败:', error)
+    alert(error.message || '提现申请失败，请重试')
+  } finally {
+    isApplying.value = false
   }
 }
 
@@ -1527,7 +1609,7 @@ const handleExchange = async () => {
 .withdraw-card {
   position: relative;
   width: 500px;
-  height: 420px;
+  height: 480px;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1548,16 +1630,16 @@ const handleExchange = async () => {
 .withdraw-title {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.4;
   color: #FFFFFF;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .withdraw-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
 }
 
@@ -1568,13 +1650,13 @@ const handleExchange = async () => {
 .form-label {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.43;
   color: #E0E0E0;
 }
 
 .form-input-group {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .input-container {
@@ -1601,6 +1683,17 @@ const handleExchange = async () => {
   color: #9CA3AF;
 }
 
+/* 移除数字输入框的加减按钮 */
+.form-input::-webkit-outer-spin-button,
+.form-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.form-input[type=number] {
+  -moz-appearance: textfield;
+}
+
 .input-suffix {
   position: absolute;
   right: 12px;
@@ -1616,8 +1709,8 @@ const handleExchange = async () => {
 .upload-section {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .upload-icon {
@@ -1637,7 +1730,7 @@ const handleExchange = async () => {
 .upload-text {
   font-family: 'Geist', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.43;
   color: #FFD700;
 }
@@ -1651,21 +1744,27 @@ const handleExchange = async () => {
   transform: scale(1.1);
 }
 
+.selected-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
 .selected-file {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin-top: 8px;
+  border-radius: 6px;
+  padding: 6px 10px;
 }
 
 .file-name {
   font-family: 'Geist', sans-serif;
   font-weight: 400;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.33;
   color: #E0E0E0;
   flex: 1;
@@ -1698,21 +1797,35 @@ const handleExchange = async () => {
 }
 
 .form-note {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   flex: 1;
 }
 
 .note-text {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.33;
+  color: #E0E0E0;
+}
+
+/* 靠近按钮的交易金额提示样式 */
+.transaction-note {
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.transaction-note-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 11px;
   line-height: 1.33;
   color: #E0E0E0;
 }
 
 .apply-button {
   width: 100%;
-  height: 48px;
+  height: 44px;
   background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
   border: none;
   border-radius: 7.48px;
@@ -1725,9 +1838,16 @@ const handleExchange = async () => {
   margin-top: auto;
 }
 
-.apply-button:hover {
+.apply-button:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0px 4px 15px 0px rgba(255, 215, 0, 0.7);
+}
+
+.apply-button:disabled {
+  background: rgba(255, 255, 255, 0.3);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 

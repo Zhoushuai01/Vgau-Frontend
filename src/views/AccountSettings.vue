@@ -166,13 +166,17 @@
                     <label class="form-label">KYC Verification</label>
                   </div>
                   <div class="kyc-container">
-                    <div class="kyc-status">
+                    <div class="kyc-status" :class="kycStatus.toLowerCase()">
                       <div class="status-icon">
-                        <img src="../assets/images/Group 77.png" alt="Unverified Icon" />
+                        <img :src="kycStatusIcon" :alt="kycStatusText + ' Icon'" />
                       </div>
-                      <span class="status-text">Unverified</span>
+                      <span class="status-text">{{ kycStatusText }}</span>
                     </div>
-                    <button class="verify-button" @click="handleKYCVerification">
+                    <button 
+                      v-if="kycStatus === 'UNVERIFIED'" 
+                      class="verify-button" 
+                      @click="handleKYCVerification"
+                    >
                       <span class="button-text">Verify Now</span>
                     </button>
                   </div>
@@ -292,11 +296,9 @@
                       The binding process includes 2FA verification and wallet signature confirmation.
                     </p>
                     <p v-else class="info-text">
-                      Your wallet is already bound to this account. Wallet binding is permanent and cannot be changed.
+                      Wallet is bound and cannot be changed.
                     </p>
-                    <p v-else class="info-text">
-                      You can use this wallet for all transactions and token management on the platform.
-                    </p>
+
                   </div>
                 </div>
               </div>
@@ -306,19 +308,15 @@
                 <div class="form-group">
                   <div class="bind-button-container">
                     <button 
-                      v-if="!userInfo.walletAddress"
                       class="bind-button"
                       @click="bindWallet"
-                      :disabled="isBindingWallet"
+                      :disabled="isBindingWallet || Boolean(userInfo.walletAddress && userInfo.walletAddress.trim())"
+                      :class="{ 'bound': Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) }"
                     >
                       <span class="button-text">
-                        {{ isBindingWallet ? 'Binding...' : 'Bind Wallet' }}
+                        {{ isBindingWallet ? 'Binding...' : (Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) ? 'Bound' : 'Bind Wallet') }}
                       </span>
                     </button>
-                    <div v-else class="wallet-bound-status">
-                      <div class="bound-status-icon">✓</div>
-                      <span class="bound-status-text">Wallet Already Bound</span>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -327,6 +325,8 @@
               <div v-if="showWalletSuccessMessage" class="success-message">
                 Wallet bound successfully! This binding is permanent and cannot be changed.
               </div>
+              
+
             </div>
           </div>
           
@@ -532,6 +532,11 @@ const showWalletSuccessMessage = ref(false)
 let walletSuccessTimeout = null
 const isBindingWallet = ref(false)
 
+// KYC相关数据
+const kycStatus = ref('UNVERIFIED')
+const kycStatusText = ref('Unverified')
+const kycStatusIcon = ref('')
+
 // TOTP相关数据
 const totpQrCode = ref('')
 const totpSecretKey = ref('')
@@ -561,14 +566,11 @@ const loadUserData = () => {
   // 从localStorage获取已保存的推荐人
   const savedReferrer = localStorage.getItem('userReferrer') || ''
   
-  // 从localStorage获取已保存的钱包地址（如果没有绑定则为空）
-  const savedWalletAddress = localStorage.getItem('userWalletAddress') || ''
-  
   // 模拟加载用户数据
   userInfo.value = {
     username: savedUserName, // 使用保存的用户名
     email: savedEmail, // 使用保存的邮箱
-    walletAddress: savedWalletAddress, // 使用保存的钱包地址，如果没有绑定则为空
+    walletAddress: '', // 钱包地址从服务端获取，不存储在本地
     referrer: savedReferrer // 使用保存的推荐人
   }
   
@@ -576,31 +578,33 @@ const loadUserData = () => {
   loadUserWalletData()
 }
 
+
+
+
+
 // 加载用户钱包数据
 const loadUserWalletData = async () => {
   try {
-    // 导入API客户端
-    const { default: ApiClient } = await import('../utils/ApiClient')
+    // 钱包地址从服务端获取，不存储在本地
+    userInfo.value.walletAddress = ''
     
-    // 获取用户钱包信息
-    const response = await ApiClient.get('/api/user/wallet-info')
+    // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
+    localStorage.removeItem('userWalletAddress')
+    localStorage.removeItem('walletAddress')
+    localStorage.removeItem('isWalletConnected')
+    localStorage.removeItem('walletNetwork')
+    localStorage.removeItem('walletType')
     
-    if (response.data && response.data.success) {
-      // 更新钱包地址
-      if (response.data.data && response.data.data.walletAddress) {
-        userInfo.value.walletAddress = response.data.data.walletAddress
-        // 保存到localStorage
-        localStorage.setItem('userWalletAddress', response.data.data.walletAddress)
-      } else {
-        // 如果没有绑定钱包，清空钱包地址
-        userInfo.value.walletAddress = ''
-        localStorage.removeItem('userWalletAddress')
-      }
-    }
+    // 强制重置钱包状态，确保按钮可用
+    isBindingWallet.value = false
+    
+    console.log('📊 钱包地址从服务端获取，本地不存储，按钮状态已重置')
     
   } catch (error) {
     console.error('加载用户钱包数据失败:', error)
-    // 如果API调用失败，保持localStorage中的数据
+    // 如果加载失败，清空钱包地址
+    userInfo.value.walletAddress = ''
+    isBindingWallet.value = false
   }
 }
 
@@ -625,7 +629,7 @@ const saveSettings = async () => {
 // 绑定钱包
 const bindWallet = async () => {
   // 检查是否已经绑定钱包
-  if (userInfo.value.walletAddress) {
+  if (Boolean(userInfo.value.walletAddress && userInfo.value.walletAddress.trim())) {
     alert('Wallet is already bound to this account. Wallet binding is permanent and cannot be changed.')
     return
   }
@@ -767,9 +771,15 @@ const bindWallet = async () => {
       
       console.log('🎉 钱包绑定成功!')
       
-      // 更新本地钱包地址
+      // 钱包地址已保存到服务端，本地不存储
       userInfo.value.walletAddress = walletAddress
-      localStorage.setItem('userWalletAddress', walletAddress)
+      
+      // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
+      localStorage.removeItem('userWalletAddress')
+      localStorage.removeItem('walletAddress')
+      localStorage.removeItem('isWalletConnected')
+      localStorage.removeItem('walletNetwork')
+      localStorage.removeItem('walletType')
       
     } catch (error) {
       console.error('❌ 钱包绑定失败:', error)
@@ -1001,6 +1011,14 @@ const handleTransaction = () => {
 
 const handleKYCVerification = () => {
   router.push('/kyc-verification')
+}
+
+// 监听路由变化，当从KYC验证页面返回时刷新状态
+const handleRouteChange = () => {
+  // 如果当前在Account Settings页面，刷新KYC状态
+  if (router.currentRoute.value.path === '/account-settings') {
+    checkKYCStatus()
+  }
 }
 
 const handleUserName = () => {
@@ -1337,6 +1355,57 @@ const getTotpQrCode = async () => {
   }
 }
 
+// 检查KYC状态
+const checkKYCStatus = async () => {
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 调用KYC状态接口
+    const response = await ApiClient.get('/api/kyc/status')
+    
+    if (response.data && response.data.success) {
+      const statusValue = response.data.data?.statusValue
+      console.log('KYC状态:', statusValue)
+      
+      // 根据后端返回的状态值设置显示状态
+      switch (statusValue) {
+        case 'APPROVED':
+          kycStatus.value = 'APPROVED'
+          kycStatusText.value = 'Approved'
+          kycStatusIcon.value = new URL('../assets/images/yirenzheng.png', import.meta.url).href
+          break
+        case 'PENDING':
+          kycStatus.value = 'PENDING'
+          kycStatusText.value = 'Under review'
+          kycStatusIcon.value = new URL('../assets/images/shenhezhong.png', import.meta.url).href
+          break
+        case 'REJECTED':
+        case 'REVOKED':
+        default:
+          kycStatus.value = 'UNVERIFIED'
+          kycStatusText.value = 'Unverified'
+          kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
+          break
+      }
+    } else {
+      // 如果接口调用失败，默认未认证
+      kycStatus.value = 'UNVERIFIED'
+      kycStatusText.value = 'Unverified'
+      kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
+    }
+    
+    console.log('KYC状态检查完成！', kycStatus.value)
+    
+  } catch (error) {
+    console.error('检查KYC状态失败:', error)
+    // 如果检查失败，默认未认证
+    kycStatus.value = 'UNVERIFIED'
+    kycStatusText.value = 'Unverified'
+    kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
+  }
+}
+
 // 检查TOTP状态
 const checkTotpStatus = async () => {
   try {
@@ -1617,11 +1686,20 @@ const handleClickOutside = (event) => {
 onMounted(() => {
   loadUserData()
   
+  // 设置默认KYC图标
+  kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
+  
+  // 检查KYC状态
+  checkKYCStatus()
+  
   // 检查TOTP状态
   checkTotpStatus()
   
   // 添加点击事件监听器
   document.addEventListener('click', handleClickOutside)
+  
+  // 监听路由变化
+  router.afterEach(handleRouteChange)
 })
 
 // 组件卸载时移除事件监听器
@@ -2670,6 +2748,25 @@ onUnmounted(() => {
   box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.3);
 }
 
+.bind-button.bound {
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  color: #000000;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.3);
+}
+
+.bind-button.bound:hover {
+  transform: none;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.3);
+}
+
+.bind-button.bound .button-text {
+  color: #000000;
+}
+
+
+
+
+
 .bind-button .button-text {
   font-family: 'Geist', sans-serif;
   font-weight: 400;
@@ -2678,40 +2775,7 @@ onUnmounted(() => {
   color: #000000;
 }
 
-/* 钱包已绑定状态样式 */
-.wallet-bound-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 200px;
-  height: 48px;
-  background: rgba(76, 239, 168, 0.1);
-  border: 1px solid rgba(76, 239, 168, 0.3);
-  border-radius: 999px;
-  margin: 0 auto;
-}
 
-.bound-status-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  background: #4CEFA8;
-  border-radius: 50%;
-  color: #000000;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.bound-status-text {
-  font-family: 'Geist', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.2;
-  color: #4CEFA8;
-}
 
 /* KYC验证部分 */
 .kyc-container {
@@ -2735,6 +2799,22 @@ onUnmounted(() => {
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.kyc-status.approved {
+  background: rgba(76, 239, 168, 0.1);
+  border-color: rgba(76, 239, 168, 0.4);
+}
+
+.kyc-status.pending {
+  background: rgba(255, 237, 138, 0.1);
+  border-color: rgba(255, 237, 138, 0.4);
+}
+
+.kyc-status.unverified {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .status-icon {

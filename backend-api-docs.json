@@ -86,8 +86,16 @@
       "description": "# 用户邀请管理API\n\n## 概述\n提供用户邀请关系的完整管理功能，支持多级邀请体系和推荐奖励机制。\n\n## 核心功能\n### 1. 邀请码管理\n- **获取邀请码**: 每个用户拥有唯一的邀请码\n- **自动生成**: 首次访问时自动生成邀请码\n- **永久有效**: 邀请码长期有效，可重复使用\n\n### 2. 邀请关系建立\n- **绑定邀请人**: 通过邀请码建立上下级关系\n- **一次绑定**: 每个用户只能绑定一次邀请人\n- **不可解绑**: 绑定关系一旦建立不可更改\n\n### 3. 关系查询\n- **查看邀请人**: 查询自己的直接邀请人信息\n- **查看下级**: 分页查询自己直接邀请的用户列表\n- **关系验证**: 验证邀请关系的有效性\n\n## 邀请机制\n### 多级体系\n- 支持无限级邀请关系\n- 清晰的上下级层次结构\n- 精确的关系追踪和记录\n\n### 奖励机制\n- 直推奖励：邀请直接下级获得奖励\n- 链式奖励：多级上级可获得推荐奖励\n- 自动发放：绑定成功后自动计算和发放奖励\n\n## 业务规则\n- 不能邀请自己\n- 不能重复绑定\n- 不能形成循环邀请\n- 邀请码唯一性保证\n\n## 权限要求\n- 所有接口需要用户登录认证\n- 用户只能操作自己的邀请信息\n- 严格的权限控制和数据隔离\n"
     },
     {
+      "name": "VGAU 提现文件管理",
+      "description": "VGAU 提现申请相关文件上传接口"
+    },
+    {
       "name": "TOTP认证管理",
       "description": "TOTP认证器的绑定、验证、解绑等管理功能"
+    },
+    {
+      "name": "管理员钱包管理",
+      "description": "管理员专用的钱包管理接口，包括钱包查询、状态管理和统计功能"
     },
     {
       "name": "管理员积分管理",
@@ -118,6 +126,10 @@
       "description": "# 内容页面管理员API\n\n## 概述\n提供管理员权限的内容页面管理接口，用于创建、更新、删除和管理内容页面。\n\n## 主要功能\n- 创建内容页面\n- 更新页面内容\n- 删除页面\n- 启用/禁用页面\n- 更新页面排序\n- 获取所有页面（包括禁用的）\n\n## 安全特性\n- 需要ADMIN角色权限\n- 完整的CRUD操作\n- 返回完整的页面信息\n"
     },
     {
+      "name": "VGAU 提现管理（管理员）",
+      "description": "管理员端 VGAU 提现申请管理接口"
+    },
+    {
       "name": "内容页面管理（公开）",
       "description": "# 内容页面公开API\n\n## 概述\n提供无需登录的内容页面访问接口，用于获取用户协议、隐私政策等公开内容。\n\n## 主要功能\n- 获取单个页面内容\n- 获取所有启用的页面列表\n\n## 安全特性\n- 无需登录即可访问\n- 只返回启用的页面内容\n- 不暴露管理员字段\n"
     },
@@ -142,16 +154,16 @@
       "description": "# 用户质押管理API\n\n## 概述\n提供用户质押产品的查询、订单创建、赎回等功能。\n\n## 主要功能\n- **产品查询**: 获取可用的质押产品列表\n- **订单创建**: 创建新的质押订单\n- **订单查询**: 查询用户的质押订单\n- **订单赎回**: 赎回到期的质押订单\n\n## 安全特性\n- 用户数据隔离，只能访问自己的订单\n- 基于Session的认证机制\n- 严格的权限控制\n"
     },
     {
+      "name": "VGAU 实物黄金提现",
+      "description": "用户端 VGAU 实物黄金提现相关接口"
+    },
+    {
       "name": "用户邀请管理（管理员）",
       "description": "# 管理员邀请管理API\n\n## 概述\n提供管理员对用户邀请关系的完整管理功能，包括查询、修改和维护邀请体系。\n\n## 核心功能\n### 1. 邀请关系查询\n- **向上链查询**: 查看用户的所有上级邀请人链条\n- **下线查询**: 查看用户的直接下级列表\n- **邀请人查询**: 查看特定用户的直接邀请人\n- **邀请码查询**: 查看用户的当前邀请码\n\n### 2. 邀请关系管理\n- **解绑操作**: 移除用户的邀请关系\n- **重新绑定**: 更改用户的邀请人\n- **邀请码管理**: 更换用户的邀请码\n- **奖励控制**: 控制重绑时是否发放奖励\n\n### 3. 数据分析支持\n- **多级关系**: 支持查看多层级的邀请关系\n- **深度控制**: 可设置向上链查询的最大深度\n- **分页支持**: 大量数据的分页查询\n\n## 管理功能\n### 解绑邀请关系\n- 移除用户的直接邀请人关系\n- 清理相关的邀请闭包数据\n- 不影响历史奖励记录\n- 支持批量操作\n\n### 重新绑定\n- 先解绑再重新绑定新的邀请人\n- 可选择是否重新发放奖励\n- 自动重建邀请关系闭包\n- 记录完整的操作日志\n\n### 邀请码管理\n- 自定义用户的邀请码\n- 系统自动生成唯一邀请码\n- 验证邀请码的全局唯一性\n- 支持批量更新操作\n\n## 安全特性\n- 严格的ADMIN角色权限控制\n- 完整的操作审计日志记录\n- 数据一致性保证机制\n- 防止循环邀请关系\n\n## 使用场景\n- 处理用户邀请关系纠纷\n- 修正错误的邀请关系\n- 系统数据维护和清理\n- 特殊业务需求的关系调整\n\n## 注意事项\n- 所有操作都会影响奖励计算\n- 建议在低峰期进行批量操作\n- 重要操作建议备份相关数据\n- 操作前确认业务影响范围\n"
     },
     {
       "name": "外链管理（管理员）",
       "description": "# 外链管理员API\n\n## 概述\n提供管理员权限的外链管理接口，用于创建、更新、删除和管理外链。\n\n## 主要功能\n- 创建外链\n- 更新外链信息\n- 删除外链\n- 启用/禁用外链\n- 更新外链排序\n- 批量调整排序\n- 获取所有外链（包括禁用的）\n- 获取分类统计信息\n\n## 安全特性\n- 需要ADMIN角色权限\n- 完整的CRUD操作\n- 返回完整的外链信息（包括点击统计）\n"
-    },
-    {
-      "name": "管理员钱包管理",
-      "description": "管理员专用的钱包管理接口"
     },
     {
       "name": "VGAU活期存款管理",
@@ -168,6 +180,10 @@
     {
       "name": "管理员质押管理",
       "description": "# 管理员质押管理API\n\n## 概述\n提供管理员质押产品的管理、订单管理等功能。\n\n## 主要功能\n- **产品管理**: 创建、更新、归档、删除质押产品\n- **订单管理**: 查看所有订单、强制赎回订单\n- **统计分析**: 获取平台质押统计信息\n\n## 安全特性\n- 管理员权限控制\n- 分布式锁保护关键操作\n- 完整的操作日志记录\n"
+    },
+    {
+      "name": "Web3钱包登录",
+      "description": "Web3钱包签名登录相关接口"
     },
     {
       "name": "VGAU活期存款",
@@ -316,7 +332,7 @@
           "管理员钱包管理"
         ],
         "summary": "管理员设置钱包状态",
-        "description": "管理员启用或禁用指定钱包",
+        "description": "管理员启用或禁用指定钱包，禁用后用户将无法使用该钱包进行操作",
         "operationId": "setWalletStatus",
         "parameters": [
           {
@@ -327,7 +343,8 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 123
           },
           {
             "name": "enabled",
@@ -335,17 +352,54 @@
             "description": "是否启用",
             "required": true,
             "schema": {
-              "type": "boolean"
-            }
+              "type": "string",
+              "description": "true表示启用钱包，false表示禁用钱包"
+            },
+            "example": true
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "操作成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "钱包启用成功",
+                  "code": 0
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "钱包不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "操作失败",
+                  "code": 404
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "参数错误",
+                  "code": 400
                 }
               }
             }
@@ -498,6 +552,80 @@
                       "code": 403
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/user-funds/withdraw-fee/config": {
+      "get": {
+        "tags": [
+          "管理员提现手续费管理"
+        ],
+        "summary": "获取提现手续费配置",
+        "description": "查询当前的提现手续费配置信息",
+        "operationId": "getFeeConfig",
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "获取手续费配置成功",
+                  "data": {
+                    "usdtFee": "5.00",
+                    "vgauFee": "0.00",
+                    "deductFromAmount": true,
+                    "withdrawEnabled": true,
+                    "configSource": "SYSTEM_SETTING"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "管理员提现手续费管理"
+        ],
+        "summary": "更新提现手续费配置",
+        "description": "更新提现手续费配置（动态配置，立即生效）\n\n## 功能说明\n- 更新USDT和VGAU的提现手续费金额\n- 修改手续费扣除方式\n- 配置保存到SystemSetting中，优先级高于Application Properties\n- 更新后自动启用提现功能\n\n## 注意事项\n- 所有手续费金额按显示单位配置（USDT支持小数，VGAU为整数）\n- 当前实现中VGAU提现使用USDT支付手续费\n- 配置立即生效，无需重启服务\n",
+        "operationId": "updateFeeConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawFeeUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "手续费配置更新成功",
+                  "data": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "USDT手续费不能为负数",
+                  "code": 400
                 }
               }
             }
@@ -1130,6 +1258,185 @@
         }
       }
     },
+    "/api/wallet/login/confirm": {
+      "post": {
+        "tags": [
+          "Web3钱包登录"
+        ],
+        "summary": "确认钱包登录",
+        "description": "验证钱包签名并完成登录流程。\n\n**验证流程：**\n1. 验证挑战是否存在且未过期\n2. 校验签名者地址与挑战中的地址是否一致\n3. 验证钱包签名的有效性\n4. 使用AuthenticationService为用户创建登录会话\n5. 清除挑战信息\n\n**签名要求：**\n- 使用私钥对挑战消息进行签名\n- 支持以太坊标准签名格式 (personal_sign)\n- 签名必须来自指定的钱包地址\n\n**登录后状态：**\n- 用户获得完整的登录会话\n- 钱包登录方式不需要2FA验证\n- 自动清理挑战会话信息\n",
+        "operationId": "confirmLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletLoginConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "登录成功": {
+                    "summary": "钱包签名验证通过，用户登录成功",
+                    "description": "登录成功",
+                    "value": {
+                      "success": true,
+                      "message": "钱包登录成功",
+                      "data": {
+                        "loginSuccess": true,
+                        "requires2FA": false,
+                        "userInfo": {
+                          "id": 1001,
+                          "username": "john_doe",
+                          "email": "john.doe@example.com",
+                          "nickname": "John",
+                          "authorities": [
+                            "ROLE_USER"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "签名验证失败",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "签名验证失败": {
+                    "summary": "钱包签名无效或挑战已过期",
+                    "description": "签名验证失败",
+                    "value": {
+                      "success": false,
+                      "message": "钱包签名验证失败",
+                      "code": 400
+                    }
+                  },
+                  "挑战过期": {
+                    "summary": "登录挑战已过期",
+                    "description": "挑战过期",
+                    "value": {
+                      "success": false,
+                      "message": "登录挑战已过期，请重新发起登录",
+                      "code": 400
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证失败",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "认证失败": {
+                    "summary": "用户认证过程中发生错误",
+                    "description": "认证失败",
+                    "value": {
+                      "success": false,
+                      "message": "用户认证失败",
+                      "code": 401
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/login/challenge": {
+      "post": {
+        "tags": [
+          "Web3钱包登录"
+        ],
+        "summary": "创建钱包登录挑战",
+        "description": "根据钱包地址创建登录挑战消息。\n\n**流程说明：**\n1. 用户提供钱包地址和链ID\n2. 系统检查该钱包是否绑定了用户账户\n3. 如果已绑定，创建签名挑战消息\n4. 如果未绑定，返回错误消息\n\n**安全特性：**\n- 挑战消息具有5分钟有效期\n- 每次请求都会清除之前的挑战\n- 只有绑定了用户的钱包才能发起登录\n",
+        "operationId": "createChallenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletLoginChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "挑战创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "挑战创建成功": {
+                    "summary": "返回签名挑战信息",
+                    "description": "挑战创建成功",
+                    "value": {
+                      "success": true,
+                      "message": "登录挑战创建成功",
+                      "data": {
+                        "challengeId": "login_challenge_1704067200123",
+                        "challengeMessage": "ABT Platform Wallet Login Challenge\n\n请签名此消息以登录您的ABT Platform账户...",
+                        "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+                        "chainId": 1,
+                        "chainName": "Ethereum",
+                        "timestamp": 1704067200123,
+                        "expiry": 1704067500123,
+                        "userId": 1001
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误或钱包未绑定用户",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "钱包未绑定": {
+                    "summary": "钱包地址未绑定任何用户账户",
+                    "description": "钱包未绑定",
+                    "value": {
+                      "success": false,
+                      "message": "该钱包地址未绑定任何用户账户",
+                      "code": 400
+                    }
+                  },
+                  "参数错误": {
+                    "summary": "钱包地址格式不正确",
+                    "description": "参数错误",
+                    "value": {
+                      "success": false,
+                      "message": "钱包地址格式不正确",
+                      "code": 400
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/wallet/bind/start-2fa": {
       "post": {
         "tags": [
@@ -1486,6 +1793,158 @@
         }
       }
     },
+    "/api/vgau-cashout/files/upload": {
+      "post": {
+        "tags": [
+          "VGAU 提现文件管理"
+        ],
+        "summary": "直接上传交易凭据文件",
+        "description": "直接上传 VGAU 提现申请的交易凭据文件。\n\n## 功能说明\n- 支持图片格式：JPG、JPEG、PNG、GIF、WEBP\n- 文件大小限制：最大 10MB\n- 最多可上传 3 张交易凭据图片\n- 返回临时文件ID，用于提交申请时引用\n\n## 使用流程\n1. 用户选择交易凭据图片文件\n2. 调用此接口上传文件\n3. 获取临时文件ID\n4. 在提交申请时使用临时文件ID\n\n## 文件要求\n- 交易凭据应包含：转账金额、转账时间、交易哈希等信息\n- 图片清晰可读，包含完整的交易信息\n- 建议使用钱包APP的交易记录截图\n\n## 安全机制\n- 使用临时文件ID保护真实文件ID\n- 临时文件ID与用户会话绑定\n- 文件仅在用户会话内有效\n",
+        "operationId": "directUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "上传成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutDirectUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "文件格式或大小不符合要求",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutDirectUploadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutDirectUploadResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutDirectUploadResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutDirectUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vgau-cashout/apply": {
+      "post": {
+        "tags": [
+          "VGAU 实物黄金提现"
+        ],
+        "summary": "提交提现申请",
+        "description": "提交 VGAU 实物黄金提现申请。\n\n## 功能说明\n- 用户填写转账信息和上传交易凭据\n- 系统记录用户当前绑定的钱包地址\n- 申请提交后进入待审核状态\n- 提交后用户无法查询申请状态\n\n## 前置条件\n- 用户必须已绑定钱包地址\n- 用户已将 VGAU 转到官方接收地址\n- 已上传交易凭据图片（1-3张）\n\n## 申请流程\n1. 获取官方接收地址\n2. 转账 VGAU 到接收地址\n3. 上传交易凭据图片\n4. 填写申请信息并提交\n\n## 状态说明\n- 待审核：申请已提交，等待管理员审核\n- 待发货：审核通过，等待发货\n- 已拒绝：申请被拒绝\n- 已发货：实物黄金已发货\n",
+        "operationId": "submitApplication",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashoutApplicationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "申请提交成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutApplicationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutApplicationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutApplicationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseCashoutApplicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/user/change-password": {
       "post": {
         "tags": [
@@ -1519,8 +1978,7 @@
                     "value": {
                       "success": true,
                       "message": "密码修改成功！",
-                      "data": null,
-                      "timestamp": "2024-01-15T10:30:00"
+                      "data": null
                     }
                   }
                 }
@@ -2625,7 +3083,7 @@
         ],
         "summary": "直接上传 KYC 文件",
         "description": "直接上传文件到服务器，适用于小文件和内网环境\n\n## 功能说明\n- 文件直接上传到服务器存储\n- 立即返回临时文件ID\n- 自动验证文件大小和格式\n- 与用户Session绑定，有效期2小时\n\n## 上传方式\n```\nContent-Type: multipart/form-data\n\nfile: [文件内容]\n```\n\n## 文件限制\n- 支持图片格式：JPEG、PNG\n- 支持文档格式：PDF\n- 最大文件大小：根据系统配置动态确定\n- 自动MIME类型检测和验证\n\n## 权限要求\n- 用户必须已登录\n- KYC状态必须为未认证或已拒绝\n\n## 使用说明\n- 上传成功后获得临时文件ID\n- 可通过预览接口查看上传的文件\n- 在KYC申请中使用临时文件ID关联文件\n",
-        "operationId": "directUpload",
+        "operationId": "directUpload_1",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -2763,7 +3221,7 @@
         ],
         "summary": "提交 KYC 申请",
         "description": "提交完整的 KYC 身份认证申请\n\n## 功能说明\n- 一次性提交包含个人信息和文件的完整KYC申请\n- 系统将验证所有必填信息和文件的完整性\n- 提交成功后会自动清理临时文件映射\n- 申请提交后状态变为PENDING，等待管理员审核\n\n## 前置条件\n- 用户必须已登录且具有USER角色权限\n- 用户当前不能有待审核的KYC申请\n- 所有文件必须已通过文件上传接口上传完成\n\n## 文件要求\n- 证件照片文件ID列表（1-3个）\n- 用户单独人像照文件ID（1个）\n- 用户手持证件人像照文件ID（1个）\n- 地址证明文件ID列表（1-3个）\n\n## 注意事项\n- 申请一旦提交不可修改，如需修改请等待拒绝后重新提交\n- 临时文件ID在申请提交后立即失效\n- 系统会对所有输入进行完整性和合规性验证\n",
-        "operationId": "submitApplication",
+        "operationId": "submitApplication_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3199,8 +3657,7 @@
                     "value": {
                       "success": true,
                       "message": "记录点击成功",
-                      "data": null,
-                      "timestamp": "2024-01-15T10:30:00"
+                      "data": null
                     }
                   }
                 }
@@ -3220,8 +3677,7 @@
                     "value": {
                       "success": false,
                       "message": "外链不存在",
-                      "data": null,
-                      "timestamp": "2024-01-15T10:30:00"
+                      "data": null
                     }
                   }
                 }
@@ -4633,6 +5089,74 @@
         }
       }
     },
+    "/api/admin/user-funds/withdraw-fee/config/toggle": {
+      "post": {
+        "tags": [
+          "管理员提现手续费管理"
+        ],
+        "summary": "启用/禁用提现功能",
+        "description": "动态启用或禁用提现功能\n\n## 功能说明\n- 管理员可以临时禁用提现功能（如系统维护）\n- 禁用后用户无法发起新的提现申请\n- 已有的提现申请不受影响\n\n## 使用场景\n- 系统维护期间临时禁用\n- 发现异常时的紧急处理\n- 手续费配置调整期间的保护措施\n",
+        "operationId": "toggleWithdrawEnabled",
+        "parameters": [
+          {
+            "name": "enabled",
+            "in": "query",
+            "description": "是否启用提现功能",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "提现功能已启用",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/user-funds/withdraw-fee/config/reset": {
+      "post": {
+        "tags": [
+          "管理员提现手续费管理"
+        ],
+        "summary": "重置手续费配置",
+        "description": "重置手续费配置到Application Properties中的值\n\n## 功能说明\n- 删除SystemSetting中的动态配置\n- 回退到Application Properties中的配置\n- 重新验证配置完整性\n- 如果Application Properties配置不完整，会禁用提现功能\n\n## 使用场景\n- 动态配置出现问题时的应急处理\n- 恢复到部署时的默认配置\n",
+        "operationId": "resetFeeConfig",
+        "responses": {
+          "200": {
+            "description": "重置成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "手续费配置已重置到Application Properties",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/user-funds/balances/{userId}/freeze": {
       "post": {
         "tags": [
@@ -5793,8 +6317,7 @@
                         "totalConsumed": "110.300",
                         "statusDescription": "当前积分: 100.000",
                         "updatedAt": "2024-01-20T15:45:00"
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      }
                     }
                   }
                 }
@@ -5810,8 +6333,7 @@
                     "description": "错误示例",
                     "value": {
                       "success": false,
-                      "message": "积分数量不能为负数",
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      "message": "积分数量不能为负数"
                     }
                   }
                 }
@@ -6111,8 +6633,7 @@
                     "value": {
                       "success": true,
                       "message": "KYC 已吊销",
-                      "data": null,
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      "data": null
                     }
                   }
                 }
@@ -6225,8 +6746,7 @@
                     "value": {
                       "success": true,
                       "message": "审核完成",
-                      "data": null,
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      "data": null
                     }
                   }
                 }
@@ -6580,8 +7100,7 @@
                         "remark": "平台服务使用条款",
                         "createTime": "2024-01-15T11:00:00",
                         "updateTime": "2024-01-15T11:00:00"
-                      },
-                      "timestamp": "2024-01-15T11:00:00"
+                      }
                     }
                   }
                 }
@@ -6601,8 +7120,7 @@
                     "value": {
                       "success": false,
                       "message": "页面ID已存在: terms-of-service",
-                      "data": null,
-                      "timestamp": "2024-01-15T11:00:00"
+                      "data": null
                     }
                   },
                   "参数验证失败": {
@@ -6610,8 +7128,7 @@
                     "value": {
                       "success": false,
                       "message": "页面ID格式不正确，只能包含小写字母、数字和连字符，且不能以连字符开头或结尾",
-                      "data": null,
-                      "timestamp": "2024-01-15T11:00:00"
+                      "data": null
                     }
                   }
                 }
@@ -6631,8 +7148,7 @@
                     "value": {
                       "success": false,
                       "message": "权限不足，需要ADMIN角色",
-                      "data": null,
-                      "timestamp": "2024-01-15T11:00:00"
+                      "data": null
                     }
                   }
                 }
@@ -6697,6 +7213,176 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonApiResponseExternalLinkDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/vgau-cashout/applications/{applicationId}/ship": {
+      "post": {
+        "tags": [
+          "VGAU 提现管理（管理员）"
+        ],
+        "summary": "发货",
+        "description": "处理 VGAU 提现申请的发货操作。\n\n## 功能说明\n- 只能对\"待发货\"状态的申请进行发货\n- 发货后状态变为\"已发货\"\n- 系统会发送发货邮件通知用户\n- 邮件包含发货凭据信息\n\n## 发货流程\n1. 管理员准备实物黄金并安排发货\n2. 获取发货凭据（如快递单号等）\n3. 在系统中提交发货凭据\n4. 系统更新申请状态并发送邮件通知\n\n## 邮件通知\n- 自动发送发货通知邮件给用户\n- 邮件包含申请信息和发货凭据\n- 用户可根据发货凭据跟踪物流状态\n\n## 发货凭据格式建议\n- 快递公司和单号：顺丰快递 SF1234567890\n- 发货地址信息\n- 预计到达时间\n- 其他相关信息\n",
+        "operationId": "shipApplication",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "申请ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShippingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "发货成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误或申请状态不正确",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "申请不存在",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/vgau-cashout/applications/{applicationId}/review": {
+      "post": {
+        "tags": [
+          "VGAU 提现管理（管理员）"
+        ],
+        "summary": "审核提现申请",
+        "description": "审核 VGAU 提现申请，支持通过或拒绝。\n\n## 功能说明\n- 只能审核\"待审核\"状态的申请\n- 审核通过后状态变为\"待发货\"\n- 审核拒绝后状态变为\"已拒绝\"\n- 系统会发送邮件通知用户审核结果\n\n## 审核流程\n1. 管理员查看申请详情和交易凭据\n2. 验证转账信息的真实性\n3. 填写审核意见并提交审核结果\n4. 系统更新申请状态并发送邮件通知\n\n## 邮件通知\n- 审核通过：发送通过通知邮件\n- 审核拒绝：发送拒绝通知邮件，包含拒绝原因\n",
+        "operationId": "reviewApplication_1",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "申请ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewApplicationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "审核成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误或申请状态不正确",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "申请不存在",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVoid"
                 }
               }
             }
@@ -7685,6 +8371,48 @@
                       "code": 401
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vgau-cashout/address": {
+      "get": {
+        "tags": [
+          "VGAU 实物黄金提现"
+        ],
+        "summary": "获取 VGAU 接收地址",
+        "description": "获取用户转账 VGAU 的官方接收地址。\n\n## 功能说明\n- 返回管理员配置的 VGAU 接收地址\n- 用户需要将 VGAU 转到此地址\n- 地址存储在系统设置中，可由管理员修改\n\n## 使用流程\n1. 调用此接口获取接收地址\n2. 使用绑定的钱包转账 VGAU 到此地址\n3. 保留转账凭据\n4. 提交提现申请\n",
+        "operationId": "getVgauAddress",
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVgauAddressResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVgauAddressResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseVgauAddressResponse"
                 }
               }
             }
@@ -11194,6 +11922,86 @@
         }
       }
     },
+    "/api/debug/kyc/debug-status": {
+      "get": {
+        "tags": [
+          "kyc-query-debug-controller"
+        ],
+        "operationId": "debugStatus",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/debug/kyc/debug-page": {
+      "get": {
+        "tags": [
+          "kyc-query-debug-controller"
+        ],
+        "operationId": "debugPage",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/content/pages": {
       "get": {
         "tags": [
@@ -11229,8 +12037,7 @@
                           "content": "\u003Ch1\u003E隐私政策\u003C/h1\u003E\u003Cp\u003E我们重视您的隐私...\u003C/p\u003E",
                           "updateTime": "2024-01-14T15:20:00"
                         }
-                      ],
-                      "timestamp": "2024-01-15T10:30:00"
+                      ]
                     }
                   }
                 }
@@ -11279,8 +12086,7 @@
                         "title": "用户协议",
                         "content": "\u003Ch1\u003E用户协议\u003C/h1\u003E\u003Cp\u003E欢迎使用我们的服务，请仔细阅读以下条款...\u003C/p\u003E",
                         "updateTime": "2024-01-15T10:30:00"
-                      },
-                      "timestamp": "2024-01-15T10:30:00"
+                      }
                     }
                   }
                 }
@@ -11300,8 +12106,7 @@
                     "value": {
                       "success": false,
                       "message": "页面不存在或未启用",
-                      "data": null,
-                      "timestamp": "2024-01-15T10:30:00"
+                      "data": null
                     }
                   }
                 }
@@ -11354,8 +12159,7 @@
                           "imageUrl": null,
                           "sortOrder": 1
                         }
-                      ],
-                      "timestamp": "2024-01-15T10:30:00"
+                      ]
                     }
                   }
                 }
@@ -11422,8 +12226,7 @@
                           "imageUrl": null,
                           "sortOrder": 1
                         }
-                      ],
-                      "timestamp": "2024-01-15T10:30:00"
+                      ]
                     }
                   }
                 }
@@ -11488,8 +12291,7 @@
                           "imageUrl": "https://www.example.com/product-banner.jpg",
                           "sortOrder": 2
                         }
-                      ],
-                      "timestamp": "2024-01-15T10:30:00"
+                      ]
                     }
                   }
                 }
@@ -11526,8 +12328,7 @@
                         "quick-access",
                         "partnership",
                         "social-media"
-                      ],
-                      "timestamp": "2024-01-15T10:30:00"
+                      ]
                     }
                   }
                 }
@@ -11949,7 +12750,7 @@
           "管理员钱包管理"
         ],
         "summary": "获取指定用户的钱包列表",
-        "description": "管理员查看指定用户的所有钱包",
+        "description": "管理员查看指定用户的所有钱包，包含钱包地址、链类型、状态等完整信息",
         "operationId": "getUserWallets",
         "parameters": [
           {
@@ -11960,16 +12761,84 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 456
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "查询成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseListUserWallet"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "获取钱包列表成功",
+                  "data": [
+                    {
+                      "id": 123,
+                      "userId": 456,
+                      "walletAddress": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+                      "chainType": 1,
+                      "chainName": "Ethereum",
+                      "displayName": "Ethereum",
+                      "remark": "我的ETH钱包",
+                      "status": 1,
+                      "shortAddress": "0x71C7...976F",
+                      "testnet": false,
+                      "mainnet": true,
+                      "createdTime": "2023-09-15T08:30:45",
+                      "updatedTime": "2023-09-15T08:30:45"
+                    },
+                    {
+                      "id": 124,
+                      "userId": 456,
+                      "walletAddress": "0x5B38Da6a701c568545dCfcB03FcB875f56beddC4",
+                      "chainType": 56,
+                      "chainName": "Binance Smart Chain",
+                      "displayName": "Binance Smart Chain",
+                      "remark": "BSC主网钱包",
+                      "status": 1,
+                      "shortAddress": "0x5B38...dC4",
+                      "testnet": false,
+                      "mainnet": true,
+                      "createdTime": "2023-09-15T10:15:30",
+                      "updatedTime": "2023-09-15T10:15:30"
+                    }
+                  ],
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "用户ID不能为空",
+                  "code": 400
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "用户不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "用户不存在",
+                  "code": 404
                 }
               }
             }
@@ -11983,7 +12852,7 @@
           "管理员钱包管理"
         ],
         "summary": "获取用户在指定链上的钱包",
-        "description": "管理员查看用户在指定区块链网络上的钱包列表",
+        "description": "管理员查看用户在指定区块链网络上的钱包列表，过滤用户在特定网络的钱包",
         "operationId": "getUserWalletsByChain",
         "parameters": [
           {
@@ -11994,7 +12863,8 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 456
           },
           {
             "name": "chainId",
@@ -12002,18 +12872,72 @@
             "description": "链ID",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "string",
+              "description": "支持的链ID: 1(ETH), 56(BSC), 137(Polygon), 42161(Arbitrum), 10(Optimism)等"
+            },
+            "example": 1
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "查询成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseListUserWallet"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "获取钱包列表成功",
+                  "data": [
+                    {
+                      "id": 123,
+                      "userId": 456,
+                      "walletAddress": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+                      "chainType": 1,
+                      "chainName": "Ethereum",
+                      "displayName": "Ethereum",
+                      "remark": "我的ETH钱包",
+                      "status": 1,
+                      "shortAddress": "0x71C7...976F",
+                      "testnet": false,
+                      "mainnet": true,
+                      "createdTime": "2023-09-15T08:30:45",
+                      "updatedTime": "2023-09-15T08:30:45"
+                    }
+                  ],
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "链类型不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "不支持的链类型: 999",
+                  "code": 400
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "用户不存在或无钱包",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "获取钱包列表成功",
+                  "data": [],
+                  "code": 0
                 }
               }
             }
@@ -12027,7 +12951,7 @@
           "管理员钱包管理"
         ],
         "summary": "获取用户钱包统计",
-        "description": "获取指定用户的钱包统计信息",
+        "description": "获取指定用户的钱包数量统计信息，包括所有链上的钱包总数",
         "operationId": "getUserWalletCount",
         "parameters": [
           {
@@ -12038,16 +12962,38 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 456
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "统计成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseInteger"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "统计完成",
+                  "data": 3,
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "用户ID不能为空",
+                  "code": 400
                 }
               }
             }
@@ -12061,7 +13007,7 @@
           "管理员钱包管理"
         ],
         "summary": "获取链上钱包统计",
-        "description": "获取指定链上的钱包总数",
+        "description": "获取指定区块链网络上的钱包总数，用于监控各链上的钱包数量分布",
         "operationId": "getChainWalletCount",
         "parameters": [
           {
@@ -12070,18 +13016,40 @@
             "description": "链ID",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "string",
+              "description": "支持的链ID: 1(ETH), 56(BSC), 137(Polygon), 42161(Arbitrum), 10(Optimism)等"
+            },
+            "example": 1
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "统计成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseInteger"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "统计完成",
+                  "data": 125,
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "链类型不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "不支持的链类型: 999",
+                  "code": 400
                 }
               }
             }
@@ -12095,7 +13063,7 @@
           "管理员钱包管理"
         ],
         "summary": "获取指定链上的所有钱包",
-        "description": "管理员查看指定区块链网络上的所有钱包",
+        "description": "管理员查看指定区块链网络上的所有钱包，包含钱包地址、用户ID、状态等信息",
         "operationId": "getWalletsByChain",
         "parameters": [
           {
@@ -12104,18 +13072,71 @@
             "description": "链ID",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "string",
+              "description": "支持的链ID: 1(ETH), 56(BSC), 137(Polygon), 42161(Arbitrum), 10(Optimism)等"
+            },
+            "example": 1
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "查询成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseListUserWallet"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "获取钱包列表成功",
+                  "data": [
+                    {
+                      "id": 123,
+                      "userId": 456,
+                      "walletAddress": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+                      "chainType": 1,
+                      "chainName": "Ethereum",
+                      "displayName": "Ethereum",
+                      "remark": "我的ETH钱包",
+                      "status": 1,
+                      "shortAddress": "0x71C7...976F",
+                      "testnet": false,
+                      "mainnet": true,
+                      "createdTime": "2023-09-15T08:30:45",
+                      "updatedTime": "2023-09-15T08:30:45"
+                    },
+                    {
+                      "id": 125,
+                      "userId": 457,
+                      "walletAddress": "0xAb8483F64d9C6d1EcF9b849Ae677dD3315835cb2",
+                      "chainType": 1,
+                      "chainName": "Ethereum",
+                      "displayName": "Ethereum",
+                      "remark": "ETH主钱包",
+                      "status": 1,
+                      "shortAddress": "0xAb84...cb2",
+                      "testnet": false,
+                      "mainnet": true,
+                      "createdTime": "2023-09-16T14:20:10",
+                      "updatedTime": "2023-09-16T14:20:10"
+                    }
+                  ],
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "链类型不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "不支持的链类型: 999",
+                  "code": 400
                 }
               }
             }
@@ -12129,7 +13150,7 @@
           "管理员钱包管理"
         ],
         "summary": "根据地址查询钱包信息",
-        "description": "管理员根据钱包地址和链类型查询钱包信息",
+        "description": "管理员根据钱包地址和链类型查询钱包信息，地址需要是格式正确的区块链钱包地址",
         "operationId": "getWalletByAddress",
         "parameters": [
           {
@@ -12139,7 +13160,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
           },
           {
             "name": "chainId",
@@ -12147,18 +13169,69 @@
             "description": "链ID",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "string",
+              "description": "支持的链ID: 1(ETH), 56(BSC), 137(Polygon), 42161(Arbitrum), 10(Optimism)等"
+            },
+            "example": 1
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "查询成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseUserWallet"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "查询成功",
+                  "data": {
+                    "id": 123,
+                    "userId": 456,
+                    "walletAddress": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+                    "chainType": 1,
+                    "chainName": "Ethereum",
+                    "displayName": "Ethereum",
+                    "remark": "我的ETH钱包",
+                    "status": 1,
+                    "shortAddress": "0x71C7...976F",
+                    "testnet": false,
+                    "mainnet": true,
+                    "createdTime": "2023-09-15T08:30:45",
+                    "updatedTime": "2023-09-15T08:30:45"
+                  },
+                  "code": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "链类型不存在或地址格式错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "不支持的链类型: 999",
+                  "code": 400
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "钱包不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "钱包不存在",
+                  "code": 404
                 }
               }
             }
@@ -13214,6 +14287,34 @@
                       "totalCount": 678
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/user-funds/withdraw-fee/config/status": {
+      "get": {
+        "tags": [
+          "管理员提现手续费管理"
+        ],
+        "summary": "检查提现功能状态",
+        "description": "查询当前提现功能的启用状态",
+        "operationId": "getWithdrawStatus_1",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "查询提现功能状态成功",
+                  "data": {
+                    "enabled": true,
+                    "configComplete": true,
+                    "message": "提现功能正常"
+                  }
                 }
               }
             }
@@ -14576,8 +15677,7 @@
                         "statusDescription": "当前积分: 125.500",
                         "createdAt": "2024-01-15T10:30:00",
                         "updatedAt": "2024-01-20T15:45:00"
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      }
                     }
                   }
                 }
@@ -14613,8 +15713,7 @@
                     "description": "用户不存在",
                     "value": {
                       "success": false,
-                      "message": "用户不存在",
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      "message": "用户不存在"
                     }
                   }
                 }
@@ -14733,8 +15832,7 @@
                             "createdAt": "2024-01-20T08:30:00"
                           }
                         ]
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      }
                     }
                   }
                 }
@@ -14835,8 +15933,7 @@
                         "totalEarnedPoints": "200000.300",
                         "totalConsumedPoints": "74999.800",
                         "avgCurrentPoints": 100.0004
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      }
                     }
                   }
                 }
@@ -15110,8 +16207,7 @@
                           "totalConsumed": "51.250",
                           "statusDescription": "当前积分: 198.750"
                         }
-                      ],
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      ]
                     }
                   }
                 }
@@ -15517,29 +16613,91 @@
         }
       }
     },
-    "/api/admin/kyc/users/{userId}/applications": {
+    "/api/admin/kyc/user/{userId}/applications": {
       "get": {
         "tags": [
           "管理员 KYC 管理"
         ],
         "summary": "获取用户 KYC 申请历史",
-        "description": "获取指定用户的所有 KYC 申请历史记录",
+        "description": "获取指定用户的所有 KYC 申请历史记录，用于管理员查看用户的完整申请轨迹\n\n## 功能说明\n- 按时间倒序显示用户所有的 KYC 申请记录\n- 包含已完成和未完成的申请状态\n- 显示每个申请的详细时间线和审核信息\n- 帮助管理员了解用户的申请行为模式\n\n## 使用场景\n- **用户咨询**: 用户对申请状态有疑问时查看\n- **重复申请**: 检查用户是否存在多次申请的情况\n- **风险评估**: 分析用户申请行为是否正常\n- **审核决策**: 基于历史记录做出审核判断\n\n## 返回内容\n- **申请基本信息**: ID、状态、申请时间\n- **审核信息**: 审核时间、审核人、审核结果\n- **文档信息**: 证件类型、国籍等关键信息\n- **历史状态**: 所有状态变更的完整记录\n\n## 数据安全\n- 返回脱敏后的用户信息\n- 包含管理员可见的所有字段\n- 严格的权限控制确保数据安全\n",
         "operationId": "getUserApplications",
         "parameters": [
           {
             "name": "userId",
             "in": "path",
-            "description": "用户ID",
+            "description": "用户ID - 要查询申请历史的用户唯一标识",
             "required": true,
             "schema": {
               "type": "integer",
-              "format": "int64"
-            }
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 1001
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "用户无申请记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "无申请记录示例": {
+                    "description": "无申请记录示例",
+                    "value": {
+                      "success": true,
+                      "message": "获取用户申请历史成功",
+                      "data": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "用户不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "用户不存在示例": {
+                    "description": "用户不存在示例",
+                    "value": {
+                      "success": false,
+                      "message": "用户不存在",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "管理员未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseListKycApplicationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足，需要ADMIN角色",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseListKycApplicationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
             "content": {
               "*/*": {
                 "schema": {
@@ -15769,25 +16927,25 @@
                             "id": 12345,
                             "userId": 1001,
                             "username": "user001",
-                            "realName": "张三",
+                            "realName": "张*",
                             "status": "PENDING",
-                            "statusDescription": "待审核",
                             "nationality": "CN",
-                            "submittedAt": "2024-01-20T10:30:00",
-                            "reviewedAt": null,
-                            "reviewerName": null
+                            "documentType": "ID_CARD",
+                            "createTime": "2024-01-20T10:30:00",
+                            "reviewTime": null,
+                            "reviewedBy": null
                           },
                           {
                             "id": 12344,
                             "userId": 1002,
                             "username": "user002",
-                            "realName": "李四",
+                            "realName": "李*",
                             "status": "APPROVED",
-                            "statusDescription": "已通过",
                             "nationality": "CN",
-                            "submittedAt": "2024-01-19T14:20:00",
-                            "reviewedAt": "2024-01-19T16:45:00",
-                            "reviewerName": "admin001"
+                            "documentType": "PASSPORT",
+                            "createTime": "2024-01-19T14:20:00",
+                            "reviewTime": "2024-01-19T16:45:00",
+                            "reviewedBy": 2001
                           }
                         ],
                         "pageable": {
@@ -15798,8 +16956,7 @@
                         "totalPages": 8,
                         "first": true,
                         "last": false
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      }
                     }
                   }
                 }
@@ -15899,13 +17056,11 @@
                           "550e8400-e29b-41d4-a716-446655440004"
                         ],
                         "status": "PENDING",
-                        "statusDescription": "待审核",
-                        "submittedAt": "2024-01-20T10:30:00",
-                        "reviewedAt": null,
-                        "reviewerName": null,
-                        "reviewNotes": null
-                      },
-                      "timestamp": "2024-01-20T15:45:30.123"
+                        "createTime": "2024-01-20T10:30:00",
+                        "reviewTime": null,
+                        "reviewerUsername": null,
+                        "reviewComment": null
+                      }
                     }
                   }
                 }
@@ -15925,8 +17080,7 @@
                     "value": {
                       "success": false,
                       "message": "申请不存在",
-                      "data": null,
-                      "timestamp": "2024-01-20T15:45:30.123"
+                      "data": null
                     }
                   }
                 }
@@ -16621,6 +17775,166 @@
         }
       }
     },
+    "/admin/vgau-cashout/applications": {
+      "get": {
+        "tags": [
+          "VGAU 提现管理（管理员）"
+        ],
+        "summary": "分页查询提现申请列表",
+        "description": "分页查询 VGAU 提现申请列表，支持按状态和用户ID筛选。\n\n## 功能说明\n- 支持分页查询\n- 可按申请状态筛选\n- 可按用户ID筛选\n- 按申请时间倒序排列\n\n## 查询参数\n- pageNum: 页码（从1开始）\n- pageSize: 每页大小\n- status: 申请状态（可选）\n- userId: 用户ID（可选）\n\n## 申请状态说明\n- PENDING_REVIEW: 待审核\n- PENDING_SHIPPING: 待发货\n- REJECTED: 已拒绝\n- SHIPPED: 已发货\n",
+        "operationId": "getApplicationList",
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码（从1开始）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页大小",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "申请状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_REVIEW",
+                "PENDING_SHIPPING",
+                "REJECTED",
+                "SHIPPED"
+              ]
+            },
+            "example": "PENDING_REVIEW"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseIPageAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseIPageAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseIPageAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/vgau-cashout/applications/{applicationId}": {
+      "get": {
+        "tags": [
+          "VGAU 提现管理（管理员）"
+        ],
+        "summary": "获取提现申请详情",
+        "description": "获取指定 VGAU 提现申请的详细信息。\n\n## 功能说明\n- 显示申请的所有详细信息\n- 包含用户信息、转账信息、审核信息、发货信息\n- 包含交易凭据文件ID列表\n\n## 返回信息\n- 基本申请信息：用户ID、钱包地址、VGAU数量、转账日期\n- 状态信息：当前状态、申请时间、更新时间\n- 审核信息：审核人员、审核时间、审核备注\n- 发货信息：发货人员、发货时间、发货凭据\n- 文件信息：交易凭据文件ID列表\n",
+        "operationId": "getApplicationDetail_1",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "申请ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户未登录",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "申请不存在",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseAdminCashoutApplicationDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/system-settings": {
       "get": {
         "tags": [
@@ -17236,7 +18550,7 @@
           "管理员钱包管理"
         ],
         "summary": "管理员删除钱包",
-        "description": "管理员强制删除指定钱包",
+        "description": "管理员强制删除指定钱包，请谨慎操作，删除后无法恢复，会解除用户与钱包的绑定关系",
         "operationId": "deleteWallet",
         "parameters": [
           {
@@ -17247,16 +18561,52 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 123
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "删除成功",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseVoid"
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "钱包删除成功",
+                  "code": 0
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "钱包不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "钱包删除失败",
+                  "code": 404
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "钱包有关联的交易无法删除",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "example": {
+                  "success": false,
+                  "message": "钱包删除失败，该钱包存在关联交易",
+                  "code": 403
                 }
               }
             }
@@ -17370,31 +18720,6 @@
           }
         }
       },
-      "CommonApiResponseVoid": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
-          }
-        }
-      },
       "CommonApiResponseString": {
         "type": "object",
         "description": "统一API响应结构",
@@ -17446,6 +18771,38 @@
         "required": [
           "nickname",
           "userId"
+        ]
+      },
+      "WithdrawFeeUpdateDto": {
+        "type": "object",
+        "description": "手续费配置更新信息",
+        "properties": {
+          "usdtFee": {
+            "type": "number",
+            "description": "USDT提现手续费（显示单位）",
+            "example": 5,
+            "minimum": 0
+          },
+          "vgauFee": {
+            "type": "number",
+            "description": "VGAU提现手续费（显示单位，暂时保留）",
+            "example": 0,
+            "minimum": 0
+          },
+          "deductFromAmount": {
+            "type": "boolean",
+            "description": "手续费是否从提现金额中扣除",
+            "example": true
+          },
+          "updateReason": {
+            "type": "string",
+            "description": "更新原因",
+            "example": "调整市场手续费标准"
+          }
+        },
+        "required": [
+          "deductFromAmount",
+          "usdtFee"
         ]
       },
       "UpdateProductRequest": {
@@ -17854,6 +19211,82 @@
           }
         }
       },
+      "CommonApiResponseVoid": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "WalletLoginConfirmRequest": {
+        "type": "object",
+        "description": "钱包登录确认请求",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "description": "挑战ID",
+            "example": "login_challenge_1234567890",
+            "minLength": 1
+          },
+          "signature": {
+            "type": "string",
+            "description": "钱包签名",
+            "example": "0x1234...",
+            "minLength": 1
+          },
+          "signerAddress": {
+            "type": "string",
+            "description": "签名者地址",
+            "example": "0x1234567890abcdef1234567890abcdef12345678",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "challengeId",
+          "signature",
+          "signerAddress"
+        ]
+      },
+      "WalletLoginChallengeRequest": {
+        "type": "object",
+        "description": "钱包登录挑战请求",
+        "properties": {
+          "walletAddress": {
+            "type": "string",
+            "description": "钱包地址",
+            "example": "0x1234567890abcdef1234567890abcdef12345678",
+            "minLength": 1
+          },
+          "chainId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "链ID",
+            "example": 1
+          }
+        },
+        "required": [
+          "chainId",
+          "walletAddress"
+        ]
+      },
       "WalletBindingConfirmRequest": {
         "type": "object",
         "description": "钱包绑定确认请求",
@@ -17914,6 +19347,172 @@
           "chainId",
           "walletAddress"
         ]
+      },
+      "CashoutDirectUploadResponse": {
+        "type": "object",
+        "description": "VGAU 提现文件直接上传响应",
+        "properties": {
+          "tempFileId": {
+            "type": "string",
+            "description": "临时文件ID",
+            "example": "cashout_temp_123456-789012-345678"
+          },
+          "originalName": {
+            "type": "string",
+            "description": "原始文件名",
+            "example": "transaction_proof.jpg"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64",
+            "description": "文件大小（字节）",
+            "example": 1024000
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME类型",
+            "example": "image/jpeg"
+          },
+          "uploadTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "上传时间",
+            "example": "2024-01-15T10:30:00"
+          },
+          "status": {
+            "type": "string",
+            "description": "上传状态",
+            "example": "UPLOADED"
+          }
+        }
+      },
+      "CommonApiResponseCashoutDirectUploadResponse": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CashoutDirectUploadResponse",
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "CashoutApplicationRequest": {
+        "type": "object",
+        "description": "提现申请请求",
+        "properties": {
+          "vgauAmount": {
+            "type": "integer",
+            "description": "VGAU 数量（最小单位）",
+            "example": 1e+18
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date",
+            "description": "转账日期",
+            "example": "2024-01-15"
+          },
+          "transactionProofTempFileIds": {
+            "type": "array",
+            "description": "交易凭据临时文件ID列表（最多3张图片）",
+            "example": [
+              "cashout_temp_123456",
+              "cashout_temp_789012"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 3,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "transactionProofTempFileIds",
+          "transferDate",
+          "vgauAmount"
+        ]
+      },
+      "CashoutApplicationResponse": {
+        "type": "object",
+        "description": "提现申请响应",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "申请ID",
+            "example": 1001
+          },
+          "vgauAmount": {
+            "type": "integer",
+            "description": "VGAU 数量（最小单位）",
+            "example": 1e+18
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date",
+            "description": "转账日期",
+            "example": "2024-01-15"
+          },
+          "status": {
+            "type": "string",
+            "description": "申请状态",
+            "enum": [
+              "PENDING_REVIEW",
+              "PENDING_SHIPPING",
+              "REJECTED",
+              "SHIPPED"
+            ],
+            "example": "PENDING_REVIEW"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "申请时间",
+            "example": "2024-01-15T10:30:00"
+          }
+        }
+      },
+      "CommonApiResponseCashoutApplicationResponse": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CashoutApplicationResponse",
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
       },
       "ChangePasswordRequest": {
         "type": "object",
@@ -18452,10 +20051,10 @@
           "additionalCollateralAmountInStandardUnit": {
             "type": "number"
           },
-          "newTotalCollateralAmountInStandardUnit": {
+          "previousCollateralAmountInStandardUnit": {
             "type": "number"
           },
-          "previousCollateralAmountInStandardUnit": {
+          "newTotalCollateralAmountInStandardUnit": {
             "type": "number"
           }
         }
@@ -18554,19 +20153,19 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "fileExtension": {
-            "type": "string"
-          },
           "validMimeTypeForFileType": {
-            "type": "boolean"
-          },
-          "validFileSizeForFileType": {
             "type": "boolean"
           },
           "extensionMatchesMimeType": {
             "type": "boolean"
           },
+          "validFileSizeForFileType": {
+            "type": "boolean"
+          },
           "formattedFileSize": {
+            "type": "string"
+          },
+          "fileExtension": {
             "type": "string"
           }
         },
@@ -18769,9 +20368,6 @@
           "validationError": {
             "type": "string"
           },
-          "usingMultipleFileMode": {
-            "type": "boolean"
-          },
           "allFileIds": {
             "type": "array",
             "items": {
@@ -18779,6 +20375,9 @@
             }
           },
           "otherDocumentDescriptionRequired": {
+            "type": "boolean"
+          },
+          "usingMultipleFileMode": {
             "type": "boolean"
           }
         },
@@ -19780,10 +21379,10 @@
           "statusDescription": {
             "type": "string"
           },
-          "rejected": {
+          "approved": {
             "type": "boolean"
           },
-          "approved": {
+          "rejected": {
             "type": "boolean"
           },
           "validReviewStatus": {
@@ -20004,6 +21603,42 @@
           "targetUrl"
         ]
       },
+      "ShippingRequest": {
+        "type": "object",
+        "description": "发货请求",
+        "properties": {
+          "shippingProof": {
+            "type": "string",
+            "description": "发货凭据",
+            "example": "快递单号：SF1234567890，发货地址：北京市朝阳区xxx",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "shippingProof"
+        ]
+      },
+      "ReviewApplicationRequest": {
+        "type": "object",
+        "description": "审核申请请求",
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "description": "审核结果：true-通过，false-拒绝",
+            "example": true
+          },
+          "remarks": {
+            "type": "string",
+            "description": "审核备注",
+            "example": "凭据清晰，金额正确，审核通过",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "approved",
+          "remarks"
+        ]
+      },
       "UpdateStatusRequest": {
         "type": "object",
         "description": "更新状态请求",
@@ -20063,11 +21698,11 @@
       "IPageSavingsInterestDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -20077,14 +21712,14 @@
               "$ref": "#/components/schemas/SavingsInterestDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -20158,11 +21793,11 @@
       "IPageSavingsClaimDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -20172,14 +21807,14 @@
               "$ref": "#/components/schemas/SavingsClaimDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -20201,6 +21836,48 @@
             "type": "string",
             "format": "date-time",
             "description": "领取时间"
+          }
+        }
+      },
+      "CommonApiResponseVgauAddressResponse": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VgauAddressResponse",
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "VgauAddressResponse": {
+        "type": "object",
+        "description": "VGAU 接收地址响应",
+        "properties": {
+          "vgauAddress": {
+            "type": "string",
+            "description": "VGAU 接收地址",
+            "example": "0x1234567890123456789012345678901234567890"
+          },
+          "description": {
+            "type": "string",
+            "description": "地址描述",
+            "example": "官方VGAU收款地址"
           }
         }
       },
@@ -20469,11 +22146,11 @@
       "IPagePointsRecordResponse": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -20483,14 +22160,14 @@
               "$ref": "#/components/schemas/PointsRecordResponse"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -20598,25 +22275,25 @@
             "description": "记录创建时间",
             "example": "2024-01-20T08:30:00"
           },
-          "userOperation": {
-            "type": "boolean"
-          },
-          "adminOperation": {
-            "type": "boolean"
-          },
           "consumeRecord": {
             "type": "boolean"
           },
           "earnRecord": {
             "type": "boolean"
           },
+          "userOperation": {
+            "type": "boolean"
+          },
           "systemOperation": {
             "type": "boolean"
           },
-          "operatorTypeClass": {
-            "type": "string"
+          "adminOperation": {
+            "type": "boolean"
           },
           "operationTypeClass": {
+            "type": "string"
+          },
+          "operatorTypeClass": {
             "type": "string"
           }
         }
@@ -20861,11 +22538,11 @@
           "annualRateAsPercentage": {
             "type": "number"
           },
-          "finalStatus": {
-            "type": "boolean"
-          },
           "collateralAmountStandard": {
             "type": "number"
+          },
+          "finalStatus": {
+            "type": "boolean"
           },
           "ltvRatioAsPercentage": {
             "type": "number"
@@ -20947,20 +22624,20 @@
               "$ref": "#/components/schemas/LoanOrderDto"
             }
           },
-          "riskNotice": {
-            "type": "string"
-          },
           "averageLtvRatioAsPercentage": {
             "type": "number"
           },
-          "borrowingExperienceLevel": {
+          "riskNotice": {
             "type": "string"
+          },
+          "maxLtvRatioAsPercentage": {
+            "type": "number"
           },
           "repaymentCompletionRate": {
             "type": "number"
           },
-          "maxLtvRatioAsPercentage": {
-            "type": "number"
+          "borrowingExperienceLevel": {
+            "type": "string"
           }
         }
       },
@@ -20993,11 +22670,11 @@
       "IPageLoanOrderDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -21007,14 +22684,14 @@
               "$ref": "#/components/schemas/LoanOrderDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -21195,162 +22872,6 @@
           }
         }
       },
-      "CommonApiResponseListUserWallet": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "type": "array",
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）",
-            "items": {
-              "$ref": "#/components/schemas/UserWallet"
-            }
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
-          }
-        }
-      },
-      "UserWallet": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "createTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updateTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "userId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "walletAddress": {
-            "type": "string"
-          },
-          "chainType": {
-            "type": "string",
-            "enum": [
-              "1",
-              "56",
-              "137",
-              "42161",
-              "10",
-              "43114",
-              "250",
-              "11155111",
-              "97",
-              "80001"
-            ]
-          },
-          "remark": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "1",
-              "0"
-            ]
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "chainName": {
-            "type": "string"
-          },
-          "chainId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "testnet": {
-            "type": "boolean"
-          },
-          "mainnet": {
-            "type": "boolean"
-          },
-          "fullDisplayInfo": {
-            "type": "string"
-          },
-          "shortAddress": {
-            "type": "string"
-          },
-          "validAddress": {
-            "type": "boolean"
-          }
-        }
-      },
-      "CommonApiResponseInteger": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "type": "integer",
-            "format": "int32",
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
-          }
-        }
-      },
-      "CommonApiResponseUserWallet": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "$ref": "#/components/schemas/UserWallet",
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
-          }
-        }
-      },
       "CommonApiResponseIPageMapStringObject": {
         "type": "object",
         "description": "统一API响应结构",
@@ -21380,11 +22901,11 @@
       "IPageMapStringObject": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -21397,14 +22918,14 @@
               }
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -21438,12 +22959,12 @@
             "maxLength": 100,
             "minLength": 0
           },
+          "processedKeyword": {
+            "type": "string"
+          },
           "offset": {
             "type": "integer",
             "format": "int64"
-          },
-          "processedKeyword": {
-            "type": "string"
           }
         },
         "required": [
@@ -21793,11 +23314,11 @@
       "IPageUserFundsOperationDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -21807,14 +23328,14 @@
               "$ref": "#/components/schemas/UserFundsOperationDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -21847,11 +23368,11 @@
       "IPageUserFundsWithdrawAuditDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -21861,14 +23382,14 @@
               "$ref": "#/components/schemas/UserFundsWithdrawAuditDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -22112,11 +23633,11 @@
       "IPageUserFundsLedgerDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -22126,14 +23647,14 @@
               "$ref": "#/components/schemas/UserFundsLedgerDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -22375,11 +23896,11 @@
       "IPageRequestLog": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -22389,14 +23910,14 @@
               "$ref": "#/components/schemas/RequestLog"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -22878,11 +24399,8 @@
           "statusDescription": {
             "type": "string"
           },
-          "currentCollateralValue": {
+          "annualRateAtCreationAsPercentage": {
             "type": "number"
-          },
-          "riskLevelDescription": {
-            "type": "string"
           },
           "rateModified": {
             "type": "boolean"
@@ -22893,17 +24411,20 @@
           "collateralAmountStandard": {
             "type": "number"
           },
-          "initialLtvRatioAsPercentage": {
+          "currentAnnualRateAsPercentage": {
             "type": "number"
           },
           "currentLtvRatioAsPercentage": {
             "type": "number"
           },
-          "currentAnnualRateAsPercentage": {
+          "initialLtvRatioAsPercentage": {
             "type": "number"
           },
-          "annualRateAtCreationAsPercentage": {
+          "currentCollateralValue": {
             "type": "number"
+          },
+          "riskLevelDescription": {
+            "type": "string"
           }
         }
       },
@@ -22936,11 +24457,11 @@
       "IPageAdminLoanOrderDto": {
         "type": "object",
         "properties": {
-          "size": {
+          "total": {
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "size": {
             "type": "integer",
             "format": "int64"
           },
@@ -22950,14 +24471,14 @@
               "$ref": "#/components/schemas/AdminLoanOrderDto"
             }
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
           "pages": {
             "type": "integer",
             "format": "int64",
             "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -23106,6 +24627,12 @@
             "type": "integer",
             "format": "int32"
           },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
           "size": {
             "type": "integer",
             "format": "int32"
@@ -23122,12 +24649,6 @@
           },
           "sort": {
             "$ref": "#/components/schemas/SortObject"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
           },
           "numberOfElements": {
             "type": "integer",
@@ -23526,6 +25047,184 @@
             "items": {
               "$ref": "#/components/schemas/CategoryStatisticsDto"
             }
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "AdminCashoutApplicationDetailResponse": {
+        "type": "object",
+        "description": "管理端提现申请详情响应",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "申请ID",
+            "example": 1001
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "申请用户ID",
+            "example": 1001
+          },
+          "walletAddress": {
+            "type": "string",
+            "description": "用户钱包地址",
+            "example": "0x1234567890123456789012345678901234567890"
+          },
+          "vgauAmount": {
+            "type": "integer",
+            "description": "VGAU 数量（最小单位）",
+            "example": 1e+18
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date",
+            "description": "转账日期",
+            "example": "2024-01-15"
+          },
+          "status": {
+            "type": "string",
+            "description": "申请状态",
+            "enum": [
+              "PENDING_REVIEW",
+              "PENDING_SHIPPING",
+              "REJECTED",
+              "SHIPPED"
+            ],
+            "example": "PENDING_REVIEW"
+          },
+          "transactionProofFileIds": {
+            "type": "array",
+            "description": "交易凭据文件ID列表",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewRemarks": {
+            "type": "string",
+            "description": "审核备注",
+            "example": "凭据清晰，金额正确"
+          },
+          "reviewerId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "审核人员ID",
+            "example": 2001
+          },
+          "reviewTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "审核时间",
+            "example": "2024-01-15T14:30:00"
+          },
+          "shippingProof": {
+            "type": "string",
+            "description": "发货凭据",
+            "example": "快递单号：SF1234567890"
+          },
+          "shipperId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "发货人员ID",
+            "example": 2002
+          },
+          "shippingTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "发货时间",
+            "example": "2024-01-16T09:15:00"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "申请时间",
+            "example": "2024-01-15T10:30:00"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "更新时间",
+            "example": "2024-01-15T14:30:00"
+          }
+        }
+      },
+      "CommonApiResponseIPageAdminCashoutApplicationDetailResponse": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "$ref": "#/components/schemas/IPageAdminCashoutApplicationDetailResponse",
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "IPageAdminCashoutApplicationDetailResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCashoutApplicationDetailResponse"
+            }
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CommonApiResponseAdminCashoutApplicationDetailResponse": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminCashoutApplicationDetailResponse",
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
           },
           "code": {
             "type": "integer",

@@ -647,7 +647,7 @@
       
       <div class="modal-actions">
         <button class="access-button" @click="handleAccessVGTDAO">
-          Access VGTDAO
+          Return to Settings
         </button>
       </div>
     </div>
@@ -1446,11 +1446,10 @@ const closeSubmitModal = () => {
 
 // 处理访问VGTDAO按钮点击
 const handleAccessVGTDAO = () => {
-  // 这里可以添加跳转到VGTDAO的逻辑
-  console.log('Accessing VGTDAO...')
+  // 返回到用户设置界面
+  console.log('Returning to Account Settings...')
   closeSubmitModal()
-  // 可以添加路由跳转
-  // router.push('/dashboard')
+  router.push('/account-settings')
 }
 
 // 触发证件文件上传
