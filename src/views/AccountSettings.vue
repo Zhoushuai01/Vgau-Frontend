@@ -263,6 +263,7 @@
           <!-- Bind Wallet 标签内容 -->
           <div v-if="activeTab === 'wallet'" class="tab-content">
             <div class="form-section">
+              <!-- 当前钱包地址显示 -->
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
@@ -273,32 +274,58 @@
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.walletAddress"
-                      placeholder="0x..."
+                      placeholder="No wallet bound yet"
                       readonly
                     >
                   </div>
                 </div>
               </div>
               
+              <!-- 钱包绑定说明 -->
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="wallet-info">
+                    <p v-if="!userInfo.walletAddress" class="info-text">
+                      Bind your wallet to enable secure transactions and manage your VGAU tokens.
+                    </p>
+                    <p v-if="!userInfo.walletAddress" class="info-text">
+                      The binding process includes 2FA verification and wallet signature confirmation.
+                    </p>
+                    <p v-else class="info-text">
+                      Your wallet is already bound to this account. Wallet binding is permanent and cannot be changed.
+                    </p>
+                    <p v-else class="info-text">
+                      You can use this wallet for all transactions and token management on the platform.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 绑定按钮 -->
               <div class="form-row">
                 <div class="form-group">
                   <div class="bind-button-container">
                     <button 
+                      v-if="!userInfo.walletAddress"
                       class="bind-button"
                       @click="bindWallet"
                       :disabled="isBindingWallet"
                     >
                       <span class="button-text">
-                        {{ isBindingWallet ? 'Binding...' : 'Bind' }}
+                        {{ isBindingWallet ? 'Binding...' : 'Bind Wallet' }}
                       </span>
                     </button>
+                    <div v-else class="wallet-bound-status">
+                      <div class="bound-status-icon">✓</div>
+                      <span class="bound-status-text">Wallet Already Bound</span>
+                    </div>
                   </div>
                 </div>
               </div>
               
-              <!-- 钱包更改成功消息 -->
+              <!-- 钱包绑定成功消息 -->
               <div v-if="showWalletSuccessMessage" class="success-message">
-                Wallet address changed successfully!
+                Wallet bound successfully! This binding is permanent and cannot be changed.
               </div>
             </div>
           </div>
@@ -453,6 +480,7 @@ import BottomNavbar from '../components/BottomNavbar.vue'
 import { useScrollMemory } from '../utils/scrollMemory'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
+import constants from '../constants.js'
 
 // 使用滚动记忆功能
 useScrollMemory('account-settings')
@@ -596,73 +624,214 @@ const saveSettings = async () => {
 
 // 绑定钱包
 const bindWallet = async () => {
+  // 检查是否已经绑定钱包
+  if (userInfo.value.walletAddress) {
+    alert('Wallet is already bound to this account. Wallet binding is permanent and cannot be changed.')
+    return
+  }
+  
   isBindingWallet.value = true
   
   try {
+    console.log('🔗 开始钱包绑定流程...')
+    
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
     
-    // 发送绑定钱包请求
-    const response = await ApiClient.post('/api/user/bind-wallet')
+    // 步骤1: 启动2FA认证会话
+    console.log('📱 启动钱包绑定2FA认证会话...')
     
-    // 处理成功响应
-    if (response.data && response.data.success) {
-      // 钱包绑定成功
-      showWalletSuccessMessage.value = true
-      
-      // 更新本地钱包地址（如果后端返回了新的钱包地址）
-      if (response.data.data && response.data.data.walletAddress) {
-        userInfo.value.walletAddress = response.data.data.walletAddress
-        // 保存钱包地址到localStorage
-        localStorage.setItem('userWalletAddress', response.data.data.walletAddress)
-      }
-      
-      // 3秒后隐藏成功消息
-      if (walletSuccessTimeout) {
-        clearTimeout(walletSuccessTimeout)
-      }
-      walletSuccessTimeout = setTimeout(() => {
-        showWalletSuccessMessage.value = false
-      }, 3000)
-      
-      console.log('钱包绑定成功！')
-    } else {
-      // 处理业务逻辑错误
-      const errorMessage = response.data?.message || 'Failed to bind wallet'
-      alert(errorMessage)
+    // 设置钱包绑定流程标志
+    window.walletBindFlow = true
+    
+    const start2faResponse = await ApiClient.post('/api/wallet/bind/start-2fa')
+    
+    if (!start2faResponse.data?.success) {
+      throw new Error(start2faResponse.data?.message || 'Failed to start 2FA session')
     }
     
+    const availableMethods = start2faResponse.data.data?.availableMethods || []
+    // 钱包绑定需要完成两种验证方式
+    const requiredCount = 2
+    const remainingCount = 2
+    
+    console.log('✅ 钱包绑定2FA会话启动成功:', { availableMethods, requiredCount, remainingCount })
+    
+    // 步骤2: 显示2FA验证界面
+    // 这里需要触发2FA模态框显示
+    // 由于2FA模态框在TopNavbar中，我们需要通过事件通信
+    window.dispatchEvent(new CustomEvent('show-2fa-modal', {
+      detail: {
+        availableMethods,
+        requiredCount,
+        remainingCount,
+        verifiedMethods: [],
+        forceMethods: false
+      }
+    }))
+    
+    // 监听2FA验证完成事件
+    const waitFor2FA = () => {
+      return new Promise((resolve, reject) => {
+        const handle2FASuccess = (event) => {
+          window.removeEventListener('2fa-verify-success', handle2FASuccess)
+          window.removeEventListener('2fa-verify-failed', handle2FAFailed)
+          resolve(event.detail)
+        }
+        
+        const handle2FAFailed = (event) => {
+          window.removeEventListener('2fa-verify-success', handle2FASuccess)
+          window.removeEventListener('2fa-verify-failed', handle2FAFailed)
+          reject(new Error(event.detail?.message || '2FA verification failed'))
+        }
+        
+        window.addEventListener('2fa-verify-success', handle2FASuccess)
+        window.addEventListener('2fa-verify-failed', handle2FAFailed)
+        
+        // 设置超时
+        setTimeout(() => {
+          window.removeEventListener('2fa-verify-success', handle2FASuccess)
+          window.removeEventListener('2fa-verify-failed', handle2FAFailed)
+          reject(new Error('2FA verification timeout'))
+        }, 300000) // 5分钟超时
+      })
+    }
+    
+    // 等待2FA验证完成
+    const twoFAResult = await waitFor2FA()
+    console.log('✅ 2FA验证完成:', twoFAResult)
+    
+    // 检查2FA验证是否真的完成
+    if (twoFAResult.remainingRequiredCount && twoFAResult.remainingRequiredCount > 0) {
+      console.log('❌ 2FA验证未完成，还有剩余验证:', twoFAResult.remainingRequiredCount)
+      throw new Error('2FA verification not completed')
+    }
+    
+    console.log('✅ 2FA验证完全完成，开始钱包绑定流程...')
+    
+    try {
+      // 步骤1: 获取钱包地址和链ID
+      if (!window.ethereum) {
+        throw new Error('MetaMask not installed. Please install MetaMask extension.')
+      }
+      
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' })
+      if (!accounts || accounts.length === 0) {
+        throw new Error('No accounts found. Please unlock your wallet.')
+      }
+      
+      const walletAddress = accounts[0]
+      const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' })
+      const chainId = parseInt(chainIdHex, 16) // 转换为10进制数字
+      
+      console.log('📊 获取钱包信息:', { walletAddress, chainIdHex, chainId })
+      
+      // 步骤2: 获取签名挑战
+      console.log('🔐 获取签名挑战...')
+      const challengeResponse = await ApiClient.post('/api/wallet/bind/challenge', {
+        walletAddress,
+        chainId
+      })
+      
+      if (!challengeResponse.data?.success) {
+        throw new Error(challengeResponse.data?.message || 'Failed to get signature challenge')
+      }
+      
+      const challengeData = challengeResponse.data.data
+      const challengeMessage = challengeData.challengeMessage
+      const challengeId = challengeData.challengeId
+      
+      console.log('✅ 获取挑战成功:', { challengeId, message: challengeMessage })
+      
+      // 步骤3: 使用钱包签名挑战
+      console.log('✍️ 请求钱包签名...')
+      const signature = await window.ethereum.request({
+        method: 'personal_sign',
+        params: [challengeMessage, walletAddress]
+      })
+      
+      console.log('✅ 签名完成:', signature)
+      
+      // 步骤4: 确认钱包绑定
+      console.log('📤 确认钱包绑定...')
+      const confirmResponse = await ApiClient.post('/api/wallet/bind/confirm', {
+        challengeId,
+        signature,
+        walletAddress,
+        chainId
+      })
+      
+      if (!confirmResponse.data?.success) {
+        throw new Error(confirmResponse.data?.message || 'Failed to confirm wallet binding')
+      }
+      
+      console.log('🎉 钱包绑定成功!')
+      
+      // 更新本地钱包地址
+      userInfo.value.walletAddress = walletAddress
+      localStorage.setItem('userWalletAddress', walletAddress)
+      
+    } catch (error) {
+      console.error('❌ 钱包绑定失败:', error)
+      throw error // 重新抛出错误，让外层catch处理
+    }
+    
+    // 清除钱包绑定流程标志
+    window.walletBindFlow = false
+    
+    // 显示成功消息
+    showWalletSuccessMessage.value = true
+    if (walletSuccessTimeout) {
+      clearTimeout(walletSuccessTimeout)
+    }
+    walletSuccessTimeout = setTimeout(() => {
+      showWalletSuccessMessage.value = false
+    }, 5000) // 延长到5秒，让用户有更多时间看到永久绑定的提示
+    
   } catch (error) {
-    console.error('钱包绑定失败:', error)
+    console.error('❌ 钱包绑定失败:', error)
+    
+    // 清除钱包绑定流程标志
+    window.walletBindFlow = false
     
     // 处理不同类型的错误
-    if (error.response) {
-      // 服务器响应了错误状态码
+    let errorMessage = 'Wallet binding failed'
+    
+    if (error.message.includes('MetaMask not installed')) {
+      errorMessage = 'MetaMask not detected. Please install MetaMask extension'
+    } else if (error.message.includes('No accounts found')) {
+      errorMessage = 'No accounts found. Please unlock your wallet and try again'
+    } else if (error.message.includes('2FA verification')) {
+      errorMessage = error.message
+    } else if (error.response) {
       const { status, data } = error.response
       
       switch (status) {
         case 400:
-          alert(data?.message || 'Invalid request data')
+          errorMessage = data?.message || 'Invalid request data'
           break
         case 401:
-          alert('You are not authorized to perform this action')
+          errorMessage = 'You are not authorized to perform this action'
           break
         case 409:
-          alert('Wallet is already bound to another account')
+          errorMessage = 'Wallet is already bound to another account'
+          break
+        case 422:
+          errorMessage = 'Invalid signature or challenge expired'
           break
         case 500:
-          alert('Server error. Please try again later')
+          errorMessage = 'Server error. Please try again later'
           break
         default:
-          alert(data?.message || 'Failed to bind wallet')
+          errorMessage = data?.message || 'Failed to bind wallet'
       }
     } else if (error.request) {
-      // 网络错误
-      alert('Network error. Please check your connection and try again')
+      errorMessage = 'Network error. Please check your connection and try again'
     } else {
-      // 其他错误
-      alert('An unexpected error occurred. Please try again')
+      errorMessage = error.message || 'An unexpected error occurred'
     }
+    
+    alert(errorMessage)
   } finally {
     isBindingWallet.value = false
   }
@@ -2435,6 +2604,28 @@ onUnmounted(() => {
   opacity: 1;
 }
 
+/* 钱包信息说明样式 */
+.wallet-info {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.info-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  margin: 0 0 8px 0;
+}
+
+.info-text:last-child {
+  margin-bottom: 0;
+}
+
 /* 绑定按钮容器 */
 .bind-button-container {
   display: flex;
@@ -2485,6 +2676,41 @@ onUnmounted(() => {
   font-size: 18px;
   line-height: 1.2;
   color: #000000;
+}
+
+/* 钱包已绑定状态样式 */
+.wallet-bound-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 200px;
+  height: 48px;
+  background: rgba(76, 239, 168, 0.1);
+  border: 1px solid rgba(76, 239, 168, 0.3);
+  border-radius: 999px;
+  margin: 0 auto;
+}
+
+.bound-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #4CEFA8;
+  border-radius: 50%;
+  color: #000000;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bound-status-text {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #4CEFA8;
 }
 
 /* KYC验证部分 */

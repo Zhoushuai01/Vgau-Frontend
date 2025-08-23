@@ -5,7 +5,7 @@ export const NETWORKS = {
     name: 'BNB Smart Chain Testnet',
     rpcUrl: 'https://go.getblock.io/002ecef7d24140e6b6ab4bf8d5d33afa',
     explorer: 'https://testnet.bscscan.com',
-    chainId: '0x61',
+    chainId: 97,
     nativeCurrency: {
       name: 'BNB',
       symbol: 'tBNB',

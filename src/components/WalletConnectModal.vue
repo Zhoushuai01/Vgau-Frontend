@@ -65,6 +65,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import web3Service from '../services/web3Service.js'
+import constants from '../constants.js'
 
 // Props
 const props = defineProps({
@@ -117,8 +118,9 @@ const detectCurrentNetwork = async () => {
       }
       
       currentNetworkName.value = networkNames[networkId] || `Network ${parseInt(networkId, 16)}`
-      // 只支持BSC测试链
-      isCurrentNetworkSupported.value = networkId === '0x61'
+      // 只支持BSC测试链 - 将16进制转换为10进制进行比较
+      const networkIdDecimal = parseInt(networkId, 16)
+      isCurrentNetworkSupported.value = networkIdDecimal === 97
       
       console.log('🌐 Detected network:', {
         chainId: networkId,

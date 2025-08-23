@@ -1,5 +1,5 @@
 import Web3 from 'web3'
-import { SUPPORTED_NETWORKS, isNetworkSupported } from '../constants/networks.js'
+import { DEFAULT_NETWORK, SUPPORTED_NETWORKS, isNetworkSupported } from '../constants/networks.js'
 
 class Web3Service {
   constructor() {
@@ -122,14 +122,17 @@ class Web3Service {
     try {
       // 使用MetaMask的net_version方法获取网络ID，这样更一致
       this.networkId = await this.provider.request({ method: 'net_version' })
-      this.chainId = await this.provider.request({ method: 'eth_chainId' })
+      const chainIdHex = await this.provider.request({ method: 'eth_chainId' })
       
       // 确保networkId是数字类型
       this.networkId = parseInt(this.networkId, 10)
+      // 将16进制chainId转换为10进制数字
+      this.chainId = parseInt(chainIdHex, 16)
       
       console.log('🌐 网络检测结果:', {
         networkId: this.networkId,
         chainId: this.chainId,
+        chainIdHex: chainIdHex,
         networkIdType: typeof this.networkId,
         chainIdType: typeof this.chainId
       })
@@ -137,6 +140,7 @@ class Web3Service {
       return {
         networkId: this.networkId,
         chainId: this.chainId,
+        chainIdHex: chainIdHex,
         isSupported: this.isCurrentNetworkSupported()
       }
     } catch (error) {
@@ -255,13 +259,11 @@ class Web3Service {
         throw new Error('Provider not available for network switching')
       }
       
-      const bscTestnetChainId = '0x61' // 97 in hex
-      
       try {
         // 尝试切换到BSC测试链
         await this.provider.request({
           method: 'wallet_switchEthereumChain',
-          params: [{ chainId: bscTestnetChainId }]
+          params: [{ chainId: '0x61' }]
         })
         console.log('✅ 成功切换到BSC测试链')
         
@@ -270,7 +272,7 @@ class Web3Service {
         
         // 更新网络信息
         this.networkId = 97
-        this.chainId = bscTestnetChainId
+        this.chainId = 97
         
       } catch (switchError) {
         // 如果网络不存在，尝试添加网络
@@ -295,7 +297,7 @@ class Web3Service {
       await this.provider.request({
         method: 'wallet_addEthereumChain',
         params: [{
-          chainId: '0x61',
+          chainId: 97,
           chainName: 'BSC Testnet',
           nativeCurrency: {
             name: 'tBNB',
@@ -314,7 +316,7 @@ class Web3Service {
       
       // 更新网络信息
       this.networkId = 97
-      this.chainId = '0x61'
+      this.chainId = 97
       
     } catch (error) {
       console.error('❌ 添加BSC测试链网络失败:', error)
@@ -407,6 +409,34 @@ class Web3Service {
       return true
     } catch (error) {
       console.error('❌ Web3Service: 重新连接失败:', error)
+      throw error
+    }
+  }
+
+  // 签名消息
+  async signMessage(message) {
+    try {
+      console.log('✍️ 开始签名消息:', message)
+      
+      if (!this.currentAccount) {
+        throw new Error('No account connected')
+      }
+      
+      if (!this.provider || !this.provider.request) {
+        throw new Error('Provider not available')
+      }
+      
+      // 使用 personal_sign 方法签名消息
+      const signature = await this.provider.request({
+        method: 'personal_sign',
+        params: [message, this.currentAccount]
+      })
+      
+      console.log('✅ 消息签名成功:', signature)
+      return signature
+      
+    } catch (error) {
+      console.error('❌ 消息签名失败:', error)
       throw error
     }
   }

@@ -32,10 +32,10 @@
               <!-- 2FA进度信息 -->
               <div class="progress-info">
                 <span class="progress-text">
-                  需要验证 {{ props.requiredCount }} 种方式，还需 {{ props.remainingCount }} 种
+                  需要验证 {{ props.requiredCount }} 种方式，剩余 {{ props.remainingCount }} 种
                 </span>
                 <div v-if="props.verifiedMethods.length > 0" class="verified-methods">
-                  已完成: {{ props.verifiedMethods.join(', ') }}
+                  已完成: {{ getVerifiedMethodsText() }}
                 </div>
               </div>
             </div>
@@ -43,17 +43,28 @@
             <!-- 选择验证方法页面 -->
             <div v-if="currentStep === 'select'" class="step-content">
               <div class="verification-options">
-                <button v-if="allowEmail" @click="selectEmailVerification" class="option-btn">
+                <button v-if="allowEmail || props.verifiedMethods.includes('EMAIL_VERIFY_CODE')" 
+                        @click="selectEmailVerification" 
+                        class="option-btn"
+                        :class="{ 'verified': props.verifiedMethods.includes('EMAIL_VERIFY_CODE') }"
+                        :disabled="props.verifiedMethods.includes('EMAIL_VERIFY_CODE')">
                   <div class="option-icon">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                       <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                       <polyline points="22,6 12,13 2,6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </div>
-                  <span>2FA - Email Verification</span>
+                  <div class="option-content">
+                    <span class="option-title">2FA - Email Verification</span>
+                    <span v-if="props.verifiedMethods.includes('EMAIL_VERIFY_CODE')" class="option-status verified">✓ 已验证</span>
+                  </div>
                 </button>
                 
-                <button v-if="allowTotp" @click="selectTOTPVerification" class="option-btn">
+                <button v-if="allowTotp || props.verifiedMethods.includes('TOTP_CODE')" 
+                        @click="selectTOTPVerification" 
+                        class="option-btn"
+                        :class="{ 'verified': props.verifiedMethods.includes('TOTP_CODE') }"
+                        :disabled="props.verifiedMethods.includes('TOTP_CODE')">
                   <div class="option-icon">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                       <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" stroke="white" stroke-width="2"/>
@@ -62,7 +73,8 @@
                   </div>
                   <div class="option-content">
                     <span class="option-title">2FA - TOTP Verification</span>
-                    <span v-if="totpEnabled" class="option-status enabled">✓ TOTP已启用</span>
+                    <span v-if="props.verifiedMethods.includes('TOTP_CODE')" class="option-status verified">✓ 已验证</span>
+                    <span v-else-if="totpEnabled" class="option-status enabled">✓ TOTP已启用</span>
                     <span v-else class="option-status disabled">⚠ TOTP未启用</span>
                   </div>
                 </button>
@@ -121,9 +133,9 @@
 
             <!-- 底部按钮 -->
             <div v-if="currentStep !== 'select'" class="modal-footer">
-              <button @click="handleDone" class="done-btn" :disabled="!canSubmit">
+              <button @click="handleDone" class="action-btn" :disabled="!canSubmit">
                 <span v-if="loading" class="loading-spinner"></span>
-                Done
+                {{ getButtonText() }}
               </button>
             </div>
           </div>
@@ -183,6 +195,8 @@ const loading = ref(false)
 const totpEnabled = ref(false) // TOTP是否已启用
 const availableMethods = ref([]) // 实际可用的验证方法
 
+
+
 // 计算属性
 const canSubmit = computed(() => {
   if (currentStep.value === 'email') {
@@ -198,31 +212,104 @@ const canSubmit = computed(() => {
 const getTitle = () => {
   switch (currentStep.value) {
     case 'select':
-      return 'Select Verification Method'
+      return '选择验证方式'
     case 'email':
-      return '2FA - Email Verification'
+      return '2FA - 邮箱验证'
     case 'totp':
-      return '2FA - TOTP Verification'
+      return '2FA - TOTP验证'
     default:
-      return '2FA Verification'
+      return '2FA验证'
+  }
+}
+
+// 获取已验证方法的文本描述
+const getVerifiedMethodsText = () => {
+  const methodNames = {
+    'EMAIL_VERIFY_CODE': '邮箱验证',
+    'TOTP_CODE': 'TOTP验证'
+  }
+  
+  return props.verifiedMethods.map(method => methodNames[method] || method).join('、')
+}
+
+// 获取按钮文本
+const getButtonText = () => {
+  // 检查是否在钱包绑定流程中
+  const isWalletBindFlow = window.walletBindFlow === true
+  
+  if (isWalletBindFlow) {
+    // 钱包绑定场景：根据当前步骤和剩余验证数量决定按钮文本
+    if (props.remainingCount > 1) {
+      // 还有多个验证需要完成
+      return 'Next'
+    } else if (props.remainingCount === 1) {
+      // 最后一个验证
+      return 'Complete'
+    } else {
+      // 所有验证完成
+      return 'Done'
+    }
+  } else {
+    // 登录场景：只要完成一种验证方式就可以成功
+    return 'Verify'
   }
 }
 
 // 是否允许的方式
-const allowEmail = computed(() => availableMethods.value.includes('EMAIL_VERIFY_CODE'))
-const allowTotp = computed(() => availableMethods.value.includes('TOTP_CODE'))
+const allowEmail = computed(() => {
+  // 检查邮箱验证是否在可用方法中，且未被验证过
+  const hasEmailMethod = availableMethods.value.some(method => 
+    typeof method === 'string' ? method === 'EMAIL_VERIFY_CODE' : method.method === 'EMAIL_VERIFY_CODE'
+  )
+  const isEmailVerified = props.verifiedMethods.includes('EMAIL_VERIFY_CODE')
+  
+  console.log('📧 邮箱验证状态:', { hasEmailMethod, isEmailVerified, verifiedMethods: props.verifiedMethods })
+  
+  return hasEmailMethod && !isEmailVerified
+})
+
+const allowTotp = computed(() => {
+  // 检查TOTP验证是否在可用方法中，且未被验证过
+  const hasTotpMethod = availableMethods.value.some(method => 
+    typeof method === 'string' ? method === 'TOTP_CODE' : method.method === 'TOTP_CODE'
+  )
+  const isTotpVerified = props.verifiedMethods.includes('TOTP_CODE')
+  
+  console.log('🔐 TOTP验证状态:', { hasTotpMethod, isTotpVerified, verifiedMethods: props.verifiedMethods })
+  
+  return hasTotpMethod && !isTotpVerified
+})
 
 // 选择邮箱验证
 const selectEmailVerification = () => {
-  currentStep.value = 'email'
+  // 如果已经验证过，不允许重复选择
+  if (props.verifiedMethods.includes('EMAIL_VERIFY_CODE')) {
+    console.log('📧 邮箱验证已完成，不允许重复选择')
+    return
+  }
+  
+  // 清空所有验证码输入框
   emailCode.value = ''
+  totpCode.value = ''
   emailCodeSent.value = false
+  
+  currentStep.value = 'email'
 }
 
 // 选择TOTP验证
 const selectTOTPVerification = () => {
-  currentStep.value = 'totp'
+  // 如果已经验证过，不允许重复选择
+  if (props.verifiedMethods.includes('TOTP_CODE')) {
+    console.log('🔐 TOTP验证已完成，不允许重复选择')
+    return
+  }
+  
+  // 清空所有验证码输入框
+  emailCode.value = ''
   totpCode.value = ''
+  emailCodeSent.value = false
+  
+  currentStep.value = 'totp'
 }
 
 // 从可用方法推断TOTP状态
@@ -231,7 +318,9 @@ const getTotpStatus = () => {
     console.log('🔍 从可用方法推断TOTP状态...')
     
     // 根据可用方法列表判断TOTP是否可用
-    const hasTotpMethod = props.availableMethods.includes('TOTP_CODE')
+    const hasTotpMethod = props.availableMethods.some(method => 
+      typeof method === 'string' ? method === 'TOTP_CODE' : method.method === 'TOTP_CODE'
+    )
     totpEnabled.value = hasTotpMethod
     
     console.log('✅ TOTP状态推断完成:', { 
@@ -247,19 +336,16 @@ const getTotpStatus = () => {
 
 // 初始化可用方法
 const initializeAvailableMethods = () => {
-  if (props.forceMethods) {
-    // 如果强制使用指定方法，直接使用props中的方法
-    availableMethods.value = [...props.availableMethods]
-    return
-  }
-  
-  // 直接使用从登录响应中获取的可用方法
+  // 无论是否强制使用指定方法，都使用props中的方法
   availableMethods.value = [...props.availableMethods]
   
   // 获取TOTP状态（用于显示状态信息）
   getTotpStatus()
   
   console.log('📋 实际可用方法:', availableMethods.value)
+  console.log('📋 当前步骤:', currentStep.value)
+  console.log('📋 allowEmail:', allowEmail.value)
+  console.log('📋 allowTotp:', allowTotp.value)
 }
 
 // 发送邮箱验证码
@@ -270,8 +356,24 @@ const sendEmailCode = async () => {
     loading.value = true
     console.log('📧 开始发送邮箱验证码...')
     
-    // 调用发送验证码API（会基于当前会话绑定的2FA会话发送）
-    const result = await authService.sendEmailCode()
+    // 检查当前状态
+    const isWalletBindFlow = window.walletBindFlow === true
+    console.log('🔍 当前流程状态:', { isWalletBindFlow })
+    
+    let result
+    
+    if (isWalletBindFlow) {
+      // 钱包绑定流程：直接使用ApiClient确保会话一致性
+      console.log('📧 钱包绑定流程，使用ApiClient发送验证码')
+      const { default: ApiClient } = await import('../utils/ApiClient')
+      const response = await ApiClient.post('/api/auth/2fa/email/send-code')
+      result = response.data
+    } else {
+      // 登录流程：使用authService
+      console.log('📧 登录流程，使用authService发送验证码')
+      result = await authService.sendEmailCode()
+    }
+    
     console.log('📧 发送验证码结果:', result)
     
     emailCodeSent.value = true
@@ -289,6 +391,11 @@ const sendEmailCode = async () => {
       errorMessage = error.message
     } else if (error.response?.data?.message) {
       errorMessage = error.response.data.message
+    }
+    
+    // 如果是会话过期错误，提供更具体的提示
+    if (error.message && error.message.includes('会话未绑定2FA会话或已过期')) {
+      errorMessage = '2FA会话已过期，请重新开始钱包绑定流程'
     }
     
     alert(errorMessage)
@@ -322,27 +429,84 @@ const handleDone = async () => {
     
     console.log('🔐 验证参数:', { method, code: '***' })
     
-    const result = await authService.verify2FA(method, code)
+    // 检查是否在钱包绑定流程中
+    const isWalletBindFlow = window.walletBindFlow === true
+    
+    let result
+    
+    // 使用通用的2FA验证接口
+    console.log('🔐 使用通用2FA接口')
+    result = await authService.verify2FA(method, code)
+    
     console.log('🔐 验证结果:', result)
 
     // 检查验证结果
-    // 2FA验证成功
-    console.log('✅ 2FA验证成功:', result)
+    // 由于API响应格式可能不包含remainingRequiredCount，我们需要手动计算
+    const currentVerifiedMethods = [...props.verifiedMethods]
+    if (!currentVerifiedMethods.includes(method)) {
+      currentVerifiedMethods.push(method)
+    }
+    
+    // 计算剩余需要验证的数量
+    // 钱包绑定场景：使用props.requiredCount确保需要完成两种验证方式
+    // 登录场景：使用availableMethods.length
+    const totalRequiredMethods = isWalletBindFlow ? props.requiredCount : props.availableMethods.length
+    const remainingRequiredCount = totalRequiredMethods - currentVerifiedMethods.length
+    
+    console.log('🔍 验证状态计算:', {
+      currentVerifiedMethods,
+      totalRequiredMethods,
+      remainingRequiredCount,
+      method
+    })
+    
+    // 检查是否还需要更多验证
+    if (remainingRequiredCount > 0) {
+      // 部分完成，还需要更多验证
+      console.log('🔄 2FA部分完成，需要更多验证，剩余:', remainingRequiredCount)
+      console.log('🔄 已验证的方法:', currentVerifiedMethods)
+      console.log('🔄 当前步骤:', currentStep.value)
       
-      // 检查是否还需要更多验证
-      if (result.remainingRequiredCount > 0) {
-        // 部分完成，还需要更多验证
-        console.log('🔄 2FA部分完成，需要更多验证，剩余:', result.data.remainingRequiredCount)
-        alert('验证成功！还需要完成其他验证方式。')
-        currentStep.value = 'select'
+      if (isWalletBindFlow) {
+        // 钱包绑定场景：发送部分成功事件，让watch处理步骤切换
+        console.log('🔄 钱包绑定场景：发送部分成功事件')
+        
         // 更新父组件的状态
-        emit('partial-success', { method, code, result })
+        emit('partial-success', { 
+          method, 
+          code, 
+          result,
+          verifiedMethods: currentVerifiedMethods,
+          remainingRequiredCount: remainingRequiredCount
+        })
+        
+        console.log('🔄 已发送partial-success事件，watch将自动处理步骤切换')
       } else {
-        // 2FA认证完全完成
+        // 登录场景：只要完成一种验证方式就可以成功
+        console.log('✅ 登录场景：完成一种验证方式，直接成功')
+        
+        // 直接触发成功事件，不需要完成所有验证
+        emit('verify-success', { method, code, result })
+        resetModal()
+      }
+    } else {
+      // 2FA认证完全完成
+      console.log('✅ 2FA验证完全完成')
+      console.log('✅ remainingRequiredCount:', remainingRequiredCount)
+      console.log('✅ verifiedMethods:', currentVerifiedMethods)
+      
+      if (isWalletBindFlow) {
+        // 钱包绑定场景：2FA验证完成，触发成功事件让AccountSettings处理钱包绑定
+        console.log('✅ 钱包绑定2FA验证完成，准备进行钱包绑定')
+        emit('verify-success', { method, code, result })
+        // 不调用resetModal()，让TopNavbar处理模态框关闭
+      } else {
+        // 登录场景：2FA验证完全完成
         console.log('✅ 2FA验证完全完成，准备跳转到Dashboard')
         emit('verify-success', { method, code, result })
         resetModal()
       }
+    }
   } catch (error) {
     console.error('❌ 2FA验证失败:', error)
     
@@ -364,10 +528,13 @@ const handleDone = async () => {
 // 返回上一步
 const goBack = () => {
   if (currentStep.value === 'email' || currentStep.value === 'totp') {
-    currentStep.value = 'select'
+    // 清空所有验证码输入框
     emailCode.value = ''
     totpCode.value = ''
     emailCodeSent.value = false
+    
+    // 返回到选择验证方式页面
+    currentStep.value = 'select'
   }
 }
 
@@ -396,7 +563,7 @@ const resetModal = () => {
   loading.value = false
 }
 
-// 当模态框打开时，自动选择验证方式
+// 当模态框打开时，始终显示选择界面
 watch(
   () => props.visible,
   (isVisible) => {
@@ -411,23 +578,56 @@ watch(
       // 初始化可用方法
       initializeAvailableMethods()
       
-      // 自动选择验证方式
-      const methods = availableMethods.value || []
-      
-      if (methods.length === 1) {
-        // 只有一种方式时自动选择
-        if (methods[0] === 'EMAIL_VERIFY_CODE') {
-          selectEmailVerification()
-        } else if (methods[0] === 'TOTP_CODE') {
-          selectTOTPVerification()
+      // 始终显示选择界面，让用户手动选择验证方式
+      console.log('🔐 显示验证方式选择界面')
+    }
+  },
+  { immediate: false }
+)
+
+// 监听可用方法的变化
+watch(
+  () => props.availableMethods,
+  (newMethods) => {
+    console.log('🔍 可用方法变化:', newMethods)
+    if (props.visible) {
+      initializeAvailableMethods()
+    }
+  },
+  { immediate: false }
+)
+
+// 监听已验证方法的变化，自动进入下一个验证步骤
+watch(
+  () => props.verifiedMethods,
+  (newVerifiedMethods, oldVerifiedMethods) => {
+    console.log('🔍 已验证方法变化:', { newVerifiedMethods, oldVerifiedMethods })
+    
+    // 检查是否在钱包绑定流程中
+    const isWalletBindFlow = window.walletBindFlow === true
+    
+    if (isWalletBindFlow && props.visible) {
+      // 检查是否有新的验证方法被添加
+      if (newVerifiedMethods.length > (oldVerifiedMethods?.length || 0)) {
+        console.log('🔄 检测到新的验证方法完成，自动进入下一个验证步骤')
+        
+        // 根据已验证的方法决定下一步
+        if (newVerifiedMethods.includes('EMAIL_VERIFY_CODE') && !newVerifiedMethods.includes('TOTP_CODE')) {
+          // 邮箱验证完成，进入TOTP验证
+          console.log('🔄 邮箱验证完成，自动进入TOTP验证')
+          currentStep.value = 'totp'
+        } else if (newVerifiedMethods.includes('TOTP_CODE') && !newVerifiedMethods.includes('EMAIL_VERIFY_CODE')) {
+          // TOTP验证完成，进入邮箱验证
+          console.log('🔄 TOTP验证完成，自动进入邮箱验证')
+          currentStep.value = 'email'
         }
-      } else if (methods.length > 1) {
-        // 多种方式时默认选择邮箱验证
-        if (methods.includes('EMAIL_VERIFY_CODE')) {
-          selectEmailVerification()
-        } else if (methods.includes('TOTP_CODE')) {
-          selectTOTPVerification()
-        }
+        
+        // 清空验证码输入框
+        emailCode.value = ''
+        totpCode.value = ''
+        emailCodeSent.value = false
+        
+        console.log('🔄 当前步骤已更新为:', currentStep.value)
       }
     }
   },
@@ -603,6 +803,28 @@ watch(
   color: #FF9800;
 }
 
+.option-status.verified {
+  color: #4CEFA8;
+}
+
+.option-btn.verified {
+  background: rgba(76, 239, 168, 0.1);
+  border-color: rgba(76, 239, 168, 0.3);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.option-btn.verified:hover {
+  background: rgba(76, 239, 168, 0.1);
+  border-color: rgba(76, 239, 168, 0.3);
+  transform: none;
+}
+
+.option-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* 验证表单样式 */
 .verification-form {
   display: flex;
@@ -707,7 +929,7 @@ watch(
   justify-content: center;
 }
 
-.done-btn {
+.action-btn {
   padding: 16px 48px;
   background: linear-gradient(135deg, #FFD700 0%, #FFED8A 100%);
   border: none;
@@ -723,12 +945,12 @@ watch(
   box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
 }
 
-.done-btn:hover:not(:disabled) {
+.action-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
 }
 
-.done-btn:disabled {
+.action-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
@@ -792,7 +1014,7 @@ watch(
     width: 100%;
   }
   
-  .done-btn {
+  .action-btn {
     width: 100%;
     justify-content: center;
   }

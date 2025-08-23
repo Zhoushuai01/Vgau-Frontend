@@ -97,6 +97,20 @@
       @close="handleWalletConnectModalClose"
       @wallet-connected="handleWalletConnectSuccess"
     />
+    
+    <!-- 2FA认证弹窗 -->
+    <TwoFactorAuthModal
+      :visible="show2FAModal"
+      :availableMethods="twoFAMethods"
+      :requiredCount="twoFARequiredCount"
+      :remainingCount="twoFARemainingCount"
+      :verifiedMethods="twoFAVerifiedMethods"
+      :forceMethods="twoFAForceMethods"
+
+      @close="handle2FAModalClose"
+      @verify-success="handle2FASuccess"
+      @partial-success="handle2FAPartialSuccess"
+    />
   </div>
 </template>
 
@@ -104,6 +118,7 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import WalletConnectModal from './WalletConnectModal.vue'
+import TwoFactorAuthModal from './TwoFactorAuthModal.vue'
 import web3Service from '../services/web3Service.js'
 import contractService from '../services/contractService.js'
 
@@ -122,6 +137,15 @@ const showDisconnectConfirm = ref(false)
 
 // 钱包连接弹窗状态
 const showWalletConnectModal = ref(false)
+
+// 2FA认证弹窗状态
+const show2FAModal = ref(false)
+const twoFAMethods = ref([])
+const twoFARequiredCount = ref(1)
+const twoFARemainingCount = ref(1)
+const twoFAVerifiedMethods = ref([])
+const twoFAForceMethods = ref(false)
+
 
 // 计算当前页面
 const currentPage = computed(() => {
@@ -368,6 +392,101 @@ const selectLanguage = (language) => {
   alert(`Language changed to: ${language}`)
 }
 
+// 2FA相关处理方法
+const handleShow2FAModal = (event) => {
+  console.log('🔐 显示2FA模态框:', event.detail)
+  
+  const { availableMethods, requiredCount, remainingCount, verifiedMethods, forceMethods } = event.detail
+  
+  console.log('🔐 接收到的数据:', {
+    availableMethods,
+    requiredCount,
+    remainingCount,
+    verifiedMethods,
+    forceMethods
+  })
+  
+  twoFAMethods.value = availableMethods
+  twoFARequiredCount.value = requiredCount
+  twoFARemainingCount.value = remainingCount
+  twoFAVerifiedMethods.value = verifiedMethods || []
+  twoFAForceMethods.value = forceMethods || false
+  
+  console.log('🔐 设置后的状态:', {
+    twoFAMethods: twoFAMethods.value,
+    twoFARequiredCount: twoFARequiredCount.value,
+    twoFARemainingCount: twoFARemainingCount.value,
+    twoFAVerifiedMethods: twoFAVerifiedMethods.value,
+    twoFAForceMethods: twoFAForceMethods.value
+  })
+  
+  show2FAModal.value = true
+}
+
+const handle2FAModalClose = () => {
+  console.log('🔐 关闭2FA模态框')
+  show2FAModal.value = false
+  
+  // 清除钱包绑定流程标志
+  window.walletBindFlow = false
+  
+  // 触发2FA验证失败事件
+  window.dispatchEvent(new CustomEvent('2fa-verify-failed', {
+    detail: { message: '2FA verification cancelled' }
+  }))
+}
+
+const handle2FASuccess = (result) => {
+  console.log('✅ 2FA验证成功:', result)
+  
+  // 检查是否在钱包绑定流程中
+  const isWalletBindFlow = window.walletBindFlow === true
+  
+  if (isWalletBindFlow) {
+    // 钱包绑定场景：检查是否所有验证都完成
+    if (result.remainingRequiredCount && result.remainingRequiredCount > 0) {
+      console.log('🔄 钱包绑定场景：还有剩余验证，保持模态框打开')
+      // 保持模态框打开，继续验证
+      show2FAModal.value = true
+      return
+    } else {
+      console.log('✅ 钱包绑定场景：所有验证完成，关闭模态框并开始钱包绑定')
+      show2FAModal.value = false
+      // 触发2FA验证成功事件
+      window.dispatchEvent(new CustomEvent('2fa-verify-success', {
+        detail: result
+      }))
+    }
+  } else {
+    // 登录场景：直接关闭模态框
+    console.log('✅ 登录场景：2FA验证完成，关闭模态框')
+    show2FAModal.value = false
+    // 触发2FA验证成功事件
+    window.dispatchEvent(new CustomEvent('2fa-verify-success', {
+      detail: result
+    }))
+  }
+}
+
+const handle2FAPartialSuccess = (result) => {
+  console.log('🔄 2FA部分验证成功:', result)
+  
+  // 更新已验证的方法和剩余数量
+  twoFAVerifiedMethods.value = result.verifiedMethods || []
+  twoFARemainingCount.value = result.remainingRequiredCount || 0
+  
+  console.log('🔄 更新后的状态:', {
+    verifiedMethods: twoFAVerifiedMethods.value,
+    remainingCount: twoFARemainingCount.value
+  })
+  
+  // 确保模态框保持打开状态，让用户继续完成剩余的验证
+  show2FAModal.value = true
+  
+  // 不触发任何事件，等待用户完成所有验证
+  // 只有在所有验证完成后，handle2FASuccess才会被调用并触发2fa-verify-success事件
+}
+
 
 
 onMounted(() => {
@@ -393,7 +512,10 @@ onMounted(() => {
   window.addEventListener('walletDisconnected', handleWalletDisconnected)
   
   // 监听键盘事件
-  window.addEventListener('keydown', handleKeydown)
+window.addEventListener('keydown', handleKeydown)
+
+// 监听2FA模态框显示事件
+window.addEventListener('show-2fa-modal', handleShow2FAModal)
 })
 
 onUnmounted(() => {
@@ -402,10 +524,12 @@ onUnmounted(() => {
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('show-2fa-modal', handleShow2FAModal)
   
   // 确保弹窗关闭
   showDisconnectConfirm.value = false
   showWalletConnectModal.value = false
+  show2FAModal.value = false
 })
 
 
