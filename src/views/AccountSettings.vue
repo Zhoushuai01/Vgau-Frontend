@@ -36,7 +36,7 @@
           :class="{ active: activeTab === 'wallet' }"
           @click="activeTab = 'wallet'"
         >
-          Change Wallet
+          Bind Wallet
         </div>
         <div 
           class="tab" 
@@ -260,19 +260,21 @@
             </div>
           </div>
 
-          <!-- Change Wallet 标签内容 -->
+          <!-- Bind Wallet 标签内容 -->
           <div v-if="activeTab === 'wallet'" class="tab-content">
             <div class="form-section">
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Wallet Address</label>
+                    <label class="form-label">Current Wallet Address</label>
                   </div>
                   <div class="input-container">
                     <input 
                       type="text" 
                       class="form-input" 
-                      placeholder="Enter wallet address"
+                      v-model="userInfo.walletAddress"
+                      placeholder="0x..."
+                      readonly
                     >
                   </div>
                 </div>
@@ -280,8 +282,23 @@
               
               <div class="form-row">
                 <div class="form-group">
-                
+                  <div class="bind-button-container">
+                    <button 
+                      class="bind-button"
+                      @click="bindWallet"
+                      :disabled="isBindingWallet"
+                    >
+                      <span class="button-text">
+                        {{ isBindingWallet ? 'Binding...' : 'Bind' }}
+                      </span>
+                    </button>
+                  </div>
                 </div>
+              </div>
+              
+              <!-- 钱包更改成功消息 -->
+              <div v-if="showWalletSuccessMessage" class="success-message">
+                Wallet address changed successfully!
               </div>
             </div>
           </div>
@@ -344,7 +361,25 @@
                               <span>QR Code will be generated here</span>
                             </div>
                           </div>
-                          <a href="#" class="manual-config-link">Cannot scan? Click here to get TOTP identity KEY for manual configuration</a>
+                          <div class="totp-secret-container">
+                            <label class="totp-secret-label">TOTP Secret Key:</label>
+                            <div class="totp-secret-input-container">
+                              <input 
+                                type="text" 
+                                class="totp-secret-input" 
+                                v-model="totpSecretKey"
+                                placeholder="TOTP secret key will be displayed here"
+                                readonly
+                              >
+                              <button 
+                                class="copy-secret-button" 
+                                @click="copyTotpSecret"
+                                :disabled="!totpSecretKey"
+                              >
+                                <span class="copy-text">Copy</span>
+                              </button>
+                            </div>
+                          </div>
                         </div>
                         
                         <!-- 验证码输入区域 -->
@@ -389,15 +424,15 @@
             </div>
           </div>
           
-          <!-- 保存按钮 - 只在Password和Wallet标签页显示 -->
-          <div v-if="activeTab === 'password' || activeTab === 'wallet'" class="actions-section">
+          <!-- 保存按钮 - 只在Password标签页显示 -->
+          <div v-if="activeTab === 'password'" class="actions-section">
             <button 
               class="save-button"
-              @click="activeTab === 'password' ? changePassword() : saveSettings"
+              @click="changePassword()"
               :disabled="isSaving"
             >
               <span class="button-text">
-                {{ isSaving ? 'Saving...' : (activeTab === 'password' ? 'Change Password' : 'Save Changes') }}
+                {{ isSaving ? 'Saving...' : 'Change Password' }}
               </span>
             </button>
           </div>
@@ -464,8 +499,14 @@ const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
 
+// 钱包更改相关数据
+const showWalletSuccessMessage = ref(false)
+let walletSuccessTimeout = null
+const isBindingWallet = ref(false)
+
 // TOTP相关数据
 const totpQrCode = ref('')
+const totpSecretKey = ref('')
 const isTotpEnabled = ref(false)
 const isTotpLoading = ref(false)
 const isTotpExpanded = ref(false)
@@ -492,12 +533,46 @@ const loadUserData = () => {
   // 从localStorage获取已保存的推荐人
   const savedReferrer = localStorage.getItem('userReferrer') || ''
   
+  // 从localStorage获取已保存的钱包地址（如果没有绑定则为空）
+  const savedWalletAddress = localStorage.getItem('userWalletAddress') || ''
+  
   // 模拟加载用户数据
   userInfo.value = {
     username: savedUserName, // 使用保存的用户名
     email: savedEmail, // 使用保存的邮箱
-    walletAddress: '0x1234...5678',
+    walletAddress: savedWalletAddress, // 使用保存的钱包地址，如果没有绑定则为空
     referrer: savedReferrer // 使用保存的推荐人
+  }
+  
+  // 加载真实的用户数据（包括钱包地址）
+  loadUserWalletData()
+}
+
+// 加载用户钱包数据
+const loadUserWalletData = async () => {
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 获取用户钱包信息
+    const response = await ApiClient.get('/api/user/wallet-info')
+    
+    if (response.data && response.data.success) {
+      // 更新钱包地址
+      if (response.data.data && response.data.data.walletAddress) {
+        userInfo.value.walletAddress = response.data.data.walletAddress
+        // 保存到localStorage
+        localStorage.setItem('userWalletAddress', response.data.data.walletAddress)
+      } else {
+        // 如果没有绑定钱包，清空钱包地址
+        userInfo.value.walletAddress = ''
+        localStorage.removeItem('userWalletAddress')
+      }
+    }
+    
+  } catch (error) {
+    console.error('加载用户钱包数据失败:', error)
+    // 如果API调用失败，保持localStorage中的数据
   }
 }
 
@@ -516,6 +591,80 @@ const saveSettings = async () => {
     console.error('保存失败，请重试')
   } finally {
     isSaving.value = false
+  }
+}
+
+// 绑定钱包
+const bindWallet = async () => {
+  isBindingWallet.value = true
+  
+  try {
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 发送绑定钱包请求
+    const response = await ApiClient.post('/api/user/bind-wallet')
+    
+    // 处理成功响应
+    if (response.data && response.data.success) {
+      // 钱包绑定成功
+      showWalletSuccessMessage.value = true
+      
+      // 更新本地钱包地址（如果后端返回了新的钱包地址）
+      if (response.data.data && response.data.data.walletAddress) {
+        userInfo.value.walletAddress = response.data.data.walletAddress
+        // 保存钱包地址到localStorage
+        localStorage.setItem('userWalletAddress', response.data.data.walletAddress)
+      }
+      
+      // 3秒后隐藏成功消息
+      if (walletSuccessTimeout) {
+        clearTimeout(walletSuccessTimeout)
+      }
+      walletSuccessTimeout = setTimeout(() => {
+        showWalletSuccessMessage.value = false
+      }, 3000)
+      
+      console.log('钱包绑定成功！')
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || 'Failed to bind wallet'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('钱包绑定失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      // 服务器响应了错误状态码
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          alert(data?.message || 'Invalid request data')
+          break
+        case 401:
+          alert('You are not authorized to perform this action')
+          break
+        case 409:
+          alert('Wallet is already bound to another account')
+          break
+        case 500:
+          alert('Server error. Please try again later')
+          break
+        default:
+          alert(data?.message || 'Failed to bind wallet')
+      }
+    } else if (error.request) {
+      // 网络错误
+      alert('Network error. Please check your connection and try again')
+    } else {
+      // 其他错误
+      alert('An unexpected error occurred. Please try again')
+    }
+  } finally {
+    isBindingWallet.value = false
   }
 }
 
@@ -556,6 +705,8 @@ const validatePasswordForm = () => {
   
   return isValid
 }
+
+
 
 // 更改密码
 const changePassword = async () => {
@@ -965,7 +1116,7 @@ const getTotpQrCode = async () => {
     const response = await ApiClient.post('/api/auth/2fa/totp/setup')
     
     if (response.data && response.data.success && response.data.data) {
-      // 从响应中获取二维码图片
+      // 从响应中获取二维码图片和密钥
       const setupData = response.data.data
       if (setupData.qrCodeImage) {
         totpQrCode.value = setupData.qrCodeImage
@@ -974,9 +1125,19 @@ const getTotpQrCode = async () => {
         console.warn('TOTP设置成功但未返回二维码图片')
         totpQrCode.value = ''
       }
+      
+      // 获取TOTP密钥
+      if (setupData.secretKey) {
+        totpSecretKey.value = setupData.secretKey
+        console.log('TOTP密钥获取成功！')
+      } else {
+        console.warn('TOTP设置成功但未返回密钥')
+        totpSecretKey.value = ''
+      }
     } else {
       console.error('TOTP设置失败:', response.data?.message || '未知错误')
       totpQrCode.value = ''
+      totpSecretKey.value = ''
     }
     
   } catch (error) {
@@ -1133,10 +1294,28 @@ const saveTotp = async () => {
   }
 }
 
+// 复制TOTP密钥
+const copyTotpSecret = async () => {
+  if (!totpSecretKey.value) {
+    return
+  }
+  
+  try {
+    await navigator.clipboard.writeText(totpSecretKey.value)
+    console.log('TOTP密钥已复制到剪贴板')
+    // 可以添加一个临时的成功提示
+    alert('TOTP secret key copied to clipboard!')
+  } catch (error) {
+    console.error('复制失败:', error)
+    alert('Failed to copy TOTP secret key')
+  }
+}
+
 // 取消TOTP设置
 const cancelTotp = () => {
   isTotpExpanded.value = false
   totpQrCode.value = ''
+  totpSecretKey.value = ''
   totpForm.value.verificationCode = ''
   totpErrors.value.verificationCode = ''
 }
@@ -1289,6 +1468,9 @@ onUnmounted(() => {
   }
   if (passwordSuccessTimeout) {
     clearTimeout(passwordSuccessTimeout)
+  }
+  if (walletSuccessTimeout) {
+    clearTimeout(walletSuccessTimeout)
   }
   if (totpSuccessTimeout) {
     clearTimeout(totpSuccessTimeout)
@@ -1689,6 +1871,11 @@ onUnmounted(() => {
   box-sizing: border-box;
 }
 
+.totp-app-card.expanded {
+  padding: 24px;
+  min-height: 120px;
+}
+
 .totp-app-content {
   display: flex;
   align-items: center;
@@ -1852,8 +2039,104 @@ onUnmounted(() => {
   transition: color 0.3s ease;
 }
 
-.manual-config-link:hover {
-  color: #3DD894;
+/* TOTP密钥容器样式 */
+.totp-secret-container {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.totp-secret-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #FFFFFF;
+  margin: 0 0 8px 0;
+  display: block;
+}
+
+.totp-secret-input-container {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.totp-secret-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #FFFFFF;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.totp-secret-input:focus {
+  border-color: #FFD700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.totp-secret-input:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.totp-secret-input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.totp-secret-input[readonly] {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: text;
+}
+
+.copy-secret-button {
+  width: 80px;
+  height: 44px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #000000;
+  flex-shrink: 0;
+}
+
+.copy-secret-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.copy-secret-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.copy-secret-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.copy-secret-button .copy-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #000000;
 }
 
 /* 验证区域样式 */
@@ -2152,6 +2435,58 @@ onUnmounted(() => {
   opacity: 1;
 }
 
+/* 绑定按钮容器 */
+.bind-button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.bind-button {
+  width: 200px;
+  height: 48px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFED8A 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.5);
+  transition: all 0.3s ease;
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.bind-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 20px 0px rgba(255, 215, 0, 0.7);
+}
+
+.bind-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0px 2px 10px 0px rgba(255, 215, 0, 0.6);
+}
+
+.bind-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0px 0px 15px 0px rgba(255, 215, 0, 0.3);
+}
+
+.bind-button .button-text {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #000000;
+}
+
 /* KYC验证部分 */
 .kyc-container {
   display: flex;
@@ -2416,6 +2751,21 @@ onUnmounted(() => {
   .verification-title {
     font-size: 14px;
   }
+  
+  /* TOTP密钥响应式样式 */
+  .totp-secret-input-container {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .copy-secret-button {
+    width: 100%;
+    height: 40px;
+  }
+  
+  .totp-secret-label {
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -2460,6 +2810,12 @@ onUnmounted(() => {
   
   .save-button {
     height: 44px;
+  }
+  
+  .bind-button {
+    width: 100%;
+    height: 44px;
+    font-size: 16px;
   }
 }
 </style> 
