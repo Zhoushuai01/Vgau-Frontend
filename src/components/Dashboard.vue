@@ -282,6 +282,7 @@ import web3Service from '../services/web3Service.js'
 import refreshHandler from '../utils/refreshHandler.js'
 import BigIntUtils from '../utils/bigIntUtils.js'
 import { api } from '../utils/ApiClient.js'
+import authService from '../services/authService.js'
 
 const router = useRouter()
 
@@ -330,15 +331,13 @@ const handleUserName = () => {
 }
 
 const handleLogout = () => {
-  // 清空滚动位置数据
-  sessionStorage.removeItem('dashboard-scroll-position')
-  sessionStorage.removeItem('account-settings-scroll-position')
-  
-  // 滚动到页面顶部
-  window.scrollTo(0, 0)
-  
-  // 跳转到登录页面
-  router.push('/login')
+  try {
+    authService.logout()
+  } finally {
+    // 滚动到页面顶部并跳转
+    window.scrollTo(0, 0)
+    router.push('/login')
+  }
 }
 
 // 组件挂载时检查是否从登录页面跳转过来

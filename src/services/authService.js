@@ -470,6 +470,42 @@ class AuthService {
             };
         }
     }
+
+    /**
+     * 退出登录：清理本地与会话缓存，并广播登出事件
+     */
+    logout() {
+        try {
+            console.log('🚪 执行退出登录，开始清理本地缓存');
+            // 清理与登录/用户相关
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userInfo');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userName');
+            // 钱包相关
+            localStorage.removeItem('walletAddress');
+            localStorage.removeItem('isWalletConnected');
+            localStorage.removeItem('walletNetwork');
+            localStorage.removeItem('walletType');
+            // 其它状态
+            localStorage.removeItem('registeredAccount');
+            sessionStorage.removeItem('fromLogin');
+            sessionStorage.removeItem('afterPasswordReset');
+            sessionStorage.removeItem('resetEmail');
+            sessionStorage.removeItem('dashboard-scroll-position');
+            sessionStorage.removeItem('account-settings-scroll-position');
+            
+            // 兜底：可选，必要时清空全部
+            // localStorage.clear();
+            // sessionStorage.clear();
+            
+            // 广播事件，供全局监听重置UI
+            window.dispatchEvent(new CustomEvent('userLoggedOut'));
+            console.log('✅ 本地缓存清理完成');
+        } catch (e) {
+            console.error('❌ 清理本地缓存时发生错误:', e);
+        }
+    }
 }
 
 // 创建单例实例

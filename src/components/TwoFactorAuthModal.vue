@@ -146,7 +146,7 @@
             <!-- 底部操作按钮 -->
             <div class="modal-footer">
               
-              <button v-if="currentStep === 'email'" @click="handleEmailVerification" class="action-btn">
+              <button v-if="currentStep === 'email' || currentStep === 'totp'" @click="handleDone" class="action-btn">
                 <span v-if="loading" class="loading-spinner"></span>
                 Confirm
               </button>

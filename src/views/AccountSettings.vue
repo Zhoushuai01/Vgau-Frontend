@@ -499,6 +499,7 @@ import { useScrollMemory } from '../utils/scrollMemory'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import constants from '../constants.js'
+import authService from '../services/authService.js'
 
 // 使用滚动记忆功能
 useScrollMemory('account-settings')
@@ -1176,15 +1177,12 @@ const handleUserName = () => {
 }
 
 const handleLogout = () => {
-  // 清空滚动位置数据
-  sessionStorage.removeItem('account-settings-scroll-position')
-  sessionStorage.removeItem('dashboard-scroll-position')
-  
-  // 滚动到页面顶部
-  window.scrollTo(0, 0)
-  
-  // 跳转到登录页面
-  router.push('/login')
+  try {
+    authService.logout()
+  } finally {
+    window.scrollTo(0, 0)
+    router.push('/login')
+  }
 }
 
 // 开始编辑名称
