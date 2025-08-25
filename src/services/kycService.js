@@ -271,6 +271,10 @@ class KYCService {
     if (!formData.nationality) {
       throw new Error('国籍不能为空')
     }
+    // 验证国籍代码格式（2-3位大写字母）
+    if (!/^[A-Z]{2,3}$/.test(formData.nationality)) {
+      throw new Error('国籍代码格式错误')
+    }
     if (!formData.gender) {
       throw new Error('性别不能为空')
     }
@@ -279,6 +283,10 @@ class KYCService {
     }
     if (!addressData.country) {
       throw new Error('国家/地区不能为空')
+    }
+    // 验证国家代码格式（2-3位大写字母）
+    if (!/^[A-Z]{2,3}$/.test(addressData.country)) {
+      throw new Error('国家代码格式错误')
     }
     if (!addressData.province) {
       throw new Error('州/省/郡不能为空')
@@ -319,7 +327,7 @@ class KYCService {
     return {
       // 个人信息
       realName: formData.name,
-      nationality: formData.nationality,
+      nationality: formData.nationality, // 现在发送的是ISO3166国家代码
       gender: formData.gender, // 直接使用下拉框的值，已经是 MALE/FEMALE/OTHER
       birthDate: formData.dateOfBirth,
       
@@ -331,7 +339,7 @@ class KYCService {
       otherDocumentDescription: formData.otherDocumentDescription,
       
       // 地址信息
-      countryRegion: addressData.country,
+      countryRegion: addressData.country, // 现在发送的是ISO3166国家代码
       stateProvince: addressData.province,
       city: addressData.city,
       postalCode: addressData.postalCode || '',

@@ -181,7 +181,7 @@
                   <div class="input-wrapper">
                     <input 
                       type="text" 
-                      v-model="formData.nationality" 
+                      :value="getNationalityDisplayName(formData.nationality)" 
                       placeholder="Nationality" 
                       class="form-input"
                       readonly
@@ -446,19 +446,19 @@
                   <!-- 第一行：Country 和 Province -->
                   <div class="form-row">
                     <div class="form-group country-group">
-                      <div class="input-wrapper">
-                        <input 
-                          type="text" 
-                          v-model="addressData.country" 
-                          placeholder="Country" 
-                          class="form-input"
-                          readonly
-                          @click="toggleCountryDropdown"
-                        />
-                        <div class="input-icon" @click="toggleCountryDropdown">
-                          <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
-                        </div>
-                      </div>
+                                        <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      :value="getCountryDisplayName(addressData.country)" 
+                      placeholder="Country" 
+                      class="form-input"
+                      readonly
+                      @click="toggleCountryDropdown"
+                    />
+                    <div class="input-icon" @click="toggleCountryDropdown">
+                      <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
+                    </div>
+                  </div>
                       
                       <!-- 国家下拉框 -->
                       <div v-if="showCountryDropdown" class="country-dropdown">
@@ -1296,7 +1296,7 @@ const validateDateFormat = (dateString) => {
 
 // 选择国籍
 const selectNationality = (nationality) => {
-  formData.value.nationality = nationality.name
+  formData.value.nationality = nationality.code // 使用国家代码而不是名称
   showNationalityDropdown.value = false
   nationalitySearch.value = ''
   filteredNationalities.value = nationalityList.value
@@ -1433,10 +1433,24 @@ const getDefaultCountries = () => {
 
 // 选择国家
 const selectCountry = (country) => {
-  addressData.value.country = country.name
+  addressData.value.country = country.code // 使用国家代码而不是名称
   showCountryDropdown.value = false
   countrySearch.value = ''
   filteredCountries.value = countryList.value
+}
+
+// 获取国籍显示名称
+const getNationalityDisplayName = (code) => {
+  if (!code) return ''
+  const nationality = nationalityList.value.find(n => n.code === code)
+  return nationality ? nationality.name : code
+}
+
+// 获取国家显示名称
+const getCountryDisplayName = (code) => {
+  if (!code) return ''
+  const country = countryList.value.find(c => c.code === code)
+  return country ? country.name : code
 }
 
 // 关闭提交成功弹窗

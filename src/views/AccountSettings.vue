@@ -138,21 +138,37 @@
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.referrer"
-                      placeholder="Enter referral code"
+                      :placeholder="hasReferrerBeenBound ? 'Referrer already bound' : 'Enter referral code'"
+                      maxlength="20"
+                      :readonly="hasReferrerBeenBound"
+                      :class="{ 'bound': hasReferrerBeenBound }"
                     >
                     <div class="action-container" @click.stop>
                       <!-- 显示保存成功消息 -->
                       <span v-if="showReferrerSavedMessage" class="saved-message">Saved successfully</span>
                       
-                      <!-- 显示保存按钮 -->
+                      <!-- 显示保存按钮，仅在未绑定时显示 -->
                       <button 
-                        v-else
+                        v-else-if="!hasReferrerBeenBound"
                         class="edit-button" 
                         @click="saveReferrer"
+                        :disabled="!userInfo.referrer.trim()"
                       >
                         <span class="save-text">Save</span>
                       </button>
+                      
+                      <!-- 已绑定时显示已绑定状态 -->
+                      <span v-else class="bound-status">Bound</span>
                     </div>
+                  </div>
+                  <!-- 推荐人说明 -->
+                  <div class="referrer-info">
+                    <p v-if="!hasReferrerBeenBound" class="info-text">
+                      Enter referral code to receive additional rewards and benefits. Each user can only bind one referrer.
+                    </p>
+                    <p v-else class="info-text">
+                      Referrer has been bound successfully. This binding is permanent and cannot be changed.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -495,6 +511,7 @@ const nameInput = ref(null)
 const showSavedMessage = ref(false)
 const showReferrerSavedMessage = ref(false)
 const hasNameBeenSaved = ref(false) // 跟踪昵称是否已保存过
+const hasReferrerBeenBound = ref(false) // 跟踪是否已绑定推荐人
 let originalUsername = '' // 保存原始用户名，用于取消编辑
 let savedMessageTimeout = null // 用于控制成功消息的显示时间
 let referrerSavedMessageTimeout = null // 用于控制推荐人成功消息的显示时间
@@ -572,6 +589,11 @@ const loadUserData = () => {
     email: savedEmail, // 使用保存的邮箱
     walletAddress: '', // 钱包地址从服务端获取，不存储在本地
     referrer: savedReferrer // 使用保存的推荐人
+  }
+  
+  // 检查是否已经绑定了推荐人
+  if (savedReferrer && savedReferrer.trim()) {
+    hasReferrerBeenBound.value = true
   }
   
   // 加载真实的用户数据（包括钱包地址）
@@ -1106,25 +1128,83 @@ const cancelNameEdit = () => {
 }
 
 // 保存推荐人
-const saveReferrer = () => {
-  // 保存推荐人到localStorage
-  localStorage.setItem('userReferrer', userInfo.value.referrer)
-  
-  // 显示保存成功消息
-  showReferrerSavedMessage.value = true
-  
-  // 清除之前的定时器（如果存在）
-  if (referrerSavedMessageTimeout) {
-    clearTimeout(referrerSavedMessageTimeout)
+const saveReferrer = async () => {
+  try {
+    // 验证推荐人代码
+    if (!userInfo.value.referrer.trim()) {
+      alert('请输入推荐人代码')
+      return
+    }
+    
+    // 导入API客户端
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    // 调用绑定邀请人接口
+    const response = await ApiClient.post('/api/invite/bind', {
+      inviteCode: userInfo.value.referrer.trim()
+    })
+    
+    if (response.data && response.data.success) {
+      // 绑定成功
+      console.log('✅ 推荐人绑定成功:', userInfo.value.referrer)
+      
+      // 设置已绑定状态
+      hasReferrerBeenBound.value = true
+      
+      // 保存推荐人到localStorage
+      localStorage.setItem('userReferrer', userInfo.value.referrer)
+      
+      // 显示保存成功消息
+      showReferrerSavedMessage.value = true
+      
+      // 清除之前的定时器（如果存在）
+      if (referrerSavedMessageTimeout) {
+        clearTimeout(referrerSavedMessageTimeout)
+      }
+      
+      // 1.5秒后隐藏成功消息
+      referrerSavedMessageTimeout = setTimeout(() => {
+        showReferrerSavedMessage.value = false
+      }, 1500)
+      
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || '绑定推荐人失败'
+      alert(errorMessage)
+    }
+    
+  } catch (error) {
+    console.error('❌ 绑定推荐人失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          alert(data?.message || '推荐人代码格式错误')
+          break
+        case 404:
+          alert('推荐人代码不存在')
+          break
+        case 409:
+          alert('您已经绑定过推荐人，无法重复绑定')
+          break
+        case 422:
+          alert('推荐人代码无效')
+          break
+        case 500:
+          alert('服务器错误，请稍后重试')
+          break
+        default:
+          alert(data?.message || '绑定推荐人失败')
+      }
+    } else if (error.request) {
+      alert('网络错误，请检查连接后重试')
+    } else {
+      alert('绑定推荐人时发生未知错误')
+    }
   }
-  
-  // 1.5秒后隐藏成功消息
-  referrerSavedMessageTimeout = setTimeout(() => {
-    showReferrerSavedMessage.value = false
-  }, 1500)
-  
-  // 这里可以添加保存到服务器的逻辑
-  console.log('推荐人已保存:', userInfo.value.referrer)
 }
 
 // 验证TOTP表单
@@ -1979,6 +2059,15 @@ onUnmounted(() => {
   opacity: 0.8;
 }
 
+.edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edit-button:disabled .save-text {
+  color: rgba(255, 237, 138, 0.5);
+}
+
 .edit-icon {
   width: 100%;
   height: 100%;
@@ -2061,6 +2150,29 @@ onUnmounted(() => {
 .form-input[readonly]:hover {
   border-color: rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.05);
+}
+
+/* 已绑定的推荐人输入框样式 */
+.form-input.bound {
+  background: rgba(76, 239, 168, 0.1);
+  border-color: rgba(76, 239, 168, 0.3);
+  color: rgba(76, 239, 168, 0.8);
+  cursor: not-allowed;
+}
+
+.form-input.bound:hover {
+  background: rgba(76, 239, 168, 0.1);
+  border-color: rgba(76, 239, 168, 0.3);
+}
+
+/* 已绑定状态文字样式 */
+.bound-status {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #4CEFA8;
+  white-space: nowrap;
+  animation: fadeIn 0.3s ease;
 }
 
 /* 错误输入框样式 */
@@ -2702,6 +2814,22 @@ onUnmounted(() => {
 
 .info-text:last-child {
   margin-bottom: 0;
+}
+
+/* 推荐人信息样式 */
+.referrer-info {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 215, 0, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 6px;
+}
+
+.referrer-info .info-text {
+  font-size: 12px;
+  color: rgba(255, 215, 0, 0.8);
+  margin: 0;
+  line-height: 1.4;
 }
 
 /* 绑定按钮容器 */
