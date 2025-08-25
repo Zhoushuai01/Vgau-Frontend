@@ -170,7 +170,13 @@ class ApiResponse {
     }
     
     getData() {
-        return this.data;
+        // 返回完整的响应数据，包括success、data、message等字段
+        return {
+            success: this.success,
+            data: this.data,
+            message: this.message,
+            code: this.code
+        };
     }
     
     getMessage() {

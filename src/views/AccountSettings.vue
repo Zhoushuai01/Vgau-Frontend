@@ -288,14 +288,16 @@
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">Current Wallet Address</label>
+
                   </div>
                   <div class="input-container">
                     <input 
                       type="text" 
                       class="form-input" 
-                      v-model="userInfo.walletAddress"
+                      :value="walletAddressDisplay"
                       placeholder="No wallet bound yet"
                       readonly
+                      :title="'Current wallet address: ' + (walletAddressDisplay || 'No wallet bound')"
                     >
                   </div>
                 </div>
@@ -489,7 +491,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import TopNavbar from '../components/TopNavbar.vue'
 import BottomNavbar from '../components/BottomNavbar.vue'
@@ -503,6 +505,12 @@ useScrollMemory('account-settings')
 
 // 获取路由实例
 const router = useRouter()
+
+// 计算属性：监控钱包地址变化
+const walletAddressDisplay = computed(() => {
+  console.log('🔄 计算属性触发 - 当前钱包地址:', userInfo.value.walletAddress)
+  return userInfo.value.walletAddress || ''
+})
 
 // 响应式数据
 const isSaving = ref(false)
@@ -604,11 +612,65 @@ const loadUserData = () => {
 
 
 
+
+
+
+
 // 加载用户钱包数据
 const loadUserWalletData = async () => {
   try {
-    // 钱包地址从服务端获取，不存储在本地
-    userInfo.value.walletAddress = ''
+    console.log('📊 开始加载用户钱包数据...')
+    console.log('📊 当前 userInfo.value.walletAddress:', userInfo.value.walletAddress)
+    
+    // 导入钱包服务
+    const { default: walletService } = await import('../services/walletService.js')
+    
+    // 调用钱包列表接口
+    const result = await walletService.getWalletList()
+    console.log('📊 API调用结果:', result)
+    
+    if (result && result.success) {
+      const walletList = result.data || []
+      console.log('📊 获取到钱包列表:', walletList)
+      console.log('📊 钱包列表长度:', walletList.length)
+      
+      if (walletList.length > 0) {
+        // 获取第一个钱包地址（最新的）
+        const latestWallet = walletList[0]
+        console.log('📊 最新钱包对象:', latestWallet)
+        console.log('📊 最新钱包地址字段:', latestWallet.walletAddress)
+        
+        // 使用Vue的nextTick确保响应式更新
+        const { nextTick } = await import('vue')
+        
+        userInfo.value.walletAddress = latestWallet.walletAddress
+        console.log('📊 设置钱包地址:', latestWallet.walletAddress)
+        console.log('📊 userInfo.value.walletAddress 更新后:', userInfo.value.walletAddress)
+        
+        // 强制触发响应式更新
+        await nextTick()
+        console.log('📊 nextTick后 userInfo.value.walletAddress:', userInfo.value.walletAddress)
+        
+        // 可以添加更多钱包信息的显示
+        console.log('📊 钱包详细信息:', {
+          address: latestWallet.walletAddress,
+          shortAddress: latestWallet.shortAddress,
+          chainName: latestWallet.chainName,
+          displayName: latestWallet.displayName,
+          status: latestWallet.status,
+          isTestnet: latestWallet.isTestnet
+        })
+      } else {
+        // 没有绑定钱包
+        userInfo.value.walletAddress = ''
+        console.log('📊 用户未绑定钱包')
+        console.log('📊 userInfo.value.walletAddress 清空后:', userInfo.value.walletAddress)
+      }
+    } else {
+      console.log('📊 获取钱包列表失败，清空钱包地址')
+      console.log('📊 失败原因:', result)
+      userInfo.value.walletAddress = ''
+    }
     
     // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
     localStorage.removeItem('userWalletAddress')
@@ -620,10 +682,10 @@ const loadUserWalletData = async () => {
     // 强制重置钱包状态，确保按钮可用
     isBindingWallet.value = false
     
-    console.log('📊 钱包地址从服务端获取，本地不存储，按钮状态已重置')
+    console.log('📊 钱包数据加载完成')
     
   } catch (error) {
-    console.error('加载用户钱包数据失败:', error)
+    console.error('❌ 加载用户钱包数据失败:', error)
     // 如果加载失败，清空钱包地址
     userInfo.value.walletAddress = ''
     isBindingWallet.value = false
@@ -855,8 +917,8 @@ const bindWallet = async () => {
       
       console.log('🎉 钱包绑定成功!')
       
-      // 钱包地址已保存到服务端，本地不存储
-      userInfo.value.walletAddress = walletAddress
+      // 重新加载钱包数据以获取最新的钱包地址
+      await loadUserWalletData()
       
       // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
       localStorage.removeItem('userWalletAddress')
@@ -2079,6 +2141,44 @@ onUnmounted(() => {
   font-size: 16px;
   line-height: 1.5;
   color: #FFFFFF;
+}
+
+.refresh-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: all 0.3s ease;
+  margin-left: 8px;
+}
+
+.refresh-button:hover:not(:disabled) {
+  color: #FFD700;
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.refresh-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.refresh-button:disabled svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .input-container {

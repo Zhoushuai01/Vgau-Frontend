@@ -137,6 +137,28 @@ class WalletService {
             throw error;
         }
     }
+
+    /**
+     * 获取用户钱包列表
+     * 接口：GET /api/wallet/list
+     */
+    async getWalletList() {
+        try {
+            console.log('📊 获取用户钱包列表');
+            
+            const response = await api.get('/api/wallet/list');
+            const responseData = response.getData();
+            
+            console.log('📥 钱包列表响应:', responseData);
+            return responseData;
+            
+        } catch (error) {
+            console.error('❌ 获取钱包列表失败:', error);
+            throw error;
+        }
+    }
+
+
 }
 
 // 创建单例实例
