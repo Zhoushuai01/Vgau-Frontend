@@ -1,3 +1,8 @@
 * [32mmaster[m
   [31mremotes/origin/HEAD[m -> origin/master
   [31mremotes/origin/master[m
+[33md9ecd9a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m Initial commit: VeriGold frontend application
+[33m412ef76[m[33m ([m[1;31morigin/master[m[33m)[m feat: 实现钱包一次性绑定功能和修复toString错误
+[33maf22f4d[m Initial commit: VGAU Frontend Project
+[33m94819b9[m 优化2FA登录流程：从登录响应获取TOTP状态，移除额外的API调用
+[33m1e7230d[m 增强TOTP状态检查的错误处理和日志记录，便于调试API调用问题
