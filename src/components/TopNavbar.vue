@@ -303,8 +303,19 @@ const handleWalletConnectSuccess = (data) => {
       detail: { address, network }
     }))
     
+    // 触发钱包连接成功事件（用于AccountSettings组件）
+    window.dispatchEvent(new CustomEvent('wallet-connected', {
+      detail: { address, network }
+    }))
+    
     console.log('钱包连接成功:', address, network)
   }
+}
+
+// 处理钱包连接模态框显示事件
+const handleShowWalletConnectModal = () => {
+  console.log('🔗 显示钱包连接模态框')
+  showWalletConnectModal.value = true
 }
 
 // 监听钱包断开连接事件
@@ -516,6 +527,9 @@ window.addEventListener('keydown', handleKeydown)
 
 // 监听2FA模态框显示事件
 window.addEventListener('show-2fa-modal', handleShow2FAModal)
+
+// 监听钱包连接模态框显示事件
+window.addEventListener('show-wallet-connect-modal', handleShowWalletConnectModal)
 })
 
 onUnmounted(() => {
@@ -525,6 +539,7 @@ onUnmounted(() => {
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('show-2fa-modal', handleShow2FAModal)
+  window.removeEventListener('show-wallet-connect-modal', handleShowWalletConnectModal)
   
   // 确保弹窗关闭
   showDisconnectConfirm.value = false

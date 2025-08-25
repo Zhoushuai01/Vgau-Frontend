@@ -661,6 +661,49 @@ const bindWallet = async () => {
   try {
     console.log('🔗 开始钱包绑定流程...')
     
+    // 步骤0: 检测钱包连接状态
+    console.log('🔍 检测钱包连接状态...')
+    
+    // 导入Web3服务
+    const { default: web3Service } = await import('../services/web3Service.js')
+    
+    // 检查是否已连接钱包
+    if (!web3Service.isConnected()) {
+      console.log('❌ 钱包未连接，需要先连接钱包')
+      
+      // 显示钱包连接模态框
+      window.dispatchEvent(new CustomEvent('show-wallet-connect-modal'))
+      
+      // 等待钱包连接完成
+      const walletConnected = await new Promise((resolve, reject) => {
+        const handleWalletConnected = (event) => {
+          window.removeEventListener('wallet-connected', handleWalletConnected)
+          window.removeEventListener('wallet-connect-cancelled', handleWalletCancelled)
+          resolve(event.detail)
+        }
+        
+        const handleWalletCancelled = (event) => {
+          window.removeEventListener('wallet-connected', handleWalletConnected)
+          window.removeEventListener('wallet-connect-cancelled', handleWalletCancelled)
+          reject(new Error('Wallet connection cancelled'))
+        }
+        
+        window.addEventListener('wallet-connected', handleWalletConnected)
+        window.addEventListener('wallet-connect-cancelled', handleWalletCancelled)
+        
+        // 设置超时
+        setTimeout(() => {
+          window.removeEventListener('wallet-connected', handleWalletConnected)
+          window.removeEventListener('wallet-connect-cancelled', handleWalletCancelled)
+          reject(new Error('Wallet connection timeout'))
+        }, 60000) // 1分钟超时
+      })
+      
+      console.log('✅ 钱包连接成功:', walletConnected)
+    } else {
+      console.log('✅ 钱包已连接')
+    }
+    
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
     
@@ -677,11 +720,30 @@ const bindWallet = async () => {
     }
     
     const availableMethods = start2faResponse.data.data?.availableMethods || []
-    // 钱包绑定需要完成两种验证方式
-    const requiredCount = 2
-    const remainingCount = 2
     
-    console.log('✅ 钱包绑定2FA会话启动成功:', { availableMethods, requiredCount, remainingCount })
+    // 根据用户的TOTP绑定状态决定验证要求
+    let requiredCount = 1 // 默认只需要1种验证方式
+    let remainingCount = 1
+    
+    // 检查用户是否绑定了TOTP
+    if (isTotpEnabled.value) {
+      // 如果用户绑定了TOTP，需要完成两种验证方式
+      requiredCount = 2
+      remainingCount = 2
+      console.log('🔐 用户已绑定TOTP，需要完成两种验证方式')
+    } else {
+      // 如果用户没有绑定TOTP，只需要邮箱验证
+      requiredCount = 1
+      remainingCount = 1
+      console.log('📧 用户未绑定TOTP，只需要邮箱验证')
+    }
+    
+    console.log('✅ 钱包绑定2FA会话启动成功:', { 
+      availableMethods, 
+      requiredCount, 
+      remainingCount,
+      isTotpEnabled: isTotpEnabled.value 
+    })
     
     // 步骤2: 显示2FA验证界面
     // 这里需要触发2FA模态框显示
@@ -736,7 +798,7 @@ const bindWallet = async () => {
     console.log('✅ 2FA验证完全完成，开始钱包绑定流程...')
     
     try {
-      // 步骤1: 获取钱包地址和链ID
+      // 步骤3: 获取钱包地址和链ID
       if (!window.ethereum) {
         throw new Error('MetaMask not installed. Please install MetaMask extension.')
       }
@@ -752,7 +814,7 @@ const bindWallet = async () => {
       
       console.log('📊 获取钱包信息:', { walletAddress, chainIdHex, chainId })
       
-      // 步骤2: 获取签名挑战
+      // 步骤4: 获取签名挑战
       console.log('🔐 获取签名挑战...')
       const challengeResponse = await ApiClient.post('/api/wallet/bind/challenge', {
         walletAddress,
@@ -769,7 +831,7 @@ const bindWallet = async () => {
       
       console.log('✅ 获取挑战成功:', { challengeId, message: challengeMessage })
       
-      // 步骤3: 使用钱包签名挑战
+      // 步骤5: 使用钱包签名挑战
       console.log('✍️ 请求钱包签名...')
       const signature = await window.ethereum.request({
         method: 'personal_sign',
@@ -778,7 +840,7 @@ const bindWallet = async () => {
       
       console.log('✅ 签名完成:', signature)
       
-      // 步骤4: 确认钱包绑定
+      // 步骤6: 确认钱包绑定
       console.log('📤 确认钱包绑定...')
       const confirmResponse = await ApiClient.post('/api/wallet/bind/confirm', {
         challengeId,
@@ -833,6 +895,10 @@ const bindWallet = async () => {
       errorMessage = 'MetaMask not detected. Please install MetaMask extension'
     } else if (error.message.includes('No accounts found')) {
       errorMessage = 'No accounts found. Please unlock your wallet and try again'
+    } else if (error.message.includes('Wallet connection cancelled')) {
+      errorMessage = 'Wallet connection was cancelled. Please try again'
+    } else if (error.message.includes('Wallet connection timeout')) {
+      errorMessage = 'Wallet connection timeout. Please try again'
     } else if (error.message.includes('2FA verification')) {
       errorMessage = error.message
     } else if (error.response) {

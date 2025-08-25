@@ -89,6 +89,9 @@ const isCurrentNetworkSupported = ref(false)
 const closeModal = () => {
   emit('close')
   resetState()
+  
+  // 触发钱包连接取消事件
+  window.dispatchEvent(new CustomEvent('wallet-connect-cancelled'))
 }
 
 // 重置状态
