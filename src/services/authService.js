@@ -373,10 +373,10 @@ class AuthService {
             }
         }
         
-        // 检查是否是重置密码后的登录（即使需要2FA也跳过）
+        // 检查是否是重置密码后的登录（只有在不需要2FA时才跳过）
         const resetEmail = sessionStorage.getItem('resetEmail');
-        if (resetEmail && success === true) {
-            console.log('🔄 检测到重置密码后的登录，强制跳过2FA认证');
+        if (resetEmail && success === true && requires2FA !== true) {
+            console.log('🔄 检测到重置密码后的登录，且不需要2FA，跳过认证');
             
             // 尝试获取用户信息，如果没有则创建一个基本的
             let finalUserInfo = userInfo;
@@ -402,8 +402,20 @@ class AuthService {
         }
         
         // 情况2：需要2FA认证（密码正确但需要二次验证）
-        if (success === true && loginSuccess === false && requires2FA === true) {
+        // 检查requires2FA字段或message字段
+        const needs2FA = requires2FA === true || message === '2FA verification required';
+        
+        if (success === true && needs2FA) {
             console.log('🔐 密码正确，需要2FA认证，可用方法:', availableMethods);
+            console.log('🔐 详细状态:', { success, loginSuccess, requires2FA, message });
+            console.log('🔐 返回2FA认证数据:', {
+                success: true,
+                requires2FA: true,
+                availableMethods: availableMethods || [],
+                requiredMethodsCount: requiredMethodsCount || 1,
+                remainingRequiredCount: remainingRequiredCount || 1,
+                verifiedMethods: verifiedMethods || []
+            });
             
             return {
                 success: true, // 密码验证通过
@@ -434,8 +446,24 @@ class AuthService {
             console.log('⚠️ 意外的响应状态:', { 
                 success,
                 loginSuccess, 
-                requires2FA 
+                requires2FA,
+                message
             });
+            
+            // 特殊处理：如果message是"2FA verification required"，说明需要2FA
+            if (message === '2FA verification required') {
+                console.log('🔐 通过message字段检测到需要2FA认证');
+                return {
+                    success: true,
+                    requires2FA: true,
+                    message: message,
+                    availableMethods: availableMethods || [],
+                    requiredMethodsCount: requiredMethodsCount || 1,
+                    remainingRequiredCount: remainingRequiredCount || 1,
+                    verifiedMethods: verifiedMethods || []
+                };
+            }
+            
             return {
                 success: false,
                 message: message || '登录状态异常，请重试'

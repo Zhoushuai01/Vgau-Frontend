@@ -217,16 +217,37 @@ const handleSignIn = async () => {
     const result = authService.handleLoginResponse(loginData)
     console.log('📊 处理后的结果:', result)
     
-    if (result.requires2FA) {
+    // 详细调试信息
+    console.log('🔍 详细调试信息:', {
+      loginDataSuccess: loginData.success,
+      loginDataMessage: loginData.message,
+      loginDataData: loginData.getData(),
+      resultSuccess: result.success,
+      resultRequires2FA: result.requires2FA,
+      resultAvailableMethods: result.availableMethods
+    })
+    
+    // 检查是否需要2FA认证（包括message字段检查）
+    const needs2FA = result.requires2FA || result.message === '2FA verification required';
+    
+    if (needs2FA) {
       // 需要2FA认证（密码正确但需要二次验证）
       console.log('🔐 需要2FA验证:', {
         availableMethods: result.availableMethods,
         requiredCount: result.requiredMethodsCount,
         remainingCount: result.remainingRequiredCount,
-        verifiedMethods: result.verifiedMethods
+        verifiedMethods: result.verifiedMethods,
+        message: result.message
       })
       
-
+      // 强制进入2FA认证流程
+      console.log('🚀 强制进入2FA认证流程')
+      
+      console.log('🔐 2FA验证条件检查:', {
+        resultRequires2FA: result.requires2FA,
+        resultSuccess: result.success,
+        availableMethodsLength: result.availableMethods ? result.availableMethods.length : 0
+      })
       
       // 处理可用的2FA方法（只支持EMAIL和TOTP）
       const methods = (result.availableMethods || [])
@@ -239,16 +260,68 @@ const handleSignIn = async () => {
         })
         .filter(method => ['EMAIL_VERIFY_CODE', 'TOTP_CODE'].includes(method))
 
+      console.log('🔐 处理后的2FA方法:', methods)
+
       // 设置2FA模态框数据
       twoFAAvailableMethods.value = methods
       twoFARequiredCount.value = result.requiredMethodsCount || 1
       twoFARemainingCount.value = result.remainingRequiredCount || 1
       twoFAVerifiedMethods.value = result.verifiedMethods || []
 
+      console.log('🔐 2FA模态框数据设置完成:', {
+        visible: twoFAVisible.value,
+        availableMethods: twoFAAvailableMethods.value,
+        requiredCount: twoFARequiredCount.value,
+        remainingCount: twoFARemainingCount.value,
+        verifiedMethods: twoFAVerifiedMethods.value
+      })
       
       // 显示2FA模态框
       twoFAVisible.value = true
-      console.log('🔐 2FA模态框已显示')
+      console.log('🔐 2FA模态框已显示，visible =', twoFAVisible.value)
+      
+      // 强制设置所有必要的状态
+      console.log('🔐 强制设置2FA模态框状态')
+      twoFAVisible.value = true
+      twoFAAvailableMethods.value = methods.length > 0 ? methods : ['EMAIL_VERIFY_CODE']
+      twoFARequiredCount.value = result.requiredMethodsCount || 1
+      twoFARemainingCount.value = result.remainingRequiredCount || 1
+      twoFAVerifiedMethods.value = result.verifiedMethods || []
+      
+      // 强制确保模态框显示
+      console.log('🔐 强制确保2FA模态框显示')
+      setTimeout(() => {
+        if (!twoFAVisible.value) {
+          console.log('⚠️ 模态框未显示，重新设置')
+          twoFAVisible.value = true
+        }
+      }, 0)
+      
+      // 强制触发Vue更新
+      await nextTick()
+      console.log('🔐 nextTick后2FA模态框状态:', {
+        visible: twoFAVisible.value,
+        modalElement: document.querySelector('.modal-overlay')
+      })
+      
+      // 添加延迟检查，确保模态框正确显示
+      setTimeout(() => {
+        console.log('🔐 延迟检查2FA模态框状态:', {
+          visible: twoFAVisible.value,
+          modalElement: document.querySelector('.modal-overlay'),
+          modalContent: document.querySelector('.modal-container')
+        })
+        
+        // 如果模态框仍然没有显示，强制显示
+        if (!document.querySelector('.modal-overlay')) {
+          console.log('⚠️ 模态框未显示，强制显示')
+          twoFAVisible.value = true
+          twoFAAvailableMethods.value = ['EMAIL_VERIFY_CODE']
+          twoFARequiredCount.value = 1
+          twoFARemainingCount.value = 1
+          twoFAVerifiedMethods.value = []
+        }
+      }, 100)
       
       return
     } else if (result.success) {

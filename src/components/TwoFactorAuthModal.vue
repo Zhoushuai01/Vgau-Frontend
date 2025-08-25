@@ -6,8 +6,8 @@
 
     
     <Transition name="modal">
-      <div v-if="props.visible" class="modal-overlay" @click="handleOverlayClick">
-
+      <div v-if="props.visible || forceShow" class="modal-overlay" @click="handleOverlayClick">
+        
 
         <div class="modal-container" @click.stop>
           <!-- 背景装饰 -->
@@ -42,8 +42,10 @@
 
             <!-- 选择验证方法页面 -->
             <div v-if="currentStep === 'select'" class="step-content">
+              
               <div class="verification-options">
-                <button v-if="allowEmail || props.verifiedMethods.includes('EMAIL_VERIFY_CODE')" 
+                <!-- 如果没有可用方法，强制显示邮箱验证选项 -->
+                <button v-if="allowEmail || props.verifiedMethods.includes('EMAIL_VERIFY_CODE') || availableMethods.length === 0" 
                         @click="selectEmailVerification" 
                         class="option-btn"
                         :class="{ 'verified': props.verifiedMethods.includes('EMAIL_VERIFY_CODE') }"
@@ -79,7 +81,13 @@
                   </div>
                 </button>
                 
-
+              </div>
+              
+              <!-- 如果没有可用方法，显示错误信息 -->
+              <div v-if="availableMethods.length === 0 && !allowEmail && !allowTotp" class="error-message">
+                <p>❌ 没有可用的验证方法</p>
+                <p>请联系管理员或尝试重新登录</p>
+                <button @click="handleClose" class="action-btn">关闭</button>
               </div>
             </div>
 
@@ -114,13 +122,19 @@
               <div class="verification-form">
                 <div class="form-group">
                   <label class="form-label">Google Authenticator Code</label>
-                  <input 
-                    v-model="totpCode"
-                    type="text"
-                    placeholder="Please check your authenticator app"
-                    class="form-input"
-                    maxlength="6"
-                  />
+                  <div class="input-group">
+                    <input 
+                      v-model="totpCode"
+                      type="text"
+                      placeholder="Please enter your TOTP code"
+                      class="form-input"
+                      maxlength="6"
+                    />
+                    <button @click="verifyTOTPCode" class="action-btn">
+                      <span v-if="loading" class="loading-spinner"></span>
+                      Verify
+                    </button>
+                  </div>
                 </div>
                 
                 <div class="support-link">
@@ -129,14 +143,14 @@
               </div>
             </div>
 
-
-
-            <!-- 底部按钮 -->
-            <div v-if="currentStep !== 'select'" class="modal-footer">
-              <button @click="handleDone" class="action-btn" :disabled="!canSubmit">
+            <!-- 底部操作按钮 -->
+            <div class="modal-footer">
+              
+              <button v-if="currentStep === 'email'" @click="handleEmailVerification" class="action-btn">
                 <span v-if="loading" class="loading-spinner"></span>
-                {{ getButtonText() }}
+                Confirm
               </button>
+              
             </div>
           </div>
         </div>
@@ -193,7 +207,66 @@ const totpCode = ref('')
 const emailCodeSent = ref(false)
 const loading = ref(false)
 const totpEnabled = ref(false) // TOTP是否已启用
-const availableMethods = ref([]) // 实际可用的验证方法
+const forceShow = ref(false) // 强制显示标志
+
+// 监听props变化，更新可用方法
+const availableMethods = computed(() => {
+  console.log('🔄 更新可用方法:', props.availableMethods)
+  return props.availableMethods || []
+})
+
+// 检查TOTP状态
+const checkTotpStatus = async () => {
+  try {
+    console.log('🔍 检查TOTP状态...')
+    const response = await authService.checkTotpStatus()
+    if (response && response.success && response.data) {
+      totpEnabled.value = response.data.enabled === true
+      console.log('🔍 TOTP状态:', totpEnabled.value)
+    } else {
+      totpEnabled.value = false
+      console.log('🔍 TOTP未启用')
+    }
+  } catch (error) {
+    console.error('❌ 检查TOTP状态失败:', error)
+    totpEnabled.value = false
+  }
+}
+
+// 监听visible属性变化
+watch(() => props.visible, (newVisible) => {
+  console.log('👁️ 2FA模态框可见性变化:', newVisible)
+  if (newVisible) {
+    console.log('🔐 2FA模态框显示，重置状态')
+    console.log('🔐 当前props状态:', {
+      visible: props.visible,
+      availableMethods: props.availableMethods,
+      requiredCount: props.requiredCount,
+      remainingCount: props.remainingCount,
+      verifiedMethods: props.verifiedMethods
+    })
+    
+    // 强制显示
+    forceShow.value = true
+    
+    // 重置状态
+    currentStep.value = 'select'
+    emailCode.value = ''
+    totpCode.value = ''
+    emailCodeSent.value = false
+    loading.value = false
+    
+    // 检查TOTP状态
+    checkTotpStatus()
+  } else {
+    forceShow.value = false
+  }
+}, { immediate: true })
+
+// 监听availableMethods变化
+watch(() => props.availableMethods, (newMethods) => {
+  console.log('🔄 availableMethods变化:', newMethods)
+}, { immediate: true })
 
 
 
@@ -741,6 +814,20 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.error-message {
+  text-align: center;
+  padding: 20px;
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.error-message p {
+  margin: 8px 0;
+  color: #ff6b6b;
 }
 
 .option-btn {
