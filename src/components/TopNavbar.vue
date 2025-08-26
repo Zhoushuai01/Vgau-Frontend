@@ -12,7 +12,7 @@
           <button 
             class="nav-button" 
             :class="{ active: currentPage === 'transaction' }"
-            @click="$emit('transaction')"
+            @click="emit('transaction')"
           >
             Transaction
           </button>
@@ -20,7 +20,7 @@
           <button 
             class="nav-button" 
             :class="{ active: currentPage === 'account-settings' }"
-            @click="$emit('account-settings')"
+            @click="emit('account-settings')"
           >
             Account settings
           </button>
@@ -56,11 +56,11 @@
               </div>
             </div>
           </div>
-          <button class="nav-button user-name-button" @click="$emit('user-name')">{{ userName }}</button>
+          <button class="nav-button user-name-button" @click="emit('user-name')">{{ userName }}</button>
         </div>
         
         <div class="logout-section">
-          <button class="logout-button" @click="$emit('logout')">
+          <button class="logout-button" @click="handleLogout">
             <span class="logout-text">Log out</span>
             <div class="logout-arrow">
               <svg width="15" height="19.5" viewBox="0 0 15 19.5" fill="none">
@@ -121,6 +121,7 @@ import WalletConnectModal from './WalletConnectModal.vue'
 import TwoFactorAuthModal from './TwoFactorAuthModal.vue'
 import web3Service from '../services/web3Service.js'
 import contractService from '../services/contractService.js'
+import authService from '../services/authService.js'
 
 // 响应式数据
 const showLanguageDropdown = ref(false)
@@ -173,9 +174,17 @@ const walletDisplayText = computed(() => {
 
 // 加载用户名
 const loadUserName = () => {
-  const savedUserName = localStorage.getItem('userName')
-  if (savedUserName && savedUserName.trim()) {
-    userName.value = savedUserName
+  try {
+    const raw = localStorage.getItem('userInfo')
+    if (raw) {
+      const info = JSON.parse(raw)
+      const name = info?.username || info?.nickname || ''
+      if (name && String(name).trim()) {
+        userName.value = name
+      }
+    }
+  } catch (e) {
+    // 忽略解析异常
   }
 }
 
@@ -498,6 +507,27 @@ const handle2FAPartialSuccess = (result) => {
   // 只有在所有验证完成后，handle2FASuccess才会被调用并触发2fa-verify-success事件
 }
 
+// 处理登出
+const handleLogout = async () => {
+  try {
+    console.log('🚪 开始执行登出操作...')
+    
+    // 调用authService的logout方法
+    await authService.logout()
+    
+    console.log('✅ 登出成功')
+    
+    // 触发父组件的logout事件
+    emit('logout')
+    
+  } catch (error) {
+    console.error('❌ 登出失败:', error)
+    
+    // 即使API失败，也要触发logout事件让父组件处理
+    emit('logout')
+  }
+}
+
 
 
 onMounted(() => {
@@ -550,7 +580,7 @@ onUnmounted(() => {
 
 
 // 定义事件
-defineEmits(['account-settings', 'transaction', 'user-name', 'logout'])
+const emit = defineEmits(['account-settings', 'transaction', 'user-name', 'logout'])
 </script>
 
 <style scoped>

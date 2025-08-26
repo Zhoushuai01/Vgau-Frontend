@@ -415,6 +415,15 @@ const handle2FASuccess = async (result) => {
     // 保存用户信息到本地存储
     authService.saveUserInfo(userInfo)
     console.log('💾 用户信息已保存到本地存储:', userInfo)
+
+    // 不缓存 userName，仅通过事件通知导航栏即时更新（可选）
+    try {
+      if (userInfo && userInfo.username) {
+        window.dispatchEvent(new CustomEvent('userNameUpdated', { detail: { userName: userInfo.username } }))
+      }
+    } catch (e) {
+      // 忽略本地异常
+    }
     
     // 设置登录标记并跳转到仪表板
     sessionStorage.setItem('fromLogin', 'true')

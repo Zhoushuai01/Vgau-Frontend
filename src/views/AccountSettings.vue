@@ -582,40 +582,57 @@ const totpErrors = ref({
 })
 
 // 加载用户数据
-const loadUserData = () => {
-  // 从localStorage获取用户邮箱
-  const savedEmail = localStorage.getItem('userEmail') || 'email@example.com'
-  
-  // 从localStorage获取已保存的用户名
-  const savedUserName = localStorage.getItem('userName') || ''
-  
-  // 从localStorage获取已保存的推荐人
-  const savedReferrer = localStorage.getItem('userReferrer') || ''
-  
-  // 模拟加载用户数据
+const loadUserData = async () => {
+  // 本地回退数据
+  const savedEmailFallback = localStorage.getItem('userEmail') || 'email@example.com'
+  const savedUserNameFallback = localStorage.getItem('userName') || ''
+  const savedReferrerFallback = localStorage.getItem('userReferrer') || ''
+
+  // 先渲染本地占位，避免空白
   userInfo.value = {
-    username: savedUserName, // 使用保存的用户名
-    email: savedEmail, // 使用保存的邮箱
-    walletAddress: '', // 钱包地址从服务端获取，不存储在本地
-    referrer: savedReferrer // 使用保存的推荐人
+    username: savedUserNameFallback,
+    email: savedEmailFallback,
+    walletAddress: '',
+    referrer: savedReferrerFallback
   }
-  
-  // 检查是否已经绑定了推荐人
-  if (savedReferrer && savedReferrer.trim()) {
+  if (savedReferrerFallback && savedReferrerFallback.trim()) {
     hasReferrerBeenBound.value = true
   }
-  
-  // 加载真实的用户数据（包括钱包地址）
+
+  // 优先从后端实时获取
+  try {
+    const { default: authService } = await import('../services/authService.js')
+    const currentUser = await authService.getCurrentUser()
+    if (currentUser && currentUser.success && currentUser.data) {
+      const data = currentUser.data
+      const backendEmail = data.email || savedEmailFallback
+      const backendUsername = data.username || data.nickname || savedUserNameFallback
+
+      userInfo.value.username = backendUsername
+      userInfo.value.email = backendEmail
+
+      // 同步到本地，仅存 userInfo（不单独缓存 userName）
+      authService.saveUserInfo({
+        id: data.id,
+        username: backendUsername,
+        email: backendEmail,
+        nickname: data.nickname || backendUsername,
+        authorities: data.authorities || []
+      })
+
+      // 通知导航栏用户名更新（不写入localStorage.userName）
+      try {
+        window.dispatchEvent(new CustomEvent('userNameUpdated', { detail: { userName: backendUsername } }))
+      } catch (e) {}
+    }
+  } catch (e) {
+    // 静默回退到本地数据
+    console.log('ℹ️ 获取后端用户信息失败，使用本地缓存', e)
+  }
+
+  // 加载真实的钱包数据
   loadUserWalletData()
 }
-
-
-
-
-
-
-
-
 
 // 加载用户钱包数据
 const loadUserWalletData = async () => {
@@ -1223,7 +1240,7 @@ const saveNameEdit = (event) => {
   hasNameBeenSaved.value = true
   
   // 保存用户名到localStorage
-  localStorage.setItem('userName', userInfo.value.username)
+  // 不再缓存 userName 到 localStorage，改为实时从后端获取
   
   // 触发自定义事件，通知其他组件用户名已更新
   window.dispatchEvent(new CustomEvent('userNameUpdated', {
@@ -1277,8 +1294,7 @@ const saveReferrer = async () => {
       // 设置已绑定状态
       hasReferrerBeenBound.value = true
       
-      // 保存推荐人到localStorage
-      localStorage.setItem('userReferrer', userInfo.value.referrer)
+      // 不在本地保存推荐人信息，依赖后端实时返回
       
       // 显示保存成功消息
       showReferrerSavedMessage.value = true

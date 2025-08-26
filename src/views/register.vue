@@ -273,21 +273,7 @@ const handleSignUp = async () => {
     
     console.log('✅ 注册成功:', response?.data)
     
-    // 注册成功后，将账户信息存储到 localStorage
-    localStorage.setItem('registeredAccount', JSON.stringify({
-      email: email.value,
-      password: password.value,
-      username: username.value
-    }))
-    
-    // 设置登录状态，模拟已登录
-    localStorage.setItem('userInfo', JSON.stringify({
-      id: response?.data?.data?.id || Date.now(),
-      username: username.value,
-      email: email.value,
-      nickname: username.value,
-      authorities: ['ROLE_USER']
-    }))
+    // 不在本地缓存注册信息与用户信息，改为依赖后端
     
     console.log('✅ 注册成功，账户信息已保存:', {
       email: email.value,

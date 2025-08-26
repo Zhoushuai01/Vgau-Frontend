@@ -190,54 +190,36 @@ class AuthService {
     }
 
     /**
-     * 保存用户信息到本地存储
-     * @param {Object} userInfo - 用户信息
+     * 保存用户信息到本地存储（禁用本地缓存）
      */
     saveUserInfo(userInfo) {
-        if (userInfo) {
-            console.log('💾 保存用户信息到本地存储:', userInfo);
-            localStorage.setItem('userInfo', JSON.stringify(userInfo));
-            localStorage.setItem('userEmail', userInfo.email);
-        } else {
-            console.log('⚠️ 用户信息为空，跳过保存');
-        }
+        console.log('ℹ️ 已禁用本地用户缓存，跳过保存:', userInfo);
+        // 不再写入 localStorage
     }
 
     /**
-     * 获取本地存储的用户信息
-     * @returns {Object|null} 用户信息
+     * 获取本地存储的用户信息（已禁用，固定返回null）
+     * @returns {Object|null}
      */
     getUserInfo() {
-        const userInfo = localStorage.getItem('userInfo');
-        if (userInfo) {
-            try {
-                return JSON.parse(userInfo);
-            } catch (error) {
-                console.error('❌ 解析本地用户信息失败:', error);
-                return null;
-            }
-        }
         return null;
     }
 
     /**
-     * 清除本地存储的用户信息
+     * 清除本地存储的用户信息（兜底清理历史残留）
      */
     clearUserInfo() {
-        console.log('🗑️ 清除本地用户信息');
+        console.log('🗑️ 清除本地用户信息（兜底）');
         localStorage.removeItem('userInfo');
         localStorage.removeItem('userEmail');
     }
 
     /**
-     * 检查用户是否已登录
-     * @returns {boolean} 是否已登录
+     * 检查用户是否已登录（基于本地缓存已禁用，固定返回false）
+     * @returns {boolean}
      */
     isLoggedIn() {
-        const userInfo = this.getUserInfo();
-        const isLoggedIn = !!userInfo;
-        console.log('🔍 检查登录状态:', isLoggedIn);
-        return isLoggedIn;
+        return false;
     }
 
     /**
@@ -472,21 +454,60 @@ class AuthService {
     }
 
     /**
-     * 退出登录：清理本地与会话缓存，并广播登出事件
+     * 用户登出
+     * 接口：POST /api/auth/logout
+     * 请求体：无
+     * 响应：CommonApiResponse
+     * 
+     * @returns {Promise<Object>} 登出响应
      */
-    logout() {
+    async logout() {
         try {
-            console.log('🚪 执行退出登录，开始清理本地缓存');
+            console.log('🚪 开始执行登出请求...');
+            
+            // 调用登出API
+            const response = await api.post('/api/auth/logout');
+            
+            console.log('📥 收到登出响应:', response);
+            
+            // API调用成功后清理本地缓存
+            this.clearLocalStorage();
+            
+            return response;
+            
+        } catch (error) {
+            console.error('❌ 登出API请求失败:', error);
+            
+            // 即使API调用失败，也要清理本地缓存
+            this.clearLocalStorage();
+            
+            throw error;
+        }
+    }
+
+    /**
+     * 清理本地存储和会话缓存，并广播登出事件
+     */
+    clearLocalStorage() {
+        try {
+            console.log('🧹 开始清理本地缓存...');
+            
             // 清理与登录/用户相关
             localStorage.removeItem('authToken');
             localStorage.removeItem('userInfo');
             localStorage.removeItem('userEmail');
             localStorage.removeItem('userName');
+            // 推荐人相关
+            localStorage.removeItem('userReferrer');
             // 钱包相关
             localStorage.removeItem('walletAddress');
             localStorage.removeItem('isWalletConnected');
             localStorage.removeItem('walletNetwork');
             localStorage.removeItem('walletType');
+            // 2FA/TOTP 相关（兜底清理可能存在的持久化键）
+            localStorage.removeItem('totpEnabled');
+            localStorage.removeItem('totpSecretKey');
+            localStorage.removeItem('totpQrCode');
             // 其它状态
             localStorage.removeItem('registeredAccount');
             sessionStorage.removeItem('fromLogin');
@@ -494,10 +515,6 @@ class AuthService {
             sessionStorage.removeItem('resetEmail');
             sessionStorage.removeItem('dashboard-scroll-position');
             sessionStorage.removeItem('account-settings-scroll-position');
-            
-            // 兜底：可选，必要时清空全部
-            // localStorage.clear();
-            // sessionStorage.clear();
             
             // 广播事件，供全局监听重置UI
             window.dispatchEvent(new CustomEvent('userLoggedOut'));
