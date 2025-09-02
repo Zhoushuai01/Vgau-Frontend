@@ -14,7 +14,7 @@
             :class="{ active: currentPage === 'transaction' }"
             @click="emit('transaction')"
           >
-            Transaction
+            {{ $t('nav.transaction') }}
           </button>
           
           <button 
@@ -22,7 +22,7 @@
             :class="{ active: currentPage === 'account-settings' }"
             @click="emit('account-settings')"
           >
-            Account settings
+            {{ $t('nav.accountSettings') }}
           </button>
           
           <div class="wallet-info">
@@ -61,7 +61,7 @@
         
         <div class="logout-section">
           <button class="logout-button" @click="handleLogout">
-            <span class="logout-text">Log out</span>
+            <span class="logout-text">{{ $t('nav.logout') }}</span>
             <div class="logout-arrow">
               <svg width="15" height="19.5" viewBox="0 0 15 19.5" fill="none">
                 <path d="M0 0L15 9.75L0 19.5V0Z" stroke="#FFFFFF" stroke-width="2"/>
@@ -77,14 +77,14 @@
     <div v-if="showDisconnectConfirm" class="confirm-modal-overlay" @click="cancelDisconnectWallet">
       <div class="confirm-modal" @click.stop>
         <div class="modal-content">
-          <h3 class="modal-title">Disconnect Wallet</h3>
-          <p class="modal-message">Are you sure you want to disconnect the current wallet?</p>
+          <h3 class="modal-title">{{ $t('modal.disconnectWallet') }}</h3>
+          <p class="modal-message">{{ $t('modal.disconnectConfirm') }}</p>
           <div class="modal-actions">
             <button class="modal-button cancel-button" @click="cancelDisconnectWallet">
-              Cancel
+              {{ $t('modal.cancel') }}
             </button>
             <button class="modal-button confirm-button" @click="confirmDisconnectWallet">
-              Confirm
+              {{ $t('modal.confirm') }}
             </button>
           </div>
         </div>
@@ -162,15 +162,15 @@ const currentPage = computed(() => {
 // 计算钱包显示文本
 const walletDisplayText = computed(() => {
   if (!isWalletConnected.value || !walletAddress.value) {
-    return 'Connect Wallet'
+    return $t('nav.connectWallet')
   }
   
   // 显示前5位，其余用...替代
   const address = walletAddress.value
   if (address.length <= 5) {
-    return `Wallet: ${address}`
+    return `${$t('nav.wallet')}: ${address}`
   }
-  return `Wallet: ${address.substring(0, 5)}...`
+  return `${$t('nav.wallet')}: ${address.substring(0, 5)}...`
 })
 
 // 加载用户名
@@ -395,7 +395,7 @@ const handleLanguageDropdownEnter = () => {
 }
 
 // 获取i18n实例
-const { locale } = useI18n()
+const { locale, t: $t } = useI18n()
 
 // 选择语言
 const selectLanguage = (language) => {

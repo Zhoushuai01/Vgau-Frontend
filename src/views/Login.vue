@@ -39,12 +39,12 @@
     <div class="login-form">
       <!-- Email输入框 -->
       <div class="form-group">
-        <label class="form-label">Email</label>
+        <label class="form-label">{{ $t('auth.email') }}</label>
         <div class="input-wrapper">
           <input 
             type="email" 
             class="form-input" 
-            placeholder="Please enter your email"
+            :placeholder="$t('auth.enterEmail')"
             v-model="email"
           />
         </div>
@@ -52,19 +52,19 @@
       
       <!-- Password输入框 -->
       <div class="form-group">
-        <label class="form-label">Password</label>
+        <label class="form-label">{{ $t('auth.password') }}</label>
         <div class="input-wrapper">
           <input 
             :type="showPassword ? 'text' : 'password'"
             class="form-input" 
-            placeholder="Please enter your password"
+            :placeholder="$t('auth.enterPassword')"
             v-model="password"
           />
           <button class="toggle-password" @click="togglePassword">
             <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
           </button>
         </div>
-        <a href="#" @click.prevent="goToForgotPassword" class="forgot-password">Password forgotten?</a>
+        <a href="#" @click.prevent="goToForgotPassword" class="forgot-password">{{ $t('auth.passwordForgotten') }}</a>
       </div>
     </div>
     
@@ -72,16 +72,16 @@
     <div class="action-section">
       <button class="signin-button" @click="handleSignIn">
         <div class="button-background"></div>
-        <span class="button-text">Sign in</span>
+        <span class="button-text">{{ $t('auth.signIn') }}</span>
       </button>
-      <span class="signup-link" @click="goToRegister">Don't have an account? Sign up now</span>
+      <span class="signup-link" @click="goToRegister">{{ $t('auth.signUpNow') }}</span>
     </div>
     
     </div>
     
     <!-- 版权信息 -->
     <div class="copyright">
-      版权隐私协议    © 2024 GOLD Pegged. All rights reserved
+      {{ $t('auth.copyright') }}
     </div>
     
 
@@ -107,12 +107,14 @@
 <script setup>
 import { ref, onMounted, nextTick, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import authService from '../services/authService'
 import TwoFactorAuthModal from '../components/TwoFactorAuthModal.vue'
 
 const router = useRouter()
+const { locale } = useI18n()
 
 // 响应式数据
 const email = ref('')
@@ -152,6 +154,16 @@ const loadRegisteredAccount = () => {
 // 页面加载时检查注册账户信息
 onMounted(() => {
   loadRegisteredAccount()
+  
+  // 设置初始语言方向
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  if (savedLocale === 'ar') {
+    document.documentElement.dir = 'rtl'
+    document.documentElement.lang = 'ar'
+  } else {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = savedLocale
+  }
   
   // 处理自动填充样式
   const inputs = document.querySelectorAll('.form-input')
@@ -200,7 +212,7 @@ const togglePassword = () => {
 const handleSignIn = async () => {
   // 基本验证
   if (!email.value || !password.value) {
-    alert('请填写邮箱和密码')
+    alert(locale.value === 'zh-TW' ? '請填寫郵箱和密碼' : $t('auth.fillEmailPassword'))
     return
   }
   
@@ -338,7 +350,7 @@ const handleSignIn = async () => {
 
     // 登录失败
     console.log('❌ 登录失败:', result.message)
-    alert(result.message || '登录失败，请检查邮箱和密码')
+    alert(result.message || (locale.value === 'zh-TW' ? '登入失敗，請檢查郵箱和密碼' : $t('auth.loginFailed')))
   } catch (error) {
     console.error('❌ 登录错误:', error)
     

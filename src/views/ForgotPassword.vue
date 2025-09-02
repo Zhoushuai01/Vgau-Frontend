@@ -39,13 +39,13 @@
       <div class="forgot-form">
         <!-- Email输入框 -->
         <div class="form-group">
-          <label class="form-label">Email</label>
+          <label class="form-label">{{ $t('auth.email') }}</label>
           <div class="input-container">
             <div class="input-background"></div>
             <input 
               type="email" 
               class="form-input" 
-              placeholder="Please enter your email address"
+              :placeholder="$t('auth.enterEmail')"
               v-model="email"
               autocomplete="off"
             />
@@ -54,19 +54,19 @@
         
         <!-- Email Verification Code输入框 -->
         <div class="form-group">
-          <label class="form-label">Email Verification Code</label>
+          <label class="form-label">{{ $t('auth.emailVerificationCode') }}</label>
           <div class="input-container verification-container">
             <div class="input-background"></div>
             <input 
               type="text" 
               class="form-input" 
-              placeholder="Please enter the email verification code"
+              :placeholder="$t('auth.enterVerificationCode')"
               v-model="verificationCode"
               autocomplete="off"
             />
             <button class="verification-button" @click="getVerification" :disabled="!canSendCode || isLoading">
               <div class="verification-bg"></div>
-              <span class="verification-text">{{ canSendCode ? 'Get email verification' : `Sent (${formatCountdown(countdown)})` }}</span>
+              <span class="verification-text">{{ canSendCode ? $t('auth.getEmailVerification') : `${$t('auth.sent')} (${formatCountdown(countdown)})` }}</span>
             </button>
           </div>
         </div>
@@ -81,18 +81,18 @@
         
         <!-- 验证码支持链接 -->
         <div class="verification-support">
-          <span class="link" @click="goToSupport">Can't verify? Contact Support</span>
+          <span class="link" @click="goToSupport">{{ $t('auth.cantVerify') }}</span>
         </div>
         
         <!-- Reset password输入框 -->
         <div class="form-group">
-          <label class="form-label">Reset password</label>
+          <label class="form-label">{{ $t('auth.resetPassword') }}</label>
           <div class="input-container password-wrapper">
             <div class="input-background"></div>
             <input 
               :type="showPassword ? 'text' : 'password'"
               class="form-input" 
-              placeholder="Please enter your login password"
+              :placeholder="$t('auth.enterPassword')"
               v-model="newPassword"
               autocomplete="new-password"
             />
@@ -104,13 +104,13 @@
         
         <!-- Re-enter password输入框 -->
         <div class="form-group">
-          <label class="form-label">Re-enter password</label>
+          <label class="form-label">{{ $t('auth.reEnterPassword') }}</label>
           <div class="input-container password-wrapper">
             <div class="input-background"></div>
             <input 
               :type="showConfirmPassword ? 'text' : 'password'"
               class="form-input" 
-              placeholder="Re-enter password"
+              :placeholder="$t('auth.reEnterPassword')"
               v-model="confirmPassword"
               autocomplete="new-password"
             />
@@ -125,31 +125,33 @@
       <div class="action-section">
         <button class="done-button" @click="handleDone" :disabled="isLoading">
           <div class="button-background"></div>
-          <span class="button-text">{{ isLoading ? 'Resetting...' : 'Done' }}</span>
+          <span class="button-text">{{ isLoading ? $t('auth.resetting') : $t('auth.done') }}</span>
         </button>
       </div>
       
       <!-- 辅助链接 -->
       <div class="helper-links">
-        <span class="link" @click="goToLogin">Got an account? Sign in here</span>
+        <span class="link" @click="goToLogin">{{ $t('auth.gotAccount') }}</span>
       </div>
     </div>
     
     <!-- 版权信息 -->
     <div class="copyright">
-      版权隐私协议    © 2024 GOLD Pegged. All rights reserved
+      {{ $t('auth.copyright') }}
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import { ApiClient } from '../utils/ApiClient.js'
 
 const router = useRouter()
+const { locale, t: $t } = useI18n()
 
 // 响应式数据
 const email = ref('')
@@ -185,14 +187,14 @@ const formatCountdown = (seconds) => {
 // 发送重置密码验证码
 const getVerification = async () => {
   if (!email.value) {
-    errorMessage.value = 'Please enter your email address'
+    errorMessage.value = $t('auth.enterEmail')
     return
   }
   
   // 验证邮箱格式
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(email.value)) {
-    errorMessage.value = 'Please enter a valid email address'
+    errorMessage.value = $t('auth.invalidEmail')
     return
   }
   
@@ -210,14 +212,14 @@ const getVerification = async () => {
     
     // 直接处理axios响应数据
     if (response.data && response.data.success) {
-      successMessage.value = 'Verification code has been sent to your email'
+      successMessage.value = $t('auth.resetCodeSent')
       startCountdown()
     } else {
-      errorMessage.value = response.data?.message || 'Failed to send verification code'
+      errorMessage.value = response.data?.message || $t('auth.loginFailed')
     }
   } catch (error) {
     console.error('Send verification code error:', error)
-    errorMessage.value = error.response?.data?.message || 'Failed to send verification code. Please try again.'
+    errorMessage.value = error.response?.data?.message || $t('auth.loginFailed')
   } finally {
     isLoading.value = false
   }
@@ -235,17 +237,17 @@ const toggleConfirmPassword = () => {
 const handleDone = async () => {
   // 验证输入
   if (!email.value || !newPassword.value || !confirmPassword.value || !verificationCode.value) {
-    errorMessage.value = 'Please fill in all fields'
+    errorMessage.value = $t('auth.fillEmailPassword')
     return
   }
   
   if (newPassword.value !== confirmPassword.value) {
-    errorMessage.value = 'Passwords do not match'
+    errorMessage.value = $t('auth.passwordsNotMatch')
     return
   }
   
   if (newPassword.value.length < 6) {
-    errorMessage.value = 'Password must be at least 6 characters long'
+    errorMessage.value = $t('auth.passwordTooShort')
     return
   }
   
@@ -262,7 +264,7 @@ const handleDone = async () => {
     
     // 使用统一的响应处理方式
     if (response.data && response.data.success) {
-      successMessage.value = 'Password reset successfully! Please login with your new password.'
+      successMessage.value = $t('auth.passwordResetSuccess')
       
       // 清理可能的缓存和会话状态
       localStorage.removeItem('authToken')
@@ -285,11 +287,11 @@ const handleDone = async () => {
         router.push('/login')
       }, 3000)
     } else {
-      errorMessage.value = response.data?.message || 'Failed to reset password'
+      errorMessage.value = response.data?.message || $t('auth.loginFailed')
     }
   } catch (error) {
     console.error('Reset password error:', error)
-    errorMessage.value = error.response?.data?.message || 'Failed to reset password. Please try again.'
+    errorMessage.value = error.response?.data?.message || $t('auth.loginFailed')
   } finally {
     isLoading.value = false
   }
@@ -303,6 +305,18 @@ const goToSupport = () => {
   // 暂时禁用客服链接功能
   console.log('Customer service feature temporarily unavailable')
 }
+
+// 页面加载时设置初始语言方向
+onMounted(() => {
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  if (savedLocale === 'ar') {
+    document.documentElement.dir = 'rtl'
+    document.documentElement.lang = 'ar'
+  } else {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = savedLocale
+  }
+})
 </script>
 
 <style scoped>
@@ -657,6 +671,130 @@ const goToSupport = () => {
 
 .verification-button:disabled .verification-bg {
   background: #CCCCCC;
+}
+
+/* 阿拉伯语环境下的验证按钮样式调整 */
+[lang="ar"] .verification-button {
+  width: 200px;
+}
+
+[lang="ar"] .verification-bg {
+  width: 200px;
+}
+
+[lang="ar"] .verification-text {
+  min-width: 160px;
+  font-size: 13px;
+}
+
+/* 法语环境下的验证按钮样式调整 */
+[lang="fr"] .verification-button {
+  width: 200px;
+}
+
+[lang="fr"] .verification-bg {
+  width: 200px;
+}
+
+[lang="fr"] .verification-text {
+  min-width: 160px;
+  font-size: 13px;
+}
+
+/* 葡萄牙语环境下的验证按钮样式调整 */
+[lang="pt"] .verification-button {
+  width: 200px;
+}
+
+[lang="pt"] .verification-bg {
+  width: 200px;
+}
+
+[lang="pt"] .verification-text {
+  min-width: 160px;
+  font-size: 13px;
+}
+
+/* 法语环境下的验证码输入框样式调整 */
+[lang="fr"] .verification-container .form-input {
+  font-size: 13px;
+  width: calc(100% - 210px);
+}
+
+/* 葡萄牙语环境下的验证码输入框样式调整 */
+[lang="pt"] .verification-container .form-input {
+  font-size: 13px;
+  width: calc(100% - 210px);
+}
+
+/* RTL布局下的验证容器调整 */
+[dir="rtl"] .verification-container {
+  direction: rtl;
+}
+
+[dir="rtl"] .verification-button {
+  right: auto;
+  left: 0;
+}
+
+/* 响应式设计 - 阿拉伯语环境 */
+@media (max-width: 768px) {
+  [lang="ar"] .verification-button {
+    width: 180px;
+  }
+  
+  [lang="ar"] .verification-bg {
+    width: 180px;
+  }
+  
+  [lang="ar"] .verification-text {
+    min-width: 140px;
+    font-size: 12px;
+  }
+}
+
+/* 响应式设计 - 法语环境 */
+@media (max-width: 768px) {
+  [lang="fr"] .verification-button {
+    width: 180px;
+  }
+  
+  [lang="fr"] .verification-bg {
+    width: 180px;
+  }
+  
+  [lang="fr"] .verification-text {
+    min-width: 140px;
+    font-size: 12px;
+  }
+}
+
+/* 响应式设计 - 葡萄牙语环境 */
+@media (max-width: 768px) {
+  [lang="pt"] .verification-button {
+    width: 180px;
+  }
+  
+  [lang="pt"] .verification-bg {
+    width: 180px;
+  }
+  
+  [lang="pt"] .verification-text {
+    min-width: 140px;
+    font-size: 12px;
+  }
+  
+  /* 移动端法语验证码输入框样式调整 */
+  [lang="fr"] .verification-container .form-input {
+    font-size: 12px;
+    width: calc(100% - 190px);
+  }
+  
+  /* 移动端葡萄牙语验证码输入框样式调整 */
+  [lang="pt"] .verification-container .form-input {
+    font-size: 12px;
+    width: calc(100% - 190px);
+  }
 }
 
 /* 密码输入框 */

@@ -24,12 +24,12 @@
         <div class="register-form" v-if="!showVerification">
           <!-- Username输入框 -->
           <div class="form-group">
-            <label class="form-label">Username (cannot be changed)</label>
+            <label class="form-label">{{ $t('auth.username') }} ({{ $t('auth.cannotBeChanged') }})</label>
             <div class="input-wrapper">
               <input 
                 type="text" 
                 class="form-input" 
-                placeholder="Enter your username"
+                :placeholder="$t('auth.enterUsername')"
                 v-model="username"
                 autocomplete="off"
               />
@@ -38,12 +38,12 @@
           
           <!-- Email输入框 -->
           <div class="form-group">
-            <label class="form-label">Email</label>
+            <label class="form-label">{{ $t('auth.email') }}</label>
             <div class="input-wrapper">
               <input 
                 type="email" 
                 class="form-input" 
-                placeholder="Please enter your email address"
+                :placeholder="$t('auth.enterEmail')"
                 v-model="email"
                 autocomplete="off"
               />
@@ -52,12 +52,12 @@
           
           <!-- Login Password输入框 -->
           <div class="form-group">
-            <label class="form-label">Login Password</label>
+            <label class="form-label">{{ $t('auth.loginPassword') }}</label>
             <div class="input-wrapper password-wrapper">
               <input 
                 :type="showPassword ? 'text' : 'password'"
                 class="form-input" 
-                placeholder="Please enter your login password"
+                :placeholder="$t('auth.enterPassword')"
                 v-model="password"
                 autocomplete="new-password"
               />
@@ -69,12 +69,12 @@
           
           <!-- Re-enter password输入框 -->
           <div class="form-group">
-            <label class="form-label">Re-enter password</label>
+            <label class="form-label">{{ $t('auth.reEnterPassword') }}</label>
             <div class="input-wrapper password-wrapper">
               <input 
                 :type="showConfirmPassword ? 'text' : 'password'"
                 class="form-input" 
-                placeholder="Re-enter password"
+                :placeholder="$t('auth.enterConfirmPassword')"
                 v-model="confirmPassword"
                 autocomplete="new-password"
               />
@@ -86,12 +86,12 @@
           
           <!-- Inviter输入框 -->
           <div class="form-group">
-            <label class="form-label">Inviter (optional)</label>
+            <label class="form-label">{{ $t('auth.inviter') }} ({{ $t('auth.optional') }})</label>
             <div class="input-wrapper">
               <input 
                 type="text" 
                 class="form-input" 
-                placeholder="Invitation code (optional)"
+                :placeholder="$t('auth.enterInvitationCode')"
                 v-model="invitationCode"
                 autocomplete="off"
               />
@@ -102,17 +102,17 @@
         <!-- 验证码表单 -->
         <div class="verification-form" v-if="showVerification">
           <div class="form-group">
-            <label class="form-label">Email Verification Code</label>
+            <label class="form-label">{{ $t('auth.emailVerificationCode') }}</label>
             <div class="input-wrapper verification-wrapper">
               <input 
                 type="text" 
                 class="form-input" 
-                placeholder="Please enter the email verification code"
+                :placeholder="$t('auth.enterVerificationCode')"
                 v-model="verificationCode"
                 autocomplete="off"
               />
               <button class="verification-button" @click="getVerification">
-                <span class="verification-text">Get email verification</span>
+                <span class="verification-text">{{ $t('auth.getEmailVerification') }}</span>
               </button>
             </div>
           </div>
@@ -122,14 +122,14 @@
         <div class="action-section">
           <button v-if="!showVerification" class="register-btn" @click="handleNext" :disabled="!canSubmit">
             <span v-if="submitting" class="loading-spinner"></span>
-            Next
+            {{ $t('common.next') }}
           </button>
           <button v-if="showVerification" class="register-btn" @click="handleSignUp" :disabled="!verificationCode">
             <span v-if="submitting" class="loading-spinner"></span>
-            Sign up
+            {{ $t('auth.register') }}
           </button>
           <div class="login-link" v-if="!showVerification">
-            <span @click="goToLogin">Got an account? Sign in here</span>
+            <span @click="goToLogin">{{ $t('auth.alreadyHaveAccount') }}</span>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@
     
     <!-- 版权信息 -->
     <div class="copyright">
-      版权隐私协议    © 2024 GOLD Pegged. All rights reserved
+      {{ $t('auth.copyright') }}
     </div>
   </div>
 </template>
@@ -145,12 +145,14 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import { ApiClient, ApiErrorHandler } from '../utils/ApiClient'
 
 const router = useRouter()
 const route = useRoute()
+const { locale } = useI18n()
 
 // 响应式数据
 const username = ref('')
@@ -304,6 +306,16 @@ const handleUrlParams = () => {
 // 组件挂载时处理URL参数
 onMounted(() => {
   handleUrlParams()
+  
+  // 设置初始语言方向
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  if (savedLocale === 'ar') {
+    document.documentElement.dir = 'rtl'
+    document.documentElement.lang = 'ar'
+  } else {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = savedLocale
+  }
 })
 
 // 跳转到登录页面

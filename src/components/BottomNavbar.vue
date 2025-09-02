@@ -3,7 +3,7 @@
     <div class="nav-content">
       <div class="nav-left">
         <div class="nav-description">
-          <h3 class="description-title">Smart Contract-Powered Digitization, Tokenization & Global Circulation of Gold Assets</h3>
+          <h3 class="description-title">{{ $t('footer.description') }}</h3>
         </div>
         
         <div class="nav-logo">
@@ -11,32 +11,32 @@
         </div>
         
         <div class="copyright">
-          <span class="copyright-text">版权所有版权 © 2024 GOLD Pegout. All rights reserved.</span>
+          <span class="copyright-text">{{ $t('footer.copyright') }}</span>
         </div>
       </div>
       
       <div class="nav-right">
         <div class="nav-links">
           <div class="link-group">
-            <h4 class="group-title">About Us</h4>
-            <a href="#" class="nav-link">Transparency</a>
-            <a href="#" class="nav-link">Review and Custody Institution</a>
+            <h4 class="group-title">{{ $t('footer.aboutUs') }}</h4>
+            <a href="#" class="nav-link">{{ $t('footer.transparency') }}</a>
+            <a href="#" class="nav-link">{{ $t('footer.reviewAndCustody') }}</a>
           </div>
           
           <div class="link-group">
-            <h4 class="group-title">Legal Terms</h4>
-            <a href="#" class="nav-link">Report Reserve</a>
+            <h4 class="group-title">{{ $t('footer.legalTerms') }}</h4>
+            <a href="#" class="nav-link">{{ $t('footer.reportReserve') }}</a>
             
           </div>
           
           <div class="link-group">
-            <h4 class="group-title">Whitepaper</h4>
-            <a href="#" class="nav-link">Related Documents</a>
+            <h4 class="group-title">{{ $t('footer.whitepaper') }}</h4>
+            <a href="#" class="nav-link">{{ $t('footer.relatedDocuments') }}</a>
           </div>
           
           <div class="link-group">
-            <h4 class="group-title">Contact Us</h4>
-            <a href="#" class="nav-link">Media Assets</a>
+            <h4 class="group-title">{{ $t('footer.contactUs') }}</h4>
+            <a href="#" class="nav-link">{{ $t('footer.mediaAssets') }}</a>
           </div>
         </div>
         
@@ -54,7 +54,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+
 // 底部导航栏组件
+const { t: $t } = useI18n()
 </script>
 
 <style scoped>

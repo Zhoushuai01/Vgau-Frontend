@@ -7,10 +7,10 @@
       </div>
       
       <div class="navbar-buttons">
-        <button class="btn btn-supply-chain">Supply Chain</button>
-        <button class="btn btn-login" @click="goToLogin">Login / Sign Up</button>
+        <button class="btn btn-supply-chain">{{ $t('home.supplyChain') }}</button>
+        <button class="btn btn-login" @click="goToLogin">{{ $t('home.loginSignUp') }}</button>
         <div class="language-container" @mouseenter="handleLanguageContainerEnter" @mouseleave="handleLanguageContainerLeave">
-          <button class="btn btn-language">Language</button>
+          <button class="btn btn-language">{{ $t('common.language') }}</button>
           <!-- 语言选择下拉框 -->
           <div v-if="showLanguageDropdown" class="language-dropdown" @mouseenter="handleLanguageDropdownEnter" @mouseleave="handleLanguageDropdownLeave">
             <div class="language-option" @click="selectLanguage('English')">English</div>
@@ -28,24 +28,19 @@
       <div class="content-wrapper">
         <!-- 左侧文字内容 -->
         <div class="text-section">
-          <h1 class="main-title">
-            The world's first<br>
-            <span class="highlight">DAO</span> for blockchain-anchored physical gold
+          <h1 class="main-title" v-html="$t('home.mainTitle')">
           </h1>
           
           <p class="subtitle">
-            1 gram of gold = 1 token
+            {{ $t('home.subtitle') }}
           </p>
           
-          <p class="description">
-            Gold-Backed Token, a digital asset fully backed by physical gold,<br>
-            utilizes smart contracts and blockchain technology to enable<br>
-            end-to-end tracking of production, circulation, and global transactions.
+          <p class="description" v-html="$t('home.description')">
           </p>
           
           <div class="action-buttons">
-            <button class="btn-primary" @click="goToDashboard">Buy VGAU</button>
-            <button class="btn-secondary">Whitepaper</button>
+            <button class="btn-primary" @click="goToDashboard">{{ $t('home.buyVGAU') }}</button>
+            <button class="btn-secondary">{{ $t('home.whitepaper') }}</button>
           </div>
         </div>
         
@@ -58,17 +53,17 @@
       <div class="stats-container">
         <div class="stat-card">
           <div class="stat-number">561,103</div>
-          <div class="stat-label">Total TVL (VGAU)</div>
+          <div class="stat-label">{{ $t('home.totalTVL') }}</div>
         </div>
          <!-- 统计卡片区域 -->
         <div class="stat-card">
           <div class="stat-number">561,103</div>
-          <div class="stat-label">Total Gold Staked</div>
+          <div class="stat-label">{{ $t('home.totalGoldStaked') }}</div>
         </div>
         
         <div class="stat-card">
           <div class="stat-number">561,103</div>
-          <div class="stat-label">Total Gold Trading Volume</div>
+          <div class="stat-label">{{ $t('home.totalGoldTrading') }}</div>
         </div>
       </div>
     </section>
@@ -78,11 +73,11 @@
       <div class="redemption-container">
         <!-- 左侧内容 -->
         <div class="redemption-content">
-          <h2 class="redemption-title">Instant Gold Redemption</h2>
-          <p class="redemption-subtitle">Easy Gold Redemption - Secure & Reliable</p>
+          <h2 class="redemption-title">{{ $t('home.instantRedemption') }}</h2>
+          <p class="redemption-subtitle">{{ $t('home.redemptionSubtitle') }}</p>
           <div class="redemption-button">
             <button class="redemption-btn" @click="goToDashboard">
-              <span class="btn-text">Apply Now</span>
+              <span class="btn-text">{{ $t('home.applyNow') }}</span>
               <span class="btn-arrow">→</span>
             </button>
           </div>
@@ -99,12 +94,12 @@
     <section class="advantages-section">
       <div class="advantages-container">
         <div class="advantages-content">
-          <h2 class="advantages-title">Four Key Advantages of DAO</h2>
-          <p class="advantages-subtitle">Gold-Pegged Token - Digitizing Physical Gold on Blockchain</p>
-          <p class="advantages-description">*Each token is 1:1 backed by 1 gram of London Good Delivery gold bars, with real-time price alignment to LBMA gold benchmarks.</p>
+          <h2 class="advantages-title">{{ $t('home.fourAdvantages') }}</h2>
+          <p class="advantages-subtitle">{{ $t('home.advantagesSubtitle') }}</p>
+          <p class="advantages-description">{{ $t('home.advantagesDescription') }}</p>
           <div class="advantages-button">
             <button class="advantages-btn" @click="goToDashboard">
-              <span class="btn-text">Buy VGAU</span>
+              <span class="btn-text">{{ $t('home.buyVGAU') }}</span>
             </button>
           </div>
         </div>
@@ -119,8 +114,8 @@
             <img src="../assets/home/金砖拟物化设计 1.png" alt="Gold Bar 1" class="card-gif">
           </div>
           <div class="card-content">
-            <h3 class="card-title">Nature of Physical Gold</h3>
-            <p class="card-description">Each token is 100% backed by 1 gram of physical gold, representing a gold-backed security token with price directly pegged to the spot gold market</p>
+            <h3 class="card-title">{{ $t('home.natureOfGold') }}</h3>
+            <p class="card-description">{{ $t('home.natureDescription') }}</p>
           </div>
         </div>
         
@@ -129,8 +124,8 @@
             <img src="../assets/home/金砖拟物化设计2.png" alt="Gold Bar 2" class="card-gif">
           </div>
           <div class="card-content">
-            <h3 class="card-title">Borderless Value Transfer</h3>
-            <p class="card-description">24/7 Global Trading Market with Fiat & Crypto On-Ramps</p>
+            <h3 class="card-title">{{ $t('home.borderlessTransfer') }}</h3>
+            <p class="card-description">{{ $t('home.borderlessDescription') }}</p>
           </div>
         </div>
         
@@ -139,8 +134,8 @@
             <img src="../assets/home/金砖拟物化设计3.png" alt="Gold Bar 3" class="card-gif">
           </div>
           <div class="card-content">
-            <h3 class="card-title">Blockchain Technology Empowerment</h3>
-            <p class="card-description">Smart contracts automatically execute issuance/redemption/dividends Blockchain explorer provides real-time visibility into asset balances and flows</p>
+            <h3 class="card-title">{{ $t('home.blockchainTech') }}</h3>
+            <p class="card-description">{{ $t('home.blockchainDescription') }}</p>
           </div>
         </div>
         
@@ -149,8 +144,8 @@
             <img src="../assets/home/金砖拟物化设计4.png" alt="Gold Bar 4" class="card-gif">
           </div>
           <div class="card-content">
-            <h3 class="card-title">Triple-Asset Safeguard Mechanism</h3>
-            <p class="card-description">Physical Asset Backing: Direct sourcing from premium African gold mines (Ghana/South Africa) | Custody Network: LBMA-certified London + SGX Singapore + DGCX Dubai | Quarterly audits by Big Four accounting firms</p>
+            <h3 class="card-title">{{ $t('home.tripleSafeguard') }}</h3>
+            <p class="card-description">{{ $t('home.safeguardDescription') }}</p>
           </div>
         </div>
       </div>
@@ -162,7 +157,7 @@
          <!-- 左侧内容 -->
          <div class="footer-left">
            <div class="footer-slogan">
-             Smart Contract-Powered Digitization, Tokenization & Global Circulation of Gold Assets
+             {{ $t('home.footerSlogan') }}
            </div>
            <div class="footer-logo">
              <img src="../assets/home/底部logo.png" alt="VeriGold" class="footer-logo-img">
@@ -172,32 +167,32 @@
          <!-- 右侧导航链接 -->
          <div class="footer-nav">
            <div class="nav-column">
-             <h4 class="nav-title">About Us</h4>
+             <h4 class="nav-title">{{ $t('home.aboutUs') }}</h4>
              <ul class="nav-links">
-               <li><a href="#" class="nav-link">Transparency</a></li>
-               <li><a href="#" class="nav-link">Review and Custody Institution</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.transparency') }}</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.reviewCustody') }}</a></li>
              </ul>
            </div>
            
            <div class="nav-column">
-             <h4 class="nav-title">Supply Chain</h4>
+             <h4 class="nav-title">{{ $t('home.supplyChain') }}</h4>
              <ul class="nav-links">
-               <li><a href="#" class="nav-link">Legal Terms</a></li>
-               <li><a href="#" class="nav-link">Report Reserve</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.legalTerms') }}</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.reportReserve') }}</a></li>
              </ul>
            </div>
            
            <div class="nav-column">
-             <h4 class="nav-title">Whitepaper</h4>
+             <h4 class="nav-title">{{ $t('home.whitepaper') }}</h4>
              <ul class="nav-links">
-               <li><a href="#" class="nav-link">Related Documents</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.relatedDocs') }}</a></li>
              </ul>
            </div>
            
            <div class="nav-column">
-             <h4 class="nav-title">Contact Us</h4>
+             <h4 class="nav-title">{{ $t('home.contactUs') }}</h4>
              <ul class="nav-links">
-               <li><a href="#" class="nav-link">Media Assets</a></li>
+               <li><a href="#" class="nav-link">{{ $t('home.mediaAssets') }}</a></li>
              </ul>
            </div>
          </div>
@@ -207,7 +202,7 @@
        <div class="footer-bottom">
          <div class="footer-bottom-container">
            <div class="copyright">
-             版权所有版权© 2024 GOLD Pegout. All rights reserved.
+             {{ $t('home.copyright') }}
            </div>
            <div class="social-icons">
              <a href="#" class="social-icon">
@@ -227,14 +222,16 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 // 语言选择下拉框状态
 const showLanguageDropdown = ref(false)
 let hideTimeout = null
 
-// 获取路由实例
+// 获取路由实例和i18n实例
 const router = useRouter()
+const { locale } = useI18n()
 
 // 导航到登录页面的方法
 const goToLogin = () => {
@@ -281,13 +278,54 @@ const handleLanguageDropdownLeave = () => {
 // 选择语言
 const selectLanguage = (language) => {
   console.log('Selected language:', language)
-  // 这里可以添加语言切换逻辑
+  
+  // 语言映射
+  const languageMap = {
+    'English': 'en',
+    'Arabic': 'ar', 
+    'French': 'fr',
+    'Traditional Chinese': 'zh-TW',
+    'Portuguese': 'pt'
+  }
+  
+  // 获取对应的locale代码
+  const newLocale = languageMap[language]
+  if (newLocale) {
+    // 切换语言
+    locale.value = newLocale
+    // 保存到localStorage
+    localStorage.setItem('locale', newLocale)
+    
+    // 处理RTL语言（阿拉伯语）
+    if (newLocale === 'ar') {
+      document.documentElement.dir = 'rtl'
+      document.documentElement.lang = 'ar'
+    } else {
+      document.documentElement.dir = 'ltr'
+      document.documentElement.lang = newLocale
+    }
+    
+    console.log('Language switched to:', newLocale)
+  }
+  
   showLanguageDropdown.value = false
   if (hideTimeout) {
     clearTimeout(hideTimeout)
     hideTimeout = null
   }
 }
+
+// 页面加载时设置初始语言方向
+onMounted(() => {
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  if (savedLocale === 'ar') {
+    document.documentElement.dir = 'rtl'
+    document.documentElement.lang = 'ar'
+  } else {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = savedLocale
+  }
+})
 </script>
 
 <style scoped>

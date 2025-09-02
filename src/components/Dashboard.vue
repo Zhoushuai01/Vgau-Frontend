@@ -21,14 +21,14 @@
         <div class="left-section">
           <!-- 标题区域 -->
           <div class="title-section">
-            <h1 class="main-title">The world's first <span class="highlight">DAO</span> for blockchain-anchored physical gold</h1>
+            <h1 class="main-title">{{ $t('dashboard.mainTitle') }} <span class="highlight">DAO</span> {{ $t('dashboard.mainTitleSuffix') }}</h1>
           </div>
           
           <!-- 账户资产卡片 -->
           <div class="account-assets-card">
             <div class="card-background"></div>
             <div class="card-content">
-              <h2 class="card-title">Account Assets</h2>
+              <h2 class="card-title">{{ $t('dashboard.accountAssets') }}</h2>
               
               <div class="asset-divider"></div>
               
@@ -65,7 +65,7 @@
               <div class="exchange-form">
                 <!-- 输入区域 -->
                 <div class="input-section">
-                  <div class="input-label">{{ exchangeDirection === 'vgau-to-usdt' ? 'From' : 'Enter Amount to Exchange' }}</div>
+                  <div class="input-label">{{ exchangeDirection === 'vgau-to-usdt' ? $t('dashboard.from') : $t('dashboard.enterAmountToExchange') }}</div>
                   <div class="token-input">
                     <div class="token-icon">
                       <div class="vga-icon"></div>
@@ -85,7 +85,7 @@
                   </div>
                   
                   <div class="network-info">
-                    <span class="network-label">Current network:</span>
+                    <span class="network-label">{{ $t('dashboard.currentNetwork') }}:</span>
                     <span class="network-name">{{ currentNetworkName }}</span>
                   </div>
                 </div>
@@ -102,7 +102,7 @@
                 
                 <!-- 输出区域 -->
                 <div class="output-section">
-                  <div class="output-label">{{ exchangeDirection === 'vgau-to-usdt' ? 'To' : 'Required Amount' }}</div>
+                  <div class="output-label">{{ exchangeDirection === 'vgau-to-usdt' ? $t('dashboard.to') : $t('dashboard.requiredAmount') }}</div>
                   <div class="token-input">
                     <div class="token-icon">
                       <div class="usdt-icon"></div>
@@ -124,8 +124,8 @@
                   @click="handleExchange"
                   :disabled="!canExchange || isExchanging"
                 >
-                  <span v-if="isExchanging">Processing...</span>
-                  <span v-else>Exchange</span>
+                  <span v-if="isExchanging">{{ $t('dashboard.processing') }}</span>
+                  <span v-else>{{ $t('dashboard.exchange') }}</span>
                 </button>
               </div>
             </div>
@@ -135,7 +135,7 @@
       
       <!-- 中间标题 -->
       <div class="middle-title">
-        <h2 class="platform-title">Secure and Transparent Digital Gold Asset Management Platform</h2>
+        <h2 class="platform-title">{{ $t('dashboard.platformTitle') }}</h2>
       </div>
       
       <!-- 市场信息卡片 -->
@@ -144,7 +144,7 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">Platform Market Price</span>
+              <span class="card-title">{{ $t('dashboard.platformMarketPrice') }}</span>
             </div>
             <div class="card-value">
               <span class="value-number">{{ accountData.currentGoldPrice }}</span>
@@ -157,7 +157,7 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">Current Gold Rate</span>
+              <span class="card-title">{{ $t('dashboard.currentGoldRate') }}</span>
             </div>
             <div class="card-value">
               <span class="value-number">{{ accountData.currentGoldPrice }}</span>
@@ -170,7 +170,7 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">Contract VGAU Balance</span>
+              <span class="card-title">{{ $t('dashboard.contractVgauBalance') }}</span>
             </div>
             <div class="card-value">
               <span class="value-number">{{ accountData.contractVgauBalance }}</span>
@@ -183,7 +183,7 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">Remaining Quantity</span>
+              <span class="card-title">{{ $t('dashboard.remainingQuantity') }}</span>
             </div>
             <div class="card-value">
               <span class="value-number">11</span>
@@ -200,11 +200,11 @@
           <div class="withdraw-card">
             <div class="card-background"></div>
             <div class="card-content">
-              <h3 class="withdraw-title">Apply to Withdraw Gold</h3>
+              <h3 class="withdraw-title">{{ $t('dashboard.applyToWithdrawGold') }}</h3>
               
               <div class="withdraw-form">
                 <div class="form-header">
-                  <span class="form-label">Enter VGT transaction amount</span>
+                  <span class="form-label">{{ $t('dashboard.enterVgtTransactionAmount') }}</span>
                 </div>
                 
                 <div class="form-input-group">
@@ -213,7 +213,7 @@
                       type="number" 
                       v-model="vgauWithdrawAmount" 
                       class="form-input" 
-                      placeholder="Enter VGT amount to withdraw"
+                      :placeholder="$t('dashboard.enterVgtAmountToWithdraw')"
                       step="1"
                       min="0"
                     />
@@ -227,7 +227,7 @@
                   <div class="upload-icon" @click="triggerFileUpload">
                     <img src="../assets/dashboard/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">Upload Transaction Certificate ({{ transactionFiles.length }}/3)</span>
+                  <span class="upload-text">{{ $t('dashboard.uploadTransactionCertificate') }} ({{ transactionFiles.length }}/3)</span>
                 </div>
                 <!-- 显示已选择的文件 -->
                 <div v-if="transactionFiles.length > 0" class="selected-files">
@@ -247,12 +247,12 @@
                 
                 <!-- 靠近按钮的交易金额提示 -->
                 <div class="transaction-note">
-                  <span class="transaction-note-text">Note: Please ensure sufficient transaction amount. All transactions will be processed according to VGAU...</span>
+                  <span class="transaction-note-text">{{ $t('dashboard.transactionNote') }}</span>
                 </div>
                 
                 <button class="apply-button" @click="handleApplyWithdraw" :disabled="isApplying">
-                  <span v-if="isApplying" class="button-text">Processing...</span>
-                  <span v-else class="button-text">Apply</span>
+                  <span v-if="isApplying" class="button-text">{{ $t('dashboard.processing') }}</span>
+                  <span v-else class="button-text">{{ $t('dashboard.apply') }}</span>
                 </button>
               </div>
             </div>
@@ -273,6 +273,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { onMounted, onUnmounted, ref, reactive, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import TopNavbar from './TopNavbar.vue'
 import BottomNavbar from './BottomNavbar.vue'
 
@@ -285,6 +286,7 @@ import { api } from '../utils/ApiClient.js'
 import authService from '../services/authService.js'
 
 const router = useRouter()
+const { t: $t } = useI18n()
 
 // 使用滚动位置记忆功能
 const { scrollToTop, scrollToBottom, scrollToPosition, getCurrentScrollPosition, clearScrollPosition, saveScrollPosition } = useScrollMemory('dashboard')
