@@ -12,7 +12,7 @@
     <div class="main-content" :class="{ 'totp-active': activeTab === 'totp' }">
       <!-- 页面标题 -->
       <div class="page-header">
-        <h1 class="page-title">Account Settings</h1>
+        <h1 class="page-title">{{ $t('accountSettings.pageTitle') }}</h1>
       </div>
       
       <!-- 导航标签 -->
@@ -22,28 +22,28 @@
           :class="{ active: activeTab === 'account' }"
           @click="activeTab = 'account'"
         >
-          Account
+          {{ $t('accountSettings.tabs.account') }}
         </div>
         <div 
           class="tab" 
           :class="{ active: activeTab === 'password' }"
           @click="activeTab = 'password'"
         >
-          Change Password
+          {{ $t('accountSettings.tabs.password') }}
         </div>
         <div 
           class="tab" 
           :class="{ active: activeTab === 'wallet' }"
           @click="activeTab = 'wallet'"
         >
-          Bind Wallet
+          {{ $t('accountSettings.tabs.wallet') }}
         </div>
         <div 
           class="tab" 
           :class="{ active: activeTab === 'totp' }"
           @click="activeTab = 'totp'"
         >
-          TOTP Authentication
+          {{ $t('accountSettings.tabs.totp') }}
         </div>
       </div>
       
@@ -57,14 +57,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Name</label>
+                    <label class="form-label">{{ $t('accountSettings.account.name') }}</label>
                   </div>
                   <div class="input-container name-input-container">
                     <input 
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.username"
-                      :placeholder="userInfo.username ? '' : 'Username'"
+                      :placeholder="userInfo.username ? '' : $t('accountSettings.account.namePlaceholder')"
                       :readonly="!isEditingName"
                       ref="nameInput"
                       @click="startNameEdit($event)"
@@ -73,7 +73,7 @@
                     >
                     <div class="action-container" @click.stop>
                       <!-- 显示保存成功消息 -->
-                      <span v-if="showSavedMessage" class="saved-message">Saved successfully</span>
+                      <span v-if="showSavedMessage" class="saved-message">{{ $t('accountSettings.account.savedSuccessfully') }}</span>
                       
                       <!-- 显示编辑/保存按钮，但仅当未保存过或正在编辑时 -->
                       <button 
@@ -85,7 +85,7 @@
                           <img src="../assets/images/Vector.png" alt="Edit" class="edit-icon">
                         </template>
                         <template v-else>
-                          <span class="save-text">Save</span>
+                          <span class="save-text">{{ $t('common.save') }}</span>
                         </template>
                       </button>
                       
@@ -97,14 +97,14 @@
                 
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Email</label>
+                    <label class="form-label">{{ $t('accountSettings.account.email') }}</label>
                   </div>
                   <div class="input-container">
                     <input 
                       type="email" 
                       class="form-input" 
                       v-model="userInfo.email"
-                      placeholder="email@example.com"
+                      :placeholder="$t('accountSettings.account.emailPlaceholder')"
                       readonly
                     >
                   </div>
@@ -114,14 +114,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Linked Wallet Address</label>
+                    <label class="form-label">{{ $t('accountSettings.account.linkedWalletAddress') }}</label>
                   </div>
                   <div class="input-container">
                     <input 
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.walletAddress"
-                      placeholder="0x..."
+                      :placeholder="$t('accountSettings.account.walletPlaceholder')"
                       readonly
                     >
                   </div>
@@ -131,21 +131,21 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Referrer</label>
+                    <label class="form-label">{{ $t('accountSettings.account.referrer') }}</label>
                   </div>
                   <div class="input-container referrer-input-container">
                     <input 
                       type="text" 
                       class="form-input" 
                       v-model="userInfo.referrer"
-                      :placeholder="hasReferrerBeenBound ? 'Referrer already bound' : 'Enter referral code'"
+                      :placeholder="hasReferrerBeenBound ? $t('accountSettings.account.referrerBoundPlaceholder') : $t('accountSettings.account.referrerPlaceholder')"
                       maxlength="20"
                       :readonly="hasReferrerBeenBound"
                       :class="{ 'bound': hasReferrerBeenBound }"
                     >
                     <div class="action-container" @click.stop>
                       <!-- 显示保存成功消息 -->
-                      <span v-if="showReferrerSavedMessage" class="saved-message">Saved successfully</span>
+                      <span v-if="showReferrerSavedMessage" class="saved-message">{{ $t('accountSettings.account.savedSuccessfully') }}</span>
                       
                       <!-- 显示保存按钮，仅在未绑定时显示 -->
                       <button 
@@ -154,20 +154,20 @@
                         @click="saveReferrer"
                         :disabled="!userInfo.referrer.trim()"
                       >
-                        <span class="save-text">Save</span>
+                        <span class="save-text">{{ $t('common.save') }}</span>
                       </button>
                       
                       <!-- 已绑定时显示已绑定状态 -->
-                      <span v-else class="bound-status">Bound</span>
+                      <span v-else class="bound-status">{{ $t('accountSettings.account.bound') }}</span>
                     </div>
                   </div>
                   <!-- 推荐人说明 -->
                   <div class="referrer-info">
                     <p v-if="!hasReferrerBeenBound" class="info-text">
-                      Enter referral code to receive additional rewards and benefits. Each user can only bind one referrer.
+                      {{ $t('accountSettings.account.referrerInfo') }}
                     </p>
                     <p v-else class="info-text">
-                      Referrer has been bound successfully. This binding is permanent and cannot be changed.
+                      {{ $t('accountSettings.account.referrerBoundInfo') }}
                     </p>
                   </div>
                 </div>
@@ -179,7 +179,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">KYC Verification</label>
+                    <label class="form-label">{{ $t('accountSettings.account.kycVerification') }}</label>
                   </div>
                   <div class="kyc-container">
                     <div class="kyc-status" :class="kycStatus.toLowerCase()">
@@ -193,7 +193,7 @@
                       class="verify-button" 
                       @click="handleKYCVerification"
                     >
-                      <span class="button-text">Verify Now</span>
+                      <span class="button-text">{{ $t('accountSettings.account.verifyNow') }}</span>
                     </button>
                   </div>
                 </div>
@@ -207,14 +207,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Current Password</label>
+                    <label class="form-label">{{ $t('accountSettings.password.currentPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
                     <input 
                       :type="showCurrentPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.oldPassword"
-                      placeholder="Enter current password"
+                      :placeholder="$t('accountSettings.password.currentPasswordPlaceholder')"
                       :class="{ 'error': passwordErrors.oldPassword }"
                     >
                     <button class="toggle-password" @click="toggleCurrentPassword">
@@ -230,14 +230,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">New Password</label>
+                    <label class="form-label">{{ $t('accountSettings.password.newPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
                     <input 
                       :type="showNewPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.newPassword"
-                      placeholder="Enter new password"
+                      :placeholder="$t('accountSettings.password.newPasswordPlaceholder')"
                       :class="{ 'error': passwordErrors.newPassword }"
                     >
                     <button class="toggle-password" @click="toggleNewPassword">
@@ -253,14 +253,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Confirm Password</label>
+                    <label class="form-label">{{ $t('accountSettings.password.confirmPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
                     <input 
                       :type="showConfirmPassword ? 'text' : 'password'"
                       class="form-input" 
                       v-model="passwordForm.confirmPassword"
-                      placeholder="Confirm new password"
+                      :placeholder="$t('accountSettings.password.confirmPasswordPlaceholder')"
                       :class="{ 'error': passwordErrors.confirmPassword }"
                     >
                     <button class="toggle-password" @click="toggleConfirmPassword">
@@ -275,7 +275,7 @@
               
               <!-- 密码更改成功消息 -->
               <div v-if="showPasswordSuccessMessage" class="success-message">
-                Password changed successfully!
+                {{ $t('accountSettings.password.passwordChangedSuccessfully') }}
               </div>
             </div>
           </div>
@@ -287,7 +287,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Current Wallet Address</label>
+                    <label class="form-label">{{ $t('accountSettings.wallet.currentWalletAddress') }}</label>
 
                   </div>
                   <div class="input-container">
@@ -295,9 +295,9 @@
                       type="text" 
                       class="form-input" 
                       :value="walletAddressDisplay"
-                      placeholder="No wallet bound yet"
+                      :placeholder="$t('accountSettings.wallet.noWalletBound')"
                       readonly
-                      :title="'Current wallet address: ' + (walletAddressDisplay || 'No wallet bound')"
+                      :title="$t('accountSettings.wallet.currentWalletAddress') + ': ' + (walletAddressDisplay || $t('accountSettings.wallet.noWalletBound'))"
                     >
                   </div>
                 </div>
@@ -308,13 +308,13 @@
                 <div class="form-group">
                   <div class="wallet-info">
                     <p v-if="!userInfo.walletAddress" class="info-text">
-                      Bind your wallet to enable secure transactions and manage your VGAU tokens.
+                      {{ $t('accountSettings.wallet.bindWalletInfo') }}
                     </p>
                     <p v-if="!userInfo.walletAddress" class="info-text">
-                      The binding process includes 2FA verification and wallet signature confirmation.
+                      {{ $t('accountSettings.wallet.bindWalletInfo2') }}
                     </p>
                     <p v-else class="info-text">
-                      Wallet is bound and cannot be changed.
+                      {{ $t('accountSettings.wallet.walletBoundInfo') }}
                     </p>
 
                   </div>
@@ -332,7 +332,7 @@
                       :class="{ 'bound': Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) }"
                     >
                       <span class="button-text">
-                        {{ isBindingWallet ? 'Binding...' : (Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) ? 'Bound' : 'Bind Wallet') }}
+                        {{ isBindingWallet ? $t('accountSettings.wallet.binding') : (Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) ? $t('accountSettings.wallet.bound') : $t('accountSettings.wallet.bindWallet')) }}
                       </span>
                     </button>
                   </div>
@@ -341,7 +341,7 @@
               
               <!-- 钱包绑定成功消息 -->
               <div v-if="showWalletSuccessMessage" class="success-message">
-                Wallet bound successfully! This binding is permanent and cannot be changed.
+                {{ $t('accountSettings.wallet.walletBoundSuccessfully') }}
               </div>
               
 
@@ -354,28 +354,28 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">Two-Factor Authentication</label>
+                    <label class="form-label">{{ $t('accountSettings.totp.twoFactorAuthentication') }}</label>
                   </div>
                   <div class="totp-container">
                     <!-- TOTP身份验证应用框 -->
                     <div class="totp-app-card" :class="{ 'expanded': isTotpExpanded }">
                       <div class="totp-app-content">
                         <div class="totp-app-info">
-                          <h3 class="totp-app-title">TOTP Authentication App</h3>
+                          <h3 class="totp-app-title">{{ $t('accountSettings.totp.totpAuthenticationApp') }}</h3>
                         </div>
                         <button 
                           v-if="!isTotpEnabled" 
                           class="totp-add-button" 
                           @click="addTotpApp"
                         >
-                          <span class="button-text">Add</span>
+                          <span class="button-text">{{ $t('accountSettings.totp.add') }}</span>
                         </button>
                         <button 
                           v-else 
                           class="totp-remove-button" 
                           @click="removeTotpApp"
                         >
-                          <span class="button-text">Remove</span>
+                          <span class="button-text">{{ $t('accountSettings.totp.remove') }}</span>
                         </button>
                       </div>
                       
@@ -384,17 +384,16 @@
                         <!-- 说明文字 -->
                         <div class="totp-instructions">
                           <p class="instruction-text">
-                            You can use a third-party TOTP authentication application to scan the QR code below. 
-                            After successful scanning, a one-time password (token) will be generated, which can be used as the second factor for identity verification during login.
+                            {{ $t('accountSettings.totp.instructions') }}
                           </p>
                           <p class="instruction-text">
-                            Common TOTP authentication applications include: 1Password, Authy, Microsoft Authenticator, etc.
+                            {{ $t('accountSettings.totp.commonApps') }}
                           </p>
                         </div>
                         
                         <!-- 二维码区域 -->
                         <div class="qr-code-section">
-                          <h4 class="qr-code-title">Please use a TOTP authentication application to scan the QR code below:</h4>
+                          <h4 class="qr-code-title">{{ $t('accountSettings.totp.scanQRCode') }}</h4>
                           <div class="qr-code-wrapper">
                             <img 
                               v-if="totpQrCode" 
@@ -403,17 +402,17 @@
                               class="qr-code-image"
                             />
                             <div v-else class="qr-code-placeholder">
-                              <span>QR Code will be generated here</span>
+                              <span>{{ $t('accountSettings.totp.qrCodePlaceholder') }}</span>
                             </div>
                           </div>
                           <div class="totp-secret-container">
-                            <label class="totp-secret-label">TOTP Secret Key:</label>
+                            <label class="totp-secret-label">{{ $t('accountSettings.totp.totpSecretKey') }}</label>
                             <div class="totp-secret-input-container">
                               <input 
                                 type="text" 
                                 class="totp-secret-input" 
                                 v-model="totpSecretKey"
-                                placeholder="TOTP secret key will be displayed here"
+                                :placeholder="$t('accountSettings.totp.totpSecretPlaceholder')"
                                 readonly
                               >
                               <button 
@@ -421,7 +420,7 @@
                                 @click="copyTotpSecret"
                                 :disabled="!totpSecretKey"
                               >
-                                <span class="copy-text">Copy</span>
+                                <span class="copy-text">{{ $t('accountSettings.totp.copy') }}</span>
                               </button>
                             </div>
                           </div>
@@ -429,13 +428,13 @@
                         
                         <!-- 验证码输入区域 -->
                         <div class="verification-section">
-                          <h4 class="verification-title">One-time password (token) verification</h4>
+                          <h4 class="verification-title">{{ $t('accountSettings.totp.oneTimePasswordVerification') }}</h4>
                           <div class="verification-input-container">
                             <input 
                               type="text" 
                               class="verification-input" 
                               v-model="totpForm.verificationCode"
-                              placeholder="Please enter the 6-digit number obtained from the TOTP application for verification"
+                              :placeholder="$t('accountSettings.totp.enterVerificationCode')"
                               maxlength="6"
                               :class="{ 'error': totpErrors.verificationCode }"
                             >
@@ -448,10 +447,10 @@
                         <!-- 操作按钮 -->
                         <div class="totp-action-buttons">
                           <button class="save-totp-button" @click="saveTotp" :disabled="isTotpLoading">
-                            <span class="button-text">Save</span>
+                            <span class="button-text">{{ $t('accountSettings.totp.save') }}</span>
                           </button>
                           <button class="cancel-totp-button" @click="cancelTotp">
-                            <span class="button-text">Cancel</span>
+                            <span class="button-text">{{ $t('accountSettings.totp.cancel') }}</span>
                           </button>
                         </div>
                       </div>
@@ -477,7 +476,7 @@
               :disabled="isSaving"
             >
               <span class="button-text">
-                {{ isSaving ? 'Saving...' : 'Change Password' }}
+                {{ isSaving ? $t('accountSettings.password.saving') : $t('accountSettings.password.changePassword') }}
               </span>
             </button>
           </div>
@@ -493,6 +492,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import TopNavbar from '../components/TopNavbar.vue'
 import BottomNavbar from '../components/BottomNavbar.vue'
 import { useScrollMemory } from '../utils/scrollMemory'
@@ -500,6 +500,8 @@ import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import constants from '../constants.js'
 import authService from '../services/authService.js'
+
+const { t: $t } = useI18n()
 
 // 使用滚动记忆功能
 useScrollMemory('account-settings')
@@ -1594,26 +1596,26 @@ const checkKYCStatus = async () => {
       switch (statusValue) {
         case 'APPROVED':
           kycStatus.value = 'APPROVED'
-          kycStatusText.value = 'Approved'
+          kycStatusText.value = $t('accountSettings.account.kycStatus.approved')
           kycStatusIcon.value = new URL('../assets/images/yirenzheng.png', import.meta.url).href
           break
         case 'PENDING':
           kycStatus.value = 'PENDING'
-          kycStatusText.value = 'Under review'
+          kycStatusText.value = $t('accountSettings.account.kycStatus.pending')
           kycStatusIcon.value = new URL('../assets/images/shenhezhong.png', import.meta.url).href
           break
         case 'REJECTED':
         case 'REVOKED':
         default:
           kycStatus.value = 'UNVERIFIED'
-          kycStatusText.value = 'Unverified'
+          kycStatusText.value = $t('accountSettings.account.kycStatus.unverified')
           kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
           break
       }
     } else {
-      // 如果接口调用失败，默认未认证
+      // 如果接口调用失败，显示未认证
       kycStatus.value = 'UNVERIFIED'
-      kycStatusText.value = 'Unverified'
+      kycStatusText.value = $t('accountSettings.account.kycStatus.unverified')
       kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
     }
     
@@ -1621,9 +1623,9 @@ const checkKYCStatus = async () => {
     
   } catch (error) {
     console.error('检查KYC状态失败:', error)
-    // 如果检查失败，默认未认证
+    // 如果检查失败，显示未认证
     kycStatus.value = 'UNVERIFIED'
-    kycStatusText.value = 'Unverified'
+    kycStatusText.value = $t('accountSettings.account.kycStatus.unverified')
     kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
   }
 }
@@ -1906,6 +1908,19 @@ const handleClickOutside = (event) => {
 
 // 组件挂载时加载数据和添加事件监听器
 onMounted(() => {
+  // 初始化语言设置
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  const { locale } = useI18n()
+  locale.value = savedLocale
+  
+  // 设置文档语言和方向
+  document.documentElement.lang = savedLocale
+  if (savedLocale === 'ar') {
+    document.documentElement.dir = 'rtl'
+  } else {
+    document.documentElement.dir = 'ltr'
+  }
+  
   loadUserData()
   
   // 设置默认KYC图标

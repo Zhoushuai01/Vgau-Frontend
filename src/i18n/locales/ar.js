@@ -164,7 +164,27 @@ export default {
     enterVgtAmountToWithdraw: 'أدخل مبلغ VGT للسحب',
     uploadTransactionCertificate: 'رفع شهادة المعاملة',
     transactionNote: 'ملاحظة: يرجى التأكد من كفاية مبلغ المعاملة. ستتم معالجة جميع المعاملات وفقاً لـ VGAU...',
-    apply: 'تقدم'
+    apply: 'تقدم',
+    notConnected: 'غير متصل',
+    detectingNetwork: 'جاري اكتشاف الشبكة...',
+    networks: {
+      '1': 'شبكة إيثريوم الرئيسية',
+      '5': 'شبكة Goerli التجريبية',
+      '10': 'Optimism',
+      '137': 'Polygon',
+      '42161': 'Arbitrum One',
+      '42170': 'Arbitrum Nova',
+      '56': 'شبكة BSC الرئيسية',
+      '97': 'شبكة BSC التجريبية',
+      '43114': 'Avalanche C-Chain',
+      '250': 'Fantom Opera',
+      '8453': 'Base',
+      '7777777': 'Zora'
+    },
+    errors: {
+      kycRequired: 'يرجى إكمال التحقق من KYC قبل المتابعة مع التبديل',
+      exchangeFailed: 'فشل التبديل. يرجى المحاولة مرة أخرى.'
+    }
   },
   
   // التذييل
@@ -239,5 +259,222 @@ export default {
     invalidFormat: 'التنسيق غير صحيح',
     fileTooLarge: 'الملف كبير جداً',
     unsupportedFileType: 'نوع الملف غير مدعوم'
+  },
+
+  // Account Settings
+  accountSettings: {
+    pageTitle: 'إعدادات الحساب',
+    tabs: {
+      account: 'الحساب',
+      password: 'تغيير كلمة المرور',
+      wallet: 'ربط المحفظة',
+      totp: 'مصادقة TOTP'
+    },
+    account: {
+      name: 'الاسم',
+      email: 'البريد الإلكتروني',
+      linkedWalletAddress: 'عنوان المحفظة المرتبطة',
+      referrer: 'المُحيل',
+      kycVerification: 'التحقق من الهوية',
+      namePlaceholder: 'اسم المستخدم',
+      emailPlaceholder: 'email@example.com',
+      walletPlaceholder: '0x...',
+      referrerPlaceholder: 'أدخل رمز الإحالة',
+      referrerBoundPlaceholder: 'تم ربط المُحيل بالفعل',
+      savedSuccessfully: 'تم الحفظ بنجاح',
+      bound: 'مربوط',
+      referrerInfo: 'أدخل رمز الإحالة للحصول على مكافآت وامتيازات إضافية. يمكن لكل مستخدم ربط مُحيل واحد فقط.',
+      referrerBoundInfo: 'تم ربط المُحيل بنجاح. هذا الربط دائم ولا يمكن تغييره.',
+      kycStatus: {
+        unverified: 'غير مُتحقق',
+        pending: 'قيد المراجعة',
+        approved: 'مُعتمد'
+      },
+      verifyNow: 'تحقق الآن'
+    },
+    password: {
+      currentPassword: 'كلمة المرور الحالية',
+      newPassword: 'كلمة المرور الجديدة',
+      confirmPassword: 'تأكيد كلمة المرور',
+      currentPasswordPlaceholder: 'أدخل كلمة المرور الحالية',
+      newPasswordPlaceholder: 'أدخل كلمة المرور الجديدة',
+      confirmPasswordPlaceholder: 'أكد كلمة المرور الجديدة',
+      changePassword: 'تغيير كلمة المرور',
+      saving: 'جاري الحفظ...',
+      passwordChangedSuccessfully: 'تم تغيير كلمة المرور بنجاح!',
+      currentPasswordRequired: 'كلمة المرور الحالية مطلوبة',
+      newPasswordRequired: 'كلمة المرور الجديدة مطلوبة',
+      newPasswordMinLength: 'يجب أن تكون كلمة المرور الجديدة 6 أحرف على الأقل',
+      confirmPasswordRequired: 'يرجى تأكيد كلمة المرور الجديدة',
+      passwordsDoNotMatch: 'كلمات المرور غير متطابقة',
+      currentPasswordIncorrect: 'كلمة المرور الحالية غير صحيحة',
+      notAuthorized: 'غير مخول لك لتنفيذ هذا الإجراء',
+      serverError: 'خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً',
+      networkError: 'خطأ في الشبكة. يرجى التحقق من الاتصال والمحاولة مرة أخرى',
+      unexpectedError: 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى'
+    },
+    wallet: {
+      currentWalletAddress: 'عنوان المحفظة الحالي',
+      noWalletBound: 'لم يتم ربط محفظة بعد',
+      bindWallet: 'ربط المحفظة',
+      binding: 'جاري الربط...',
+      bound: 'مربوط',
+      walletBoundSuccessfully: 'تم ربط المحفظة بنجاح! هذا الربط دائم ولا يمكن تغييره.',
+      bindWalletInfo: 'اربط محفظتك لتمكين المعاملات الآمنة وإدارة رموز VGAU الخاصة بك.',
+      bindWalletInfo2: 'تتضمن عملية الربط التحقق من المصادقة الثنائية وتأكيد توقيع المحفظة.',
+      walletBoundInfo: 'المحفظة مربوطة ولا يمكن تغييرها.',
+      walletAlreadyBound: 'المحفظة مربوطة بالفعل بهذا الحساب. ربط المحفظة دائم ولا يمكن تغييره.',
+      metamaskNotInstalled: 'لم يتم اكتشاف MetaMask. يرجى تثبيت امتداد MetaMask',
+      noAccountsFound: 'لم يتم العثور على حسابات. يرجى إلغاء قفل محفظتك والمحاولة مرة أخرى',
+      walletConnectionCancelled: 'تم إلغاء اتصال المحفظة. يرجى المحاولة مرة أخرى',
+      walletConnectionTimeout: 'انتهت مهلة اتصال المحفظة. يرجى المحاولة مرة أخرى',
+      walletAlreadyBoundToAnother: 'المحفظة مربوطة بالفعل بحساب آخر',
+      invalidSignature: 'توقيع غير صحيح أو انتهت صلاحية التحدي',
+      serverError: 'خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً',
+      networkError: 'خطأ في الشبكة. يرجى التحقق من الاتصال والمحاولة مرة أخرى',
+      unexpectedError: 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى'
+    },
+    totp: {
+      twoFactorAuthentication: 'المصادقة الثنائية',
+      totpAuthenticationApp: 'تطبيق مصادقة TOTP',
+      add: 'إضافة',
+      remove: 'إزالة',
+      instructions: 'يمكنك استخدام تطبيق مصادقة TOTP من طرف ثالث لمسح رمز QR أدناه. بعد المسح بنجاح، سيتم إنشاء كلمة مرور لمرة واحدة (رمز)، والتي يمكن استخدامها كعامل ثانٍ للتحقق من الهوية أثناء تسجيل الدخول.',
+      commonApps: 'تشمل تطبيقات مصادقة TOTP الشائعة: 1Password، Authy، Microsoft Authenticator، إلخ.',
+      scanQRCode: 'يرجى استخدام تطبيق مصادقة TOTP لمسح رمز QR أدناه:',
+      qrCodePlaceholder: 'سيتم إنشاء رمز QR هنا',
+      totpSecretKey: 'مفتاح TOTP السري:',
+      totpSecretPlaceholder: 'سيتم عرض مفتاح TOTP السري هنا',
+      copy: 'نسخ',
+      oneTimePasswordVerification: 'التحقق من كلمة المرور لمرة واحدة (الرمز)',
+      enterVerificationCode: 'يرجى إدخال الرقم المكون من 6 أرقام الذي تم الحصول عليه من تطبيق TOTP للتحقق',
+      save: 'حفظ',
+      cancel: 'إلغاء',
+      totpEnabledSuccessfully: 'تم تفعيل مصادقة TOTP بنجاح!',
+      totpDisabledSuccessfully: 'تم إلغاء تفعيل مصادقة TOTP بنجاح!',
+      totpRemovedSuccessfully: 'تم إزالة مصادقة TOTP بنجاح!',
+      verificationCodeRequired: 'رمز التحقق مطلوب',
+      invalidVerificationCode: 'يرجى إدخال رمز صحيح مكون من 6 أرقام',
+      invalidCode: 'رمز التحقق غير صحيح',
+      totpNotFound: 'لم يتم العثور على إعداد TOTP، يرجى إعادة بدء عملية الإعداد',
+      totpAlreadyEnabled: 'TOTP مفعل بالفعل، لا حاجة لتكرار العملية',
+      totpNotConfigured: 'لم يتم العثور على إعداد TOTP، قد يكون قد تم إلغاء ربطه',
+      totpAlreadyEnabled2: 'لقد قمت بتفعيل مصادقة TOTP بالفعل، لا حاجة لإعدادها مرة أخرى',
+      serverError: 'خطأ في الخادم، يرجى المحاولة مرة أخرى لاحقاً',
+      networkError: 'خطأ في الشبكة، يرجى التحقق من الاتصال والمحاولة مرة أخرى',
+      unexpectedError: 'حدث خطأ غير متوقع أثناء الحصول على إعدادات TOTP',
+      totpSecretCopied: 'تم نسخ مفتاح TOTP السري إلى الحافظة!',
+      failedToCopy: 'فشل في نسخ مفتاح TOTP السري'
+    }
+  }
+  ,
+
+  // KYC Verification (Arabic RTL)
+  kycVerification: {
+    navTitle: 'إثبات KYC',
+    userName: 'اسم المستخدم',
+    steps: {
+      declaration: 'تصريح KYC',
+      nameChat: 'الاسم وطريقة التواصل',
+      identityProof: 'إثبات الهوية',
+      address: 'العنوان'
+    },
+    contact: {
+      tip: 'إذا كانت لديك أي أسئلة بخصوص عملية التحقق، يرجى التواصل معنا على xxxxx@DAO.com',
+      link: 'اتصل بنا'
+    },
+    progress: {
+      title: 'التحقق'
+    },
+    declaration: {
+      title: 'تصريح التحقق من الهوية KYC',
+      intro: 'عزيزي المستخدم، نشكرك على استخدام منصتنا. قبل المتابعة، يرجى قراءة تصريح KYC التالي بعناية للتأكد من أن معلوماتك الشخصية تلبي متطلبات المنصة.',
+      requirementsTitle: 'متطلبات التحقق من هوية العميل',
+      requirementsDesc: 'لضمان الامتثال وحماية أمان المستخدم, نطلب من جميع المستخدمين إكمال التحقق من الهوية KYC قبل إجراء المعاملات. سيتم استخدام معلوماتك فقط للتحقق من الهوية وإدارة المخاطر.',
+      documentsTitle: 'المستندات والمعلومات المطلوبة',
+      documentsTip: 'يجب عليك تقديم المستندات التالية:',
+      doc1: 'وثائق هوية سارية (مثل جواز السفر أو بطاقة الهوية أو رخصة القيادة)',
+      doc2: 'إثبات العنوان (مثل كشوف الحسابات البنكية أو فواتير الخدمات أو عقود الإيجار)',
+      doc3: 'صورة شخصية (للمقارنة مع مستندات الهوية المقدمة)',
+      privacyTitle: 'الخصوصية وحماية البيانات',
+      privacyDesc: 'سيتم الحفاظ على سرية جميع المعلومات المقدمة ومعالجتها وفقًا لسياسة الخصوصية. تلتزم المنصة بعدم الكشف عن بياناتك لأي طرف ثالث غير مصرح له.'
+    },
+    process: {
+      title: 'عملية مراجعة KYC',
+      desc: 'بعد تقديم المستندات، ستقوم المنصة بالمراجعة في أقرب وقت ممكن. قد يختلف الوقت حسب نوع وكمية المستندات. سنخطرك بالنتيجة عبر البريد الإلكتروني أو رسالة المنصة عند الانتهاء.',
+      failureTitle: 'عواقب فشل التحقق أو عدم الامتثال',
+      failureDesc: 'إذا لم تتم الموافقة على KYC، فلن تتمكن من استخدام بعض الوظائف. قد نطلب معلومات إضافية. وفي حالة الفشل، قد لا تتمكن من الإيداع أو السحب أو التداول.'
+    },
+    legal: {
+      title: 'تصريح قانوني',
+      desc1: 'تقر بأن جميع المعلومات المقدمة صحيحة ودقيقة وكاملة، وتوافق على قيام المنصة بالمراجعات اللازمة وفقًا للوائح المعمول بها.',
+      desc2: 'نحن نقدر خصوصيتك وأمانك. شكرًا لتعاونك في عملية KYC.'
+    },
+    personalInfo: {
+      title: 'معلومات شخصية',
+      namePlaceholder: 'الاسم',
+      dobPlaceholder: 'تاريخ الميلاد (YYYY-MM-DD)',
+      nationalityPlaceholder: 'الجنسية',
+      searchNationality: 'ابحث عن الجنسية...',
+      genderPlaceholder: 'الجنس'
+    },
+    identity: {
+      title: 'أكمل رفع الملفات عن طريق اختيار القسمين التاليين',
+      subtitle: 'يرجى تقديم صورة واضحة لجواز السفر مع نوع آخر من هوية صادرة عن الحكومة',
+      passport: 'جواز السفر',
+      nationalId: 'بطاقة الهوية الوطنية',
+      drivingLicense: 'رخصة القيادة',
+      otherId: 'هوية أخرى',
+      documentNumber: 'رقم المستند',
+      noteTitle: 'يرجى الملاحظة:',
+      req1: 'تحقق بعناية من فترة الصلاحية',
+      req2: 'يجب أن يكون المستند صادراً عن جهة حكومية',
+      req3: 'يجب أن يحتوي المستند على صورة وجه واضحة',
+      req4: 'يجب أن تكون المستندات عالية الدقة',
+      req5: 'يجب أن يكون المستند كاملاً ومرئياً دون قص أو حجب',
+      req7: 'يجب رفع وجهي بطاقة الهوية'
+    },
+    upload: {
+      maxFiles: 'تم بلوغ الحد الأقصى للملفات',
+      attachment: 'رفع مرفق',
+      uploadedAttachments: 'المرفقات المرفوعة',
+      uploaded: 'تم الرفع',
+      uploadIdPhoto: 'رفع صورة الهوية',
+      handheldTitle: 'صورة هوية باليد'
+    },
+    address: {
+      country: 'الدولة',
+      searchCountry: 'ابحث عن الدولة...',
+      province: 'المقاطعة/الولاية',
+      city: 'المدينة',
+      street: 'اسم الشارع',
+      postalCode: 'الرمز البريدي'
+    },
+    proof: {
+      title: 'إثبات السكن',
+      desc: 'تشمل إثباتات السكن المقبولة فواتير الخدمات، المراسلات الحكومية، الإقرارات الضريبية، وكشوفات الحساب البنكي (بمعلومات بنكية لا تتجاوز 90 يومًا).'
+    },
+    actions: {
+      readAndAgree: 'تمت القراءة والموافقة',
+      submitting: 'جارٍ الإرسال...'
+    },
+    modal: {
+      successTitle: 'تم الإرسال بنجاح. قيد المراجعة...',
+      successDesc: 'سيتم الانتهاء من المراجعة خلال 7 أيام عمل',
+      returnToSettings: 'العودة إلى الإعدادات'
+    },
+    errors: {
+      nameRequired: 'يرجى إدخال الاسم',
+      dobRequired: 'يرجى إدخال تاريخ الميلاد',
+      invalidDobFormat: 'يرجى إدخال تاريخ ميلاد صالح (YYYY-MM-DD)',
+      nationalityRequired: 'يرجى اختيار الجنسية',
+      genderRequired: 'يرجى اختيار الجنس',
+      addressRequired: 'يرجى ملء جميع حقول العنوان المطلوبة',
+      documentPhotoRequired: 'يرجى رفع صورة واحدة على الأقل للمستند',
+      handheldPhotoRequired: 'يرجى رفع صورة هوية باليد',
+      addressProofRequired: 'يرجى رفع مستند إثبات السكن',
+      submitFailed: 'فشل الإرسال. يرجى المحاولة مرة أخرى',
+      filesExpired: 'انتهت صلاحية الملفات. يرجى إعادة الرفع ثم الإرسال'
+    }
   }
 } 

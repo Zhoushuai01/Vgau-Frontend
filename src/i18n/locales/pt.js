@@ -164,7 +164,27 @@ export default {
     enterVgtAmountToWithdraw: 'Digite o valor VGT para retirar',
     uploadTransactionCertificate: 'Carregar certificado de transação',
     transactionNote: 'Nota: Certifique-se de que o valor da transação seja suficiente. Todas as transações serão processadas de acordo com VGAU...',
-    apply: 'Solicitar'
+    apply: 'Solicitar',
+    notConnected: 'Não conectado',
+    detectingNetwork: 'Detectando rede...',
+    networks: {
+      '1': 'Rede principal Ethereum',
+      '5': 'Rede de teste Goerli',
+      '10': 'Optimism',
+      '137': 'Polygon',
+      '42161': 'Arbitrum One',
+      '42170': 'Arbitrum Nova',
+      '56': 'Rede principal BSC',
+      '97': 'Rede de teste BSC',
+      '43114': 'Avalanche C-Chain',
+      '250': 'Fantom Opera',
+      '8453': 'Base',
+      '7777777': 'Zora'
+    },
+    errors: {
+      kycRequired: 'Complete a verificação KYC antes de continuar com a troca',
+      exchangeFailed: 'Falha na troca. Tente novamente.'
+    }
   },
   
   // Rodapé
@@ -239,5 +259,222 @@ export default {
     invalidFormat: 'Formato inválido',
     fileTooLarge: 'Arquivo muito grande',
     unsupportedFileType: 'Tipo de arquivo não suportado'
+  },
+
+  // Account Settings
+  accountSettings: {
+    pageTitle: 'Configurações da Conta',
+    tabs: {
+      account: 'Conta',
+      password: 'Alterar Senha',
+      wallet: 'Vincular Carteira',
+      totp: 'Autenticação TOTP'
+    },
+    account: {
+      name: 'Nome',
+      email: 'E-mail',
+      linkedWalletAddress: 'Endereço da Carteira Vinculada',
+      referrer: 'Indicador',
+      kycVerification: 'Verificação KYC',
+      namePlaceholder: 'Nome de usuário',
+      emailPlaceholder: 'email@example.com',
+      walletPlaceholder: '0x...',
+      referrerPlaceholder: 'Digite o código de indicação',
+      referrerBoundPlaceholder: 'Indicador já vinculado',
+      savedSuccessfully: 'Salvo com sucesso',
+      bound: 'Vinculado',
+      referrerInfo: 'Digite o código de indicação para receber recompensas e benefícios adicionais. Cada usuário pode vincular apenas um indicador.',
+      referrerBoundInfo: 'O indicador foi vinculado com sucesso. Esta vinculação é permanente e não pode ser alterada.',
+      kycStatus: {
+        unverified: 'Não verificado',
+        pending: 'Em análise',
+        approved: 'Aprovado'
+      },
+      verifyNow: 'Verificar agora'
+    },
+    password: {
+      currentPassword: 'Senha Atual',
+      newPassword: 'Nova Senha',
+      confirmPassword: 'Confirmar Senha',
+      currentPasswordPlaceholder: 'Digite a senha atual',
+      newPasswordPlaceholder: 'Digite a nova senha',
+      confirmPasswordPlaceholder: 'Confirme a nova senha',
+      changePassword: 'Alterar Senha',
+      saving: 'Salvando...',
+      passwordChangedSuccessfully: 'Senha alterada com sucesso!',
+      currentPasswordRequired: 'A senha atual é obrigatória',
+      newPasswordRequired: 'A nova senha é obrigatória',
+      newPasswordMinLength: 'A nova senha deve ter pelo menos 6 caracteres',
+      confirmPasswordRequired: 'Por favor, confirme sua nova senha',
+      passwordsDoNotMatch: 'As senhas não coincidem',
+      currentPasswordIncorrect: 'A senha atual está incorreta',
+      notAuthorized: 'Você não está autorizado a executar esta ação',
+      serverError: 'Erro do servidor. Tente novamente mais tarde',
+      networkError: 'Erro de rede. Verifique sua conexão e tente novamente',
+      unexpectedError: 'Ocorreu um erro inesperado. Tente novamente'
+    },
+    wallet: {
+      currentWalletAddress: 'Endereço da Carteira Atual',
+      noWalletBound: 'Nenhuma carteira vinculada',
+      bindWallet: 'Vincular Carteira',
+      binding: 'Vinculando...',
+      bound: 'Vinculado',
+      walletBoundSuccessfully: 'Carteira vinculada com sucesso! Esta vinculação é permanente e não pode ser alterada.',
+      bindWalletInfo: 'Vincule sua carteira para habilitar transações seguras e gerenciar seus tokens VGAU.',
+      bindWalletInfo2: 'O processo de vinculação inclui verificação 2FA e confirmação de assinatura da carteira.',
+      walletBoundInfo: 'A carteira está vinculada e não pode ser alterada.',
+      walletAlreadyBound: 'A carteira já está vinculada a esta conta. A vinculação da carteira é permanente e não pode ser alterada.',
+      metamaskNotInstalled: 'MetaMask não detectado. Instale a extensão MetaMask',
+      noAccountsFound: 'Nenhuma conta encontrada. Desbloqueie sua carteira e tente novamente',
+      walletConnectionCancelled: 'A conexão da carteira foi cancelada. Tente novamente',
+      walletConnectionTimeout: 'Tempo limite de conexão da carteira. Tente novamente',
+      walletAlreadyBoundToAnother: 'A carteira já está vinculada a outra conta',
+      invalidSignature: 'Assinatura inválida ou desafio expirado',
+      serverError: 'Erro do servidor. Tente novamente mais tarde',
+      networkError: 'Erro de rede. Verifique sua conexão e tente novamente',
+      unexpectedError: 'Ocorreu um erro inesperado. Tente novamente'
+    },
+    totp: {
+      twoFactorAuthentication: 'Autenticação de Dois Fatores',
+      totpAuthenticationApp: 'Aplicativo de Autenticação TOTP',
+      add: 'Adicionar',
+      remove: 'Remover',
+      instructions: 'Você pode usar um aplicativo de autenticação TOTP de terceiros para escanear o código QR abaixo. Após a varredura bem-sucedida, uma senha de uso único (token) será gerada, que pode ser usada como segundo fator de verificação de identidade durante o login.',
+      commonApps: 'Aplicativos comuns de autenticação TOTP incluem: 1Password, Authy, Microsoft Authenticator, etc.',
+      scanQRCode: 'Use um aplicativo de autenticação TOTP para escanear o código QR abaixo:',
+      qrCodePlaceholder: 'O código QR será gerado aqui',
+      totpSecretKey: 'Chave Secreta TOTP:',
+      totpSecretPlaceholder: 'A chave secreta TOTP será exibida aqui',
+      copy: 'Copiar',
+      oneTimePasswordVerification: 'Verificação de senha de uso único (token)',
+      enterVerificationCode: 'Digite o número de 6 dígitos obtido do aplicativo TOTP para verificação',
+      save: 'Salvar',
+      cancel: 'Cancelar',
+      totpEnabledSuccessfully: 'Autenticação TOTP habilitada com sucesso!',
+      totpDisabledSuccessfully: 'Autenticação TOTP desabilitada com sucesso!',
+      totpRemovedSuccessfully: 'Autenticação TOTP removida com sucesso!',
+      verificationCodeRequired: 'O código de verificação é obrigatório',
+      invalidVerificationCode: 'Digite um código válido de 6 dígitos',
+      invalidCode: 'Código de verificação inválido',
+      totpNotFound: 'Configuração TOTP não encontrada, reinicie o processo de configuração',
+      totpAlreadyEnabled: 'TOTP já está habilitado, não há necessidade de repetir a operação',
+      totpNotConfigured: 'Configuração TOTP não encontrada, pode ter sido desvinculada',
+      totpAlreadyEnabled2: 'Você já habilitou a autenticação TOTP, não há necessidade de configurá-la novamente',
+      serverError: 'Erro do servidor, tente novamente mais tarde',
+      networkError: 'Erro de rede, verifique sua conexão e tente novamente',
+      unexpectedError: 'Ocorreu um erro inesperado ao obter as configurações TOTP',
+      totpSecretCopied: 'Chave secreta TOTP copiada para a área de transferência!',
+      failedToCopy: 'Falha ao copiar a chave secreta TOTP'
+    }
+  }
+  ,
+
+  // KYC Verification
+  kycVerification: {
+    navTitle: 'Prova de KYC',
+    userName: 'Nome do usuário',
+    steps: {
+      declaration: 'Declaração KYC',
+      nameChat: 'Nome e Método de Contato',
+      identityProof: 'Prova de Identidade',
+      address: 'Endereço'
+    },
+    contact: {
+      tip: 'Se você tiver dúvidas sobre o processo de verificação, entre em contato: xxxxx@DAO.com',
+      link: 'Fale Conosco'
+    },
+    progress: {
+      title: 'Verificação'
+    },
+    declaration: {
+      title: 'Declaração de Verificação de Identidade KYC',
+      intro: 'Prezado usuário, obrigado por usar nossa plataforma. Antes de continuar, leia atentamente a declaração KYC a seguir para garantir que suas informações pessoais atendam aos requisitos da plataforma.',
+      requirementsTitle: 'Requisitos de Verificação de Identidade do Cliente',
+      requirementsDesc: 'Para garantir conformidade e segurança, exigimos que todos os usuários concluam a verificação KYC antes de realizar transações. As informações fornecidas serão usadas apenas para verificação de identidade e gestão de risco.',
+      documentsTitle: 'Documentos e Informações Necessários',
+      documentsTip: 'Você deve enviar os seguintes documentos:',
+      doc1: 'Documentos de identidade válidos (por exemplo, passaporte, RG, CNH, etc.)',
+      doc2: 'Comprovante de endereço (por exemplo, extratos bancários, contas de consumo, contratos de aluguel, etc.)',
+      doc3: 'Foto pessoal (para verificação em comparação com os documentos enviados)',
+      privacyTitle: 'Privacidade e Proteção de Dados',
+      privacyDesc: 'Todas as informações fornecidas serão mantidas em sigilo e processadas conforme a nossa Política de Privacidade. A plataforma não divulgará seus dados a terceiros não autorizados.'
+    },
+    process: {
+      title: 'Processo de Revisão KYC',
+      desc: 'Após o envio dos documentos, a plataforma fará a análise o mais rápido possível. O tempo pode variar conforme os tipos e quantidade de documentos. Você será notificado por e-mail ou mensagem quando a análise for concluída.',
+      failureTitle: 'Consequências de falha ou não conformidade na verificação',
+      failureDesc: 'Se sua verificação KYC não for aprovada, você não poderá usar certas funções. Poderemos solicitar informações adicionais. Em caso de falha, você pode não conseguir recarregar, sacar ou negociar.'
+    },
+    legal: {
+      title: 'Declaração Legal',
+      desc1: 'Você declara que todas as informações fornecidas são verdadeiras, precisas e completas, e concorda que a plataforma realize as verificações necessárias conforme as regulamentações aplicáveis.',
+      desc2: 'Valorizamos sua privacidade e segurança. Obrigado por cooperar com o processo de KYC.'
+    },
+    personalInfo: {
+      title: 'Informações Pessoais',
+      namePlaceholder: 'Nome',
+      dobPlaceholder: 'Data de Nascimento (AAAA-MM-DD)',
+      nationalityPlaceholder: 'Nacionalidade',
+      searchNationality: 'Pesquisar nacionalidade...',
+      genderPlaceholder: 'Gênero'
+    },
+    identity: {
+      title: 'Conclua o envio selecionando as duas seções a seguir',
+      subtitle: 'Forneça uma imagem clara do seu passaporte e outro documento de identidade emitido pelo governo',
+      passport: 'Passaporte',
+      nationalId: 'Documento de Identidade',
+      drivingLicense: 'Carteira de Motorista',
+      otherId: 'Outro Documento',
+      documentNumber: 'Número do Documento',
+      noteTitle: 'Atenção:',
+      req1: 'Verifique cuidadosamente a validade',
+      req2: 'O documento deve ser emitido pelo governo',
+      req3: 'O documento deve conter uma foto nítida do rosto',
+      req4: 'Os documentos devem ter alta resolução',
+      req5: 'O documento inteiro deve estar totalmente visível, sem cortes ou obstruções',
+      req7: 'Envie as duas faces do seu documento de identidade'
+    },
+    upload: {
+      maxFiles: 'Número máximo de arquivos atingido',
+      attachment: 'Enviar Anexo',
+      uploadedAttachments: 'Anexos Enviados',
+      uploaded: 'Enviado',
+      uploadIdPhoto: 'Enviar foto do documento',
+      handheldTitle: 'Foto do documento na mão'
+    },
+    address: {
+      country: 'País',
+      searchCountry: 'Pesquisar país...',
+      province: 'Estado/Província',
+      city: 'Cidade',
+      street: 'Nome da Rua',
+      postalCode: 'CEP'
+    },
+    proof: {
+      title: 'Comprovante de Residência',
+      desc: 'Comprovantes aceitos incluem contas de serviços, correspondências do governo, declarações de impostos e extratos bancários (com informações bancárias de até 90 dias).'
+    },
+    actions: {
+      readAndAgree: 'Lido e concordo',
+      submitting: 'Enviando...'
+    },
+    modal: {
+      successTitle: 'Enviado com sucesso. Em análise...',
+      successDesc: 'A análise será concluída em até 7 dias úteis',
+      returnToSettings: 'Voltar às Configurações'
+    },
+    errors: {
+      nameRequired: 'Por favor, insira seu nome',
+      dobRequired: 'Por favor, insira sua data de nascimento',
+      invalidDobFormat: 'Insira uma data de nascimento válida (AAAA-MM-DD)',
+      nationalityRequired: 'Por favor, selecione sua nacionalidade',
+      genderRequired: 'Por favor, selecione seu gênero',
+      addressRequired: 'Preencha todos os campos obrigatórios do endereço',
+      documentPhotoRequired: 'Envie ao menos uma foto do documento',
+      handheldPhotoRequired: 'Envie uma foto do documento na mão',
+      addressProofRequired: 'Envie um comprovante de residência',
+      submitFailed: 'Falha no envio. Tente novamente',
+      filesExpired: 'Os arquivos expiraram. Reenvie todos os arquivos e tente novamente'
+    }
   }
 } 

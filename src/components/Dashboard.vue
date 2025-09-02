@@ -555,14 +555,14 @@ const handleWalletConnected = async (event) => {
     console.log('🎉 Wallet connected, loading contract data...')
     isWalletConnected.value = true
     
-    // 确保web3Service已经初始化并获取网络信息
-    if (!web3Service.networkId) {
-      console.log('🔄 检测网络信息...')
-      await web3Service.detectCurrentNetwork()
-    }
+    // 强制重新检测网络信息
+    console.log('🔄 强制检测网络信息...')
+    await web3Service.detectCurrentNetwork()
+    
+    console.log('🔍 网络检测完成，当前网络ID:', web3Service.networkId)
     
     // 等待一下确保web3Service已经初始化
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await new Promise(resolve => setTimeout(resolve, 500))
     
     // 加载合约数据
     await loadContractData()
@@ -572,11 +572,19 @@ const handleWalletConnected = async (event) => {
 }
 
 // 处理网络变化事件
-const handleChainChanged = (chainId) => {
+const handleChainChanged = async (chainId) => {
   console.log('🔄 Network changed:', chainId)
-  // 网络变化时重新加载数据
-  if (isWalletConnected.value) {
-    loadContractData()
+  
+  try {
+    // 先更新web3Service的网络信息
+    await web3Service.detectCurrentNetwork()
+    
+    // 网络变化时重新加载数据
+    if (isWalletConnected.value) {
+      await loadContractData()
+    }
+  } catch (error) {
+    console.error('❌ 处理网络变化失败:', error)
   }
 }
 
@@ -655,34 +663,40 @@ const currentNetworkName = computed(() => {
     isConnected: web3Service.isConnected(),
     networkId: web3Service.networkId,
     currentAccount: web3Service.currentAccount,
-    web3: !!web3Service.web3
+    web3: !!web3Service.web3,
+    isWalletConnectedValue: isWalletConnected.value
   })
   
-  if (!web3Service.isConnected()) {
-    return 'Not Connected'
+  if (!isWalletConnected.value || !web3Service.isConnected()) {
+    console.log('🔍 钱包未连接或web3Service未连接')
+    return $t('dashboard.notConnected')
   }
   
   const networkId = web3Service.networkId
+  console.log('🔍 当前网络ID:', networkId, typeof networkId)
+  
   if (!networkId) {
-    return 'Detecting Network...'
+    console.log('🔍 网络ID为空，返回检测中...')
+    return $t('dashboard.detectingNetwork')
   }
   
-  const networks = {
-    1: 'Ethereum Mainnet',
-    5: 'Goerli Testnet',
-    10: 'Optimism',
-    137: 'Polygon',
-    42161: 'Arbitrum One',
-    42170: 'Arbitrum Nova',
-    56: 'BSC Mainnet',
-    97: 'BSC Testnet',
-    43114: 'Avalanche C-Chain',
-    250: 'Fantom Opera',
-    8453: 'Base',
-    7777777: 'Zora'
+  // 使用国际化的网络名称
+  const networkKey = networkId.toString()
+  const networkName = $t(`dashboard.networks.${networkKey}`)
+  
+  console.log('🔍 网络翻译查找:', {
+    networkKey,
+    networkName,
+    isTranslationFound: !networkName.startsWith('dashboard.networks.')
+  })
+  
+  // 如果翻译存在且不是键名本身，则返回翻译
+  if (networkName && !networkName.startsWith('dashboard.networks.')) {
+    return networkName
   }
   
-  return networks[networkId] || `Network ${networkId}`
+  // 如果翻译不存在，返回默认格式
+  return `Network ${networkId}`
 })
 
 // 检查是否可以兑换
@@ -927,7 +941,18 @@ const handleExchange = async () => {
     
   } catch (error) {
     console.error('Exchange failed:', error)
-    exchangeError.value = error.message || 'Exchange failed. Please try again.'
+    
+    // 处理特定的错误信息
+    let errorMessage = error.message || 'Exchange failed. Please try again.'
+    
+    // 检查是否是KYC相关错误
+    if (errorMessage.includes('先完成KYC认证，再继续兑换') || errorMessage.includes('Internal JSON-RPC error')) {
+      errorMessage = $t('dashboard.errors.kycRequired')
+    } else {
+      errorMessage = $t('dashboard.errors.exchangeFailed')
+    }
+    
+    exchangeError.value = errorMessage
   } finally {
     isExchanging.value = false
   }

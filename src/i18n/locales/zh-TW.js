@@ -164,7 +164,27 @@ export default {
     enterVgtAmountToWithdraw: '輸入要提取的VGT數量',
     uploadTransactionCertificate: '上傳交易證書',
     transactionNote: '注意：請確保交易數量充足。所有交易將根據VGAU...進行處理',
-    apply: '申請'
+    apply: '申請',
+    notConnected: '未連接',
+    detectingNetwork: '檢測網絡中...',
+    networks: {
+      '1': '以太坊主網',
+      '5': 'Goerli 測試網',
+      '10': 'Optimism',
+      '137': 'Polygon',
+      '42161': 'Arbitrum One',
+      '42170': 'Arbitrum Nova',
+      '56': 'BSC 主網',
+      '97': 'BSC 測試網',
+      '43114': 'Avalanche C-Chain',
+      '250': 'Fantom Opera',
+      '8453': 'Base',
+      '7777777': 'Zora'
+    },
+    errors: {
+      kycRequired: '請先完成KYC認證，再繼續兌換',
+      exchangeFailed: '兌換失敗，請重試。'
+    }
   },
   
   // 頁腳
@@ -239,5 +259,222 @@ export default {
     invalidFormat: '格式無效',
     fileTooLarge: '檔案太大',
     unsupportedFileType: '不支援的檔案類型'
+  },
+
+  // Account Settings
+  accountSettings: {
+    pageTitle: '帳戶設定',
+    tabs: {
+      account: '帳戶',
+      password: '更改密碼',
+      wallet: '綁定錢包',
+      totp: 'TOTP 身份驗證'
+    },
+    account: {
+      name: '姓名',
+      email: '電子郵件',
+      linkedWalletAddress: '已連結的錢包地址',
+      referrer: '推薦人',
+      kycVerification: 'KYC 驗證',
+      namePlaceholder: '使用者名稱',
+      emailPlaceholder: 'email@example.com',
+      walletPlaceholder: '0x...',
+      referrerPlaceholder: '輸入推薦碼',
+      referrerBoundPlaceholder: '推薦人已綁定',
+      savedSuccessfully: '儲存成功',
+      bound: '已綁定',
+      referrerInfo: '輸入推薦碼以獲得額外獎勵和福利。每個使用者只能綁定一個推薦人。',
+      referrerBoundInfo: '推薦人已成功綁定。此綁定是永久性的，無法更改。',
+      kycStatus: {
+        unverified: '未認證',
+        pending: '審核中',
+        approved: '已通过'
+      },
+      verifyNow: '立即驗證'
+    },
+    password: {
+      currentPassword: '目前密碼',
+      newPassword: '新密碼',
+      confirmPassword: '確認密碼',
+      currentPasswordPlaceholder: '輸入目前密碼',
+      newPasswordPlaceholder: '輸入新密碼',
+      confirmPasswordPlaceholder: '確認新密碼',
+      changePassword: '更改密碼',
+      saving: '儲存中...',
+      passwordChangedSuccessfully: '密碼更改成功！',
+      currentPasswordRequired: '目前密碼為必填',
+      newPasswordRequired: '新密碼為必填',
+      newPasswordMinLength: '新密碼至少需要6個字元',
+      confirmPasswordRequired: '請確認您的新密碼',
+      passwordsDoNotMatch: '密碼不匹配',
+      currentPasswordIncorrect: '目前密碼不正確',
+      notAuthorized: '您無權執行此操作',
+      serverError: '伺服器錯誤。請稍後重試',
+      networkError: '網路錯誤。請檢查您的連線並重試',
+      unexpectedError: '發生意外錯誤。請重試'
+    },
+    wallet: {
+      currentWalletAddress: '目前錢包地址',
+      noWalletBound: '尚未綁定錢包',
+      bindWallet: '綁定錢包',
+      binding: '綁定中...',
+      bound: '已綁定',
+      walletBoundSuccessfully: '錢包綁定成功！此綁定是永久性的，無法更改。',
+      bindWalletInfo: '綁定您的錢包以啟用安全交易並管理您的VGAU代幣。',
+      bindWalletInfo2: '綁定過程包括2FA驗證和錢包簽名確認。',
+      walletBoundInfo: '錢包已綁定且無法更改。',
+      walletAlreadyBound: '錢包已綁定到此帳戶。錢包綁定是永久性的，無法更改。',
+      metamaskNotInstalled: '未檢測到MetaMask。請安裝MetaMask擴充功能',
+      noAccountsFound: '未找到帳戶。請解鎖您的錢包並重試',
+      walletConnectionCancelled: '錢包連線已取消。請重試',
+      walletConnectionTimeout: '錢包連線超時。請重試',
+      walletAlreadyBoundToAnother: '錢包已綁定到另一個帳戶',
+      invalidSignature: '無效簽名或挑戰已過期',
+      serverError: '伺服器錯誤。請稍後重試',
+      networkError: '網路錯誤。請檢查您的連線並重試',
+      unexpectedError: '發生意外錯誤。請重試'
+    },
+    totp: {
+      twoFactorAuthentication: '雙重身份驗證',
+      totpAuthenticationApp: 'TOTP 身份驗證應用程式',
+      add: '新增',
+      remove: '移除',
+      instructions: '您可以使用第三方TOTP身份驗證應用程式掃描下方的QR碼。成功掃描後，將生成一次性密碼（令牌），可用作登入時身份驗證的第二因素。',
+      commonApps: '常見的TOTP身份驗證應用程式包括：1Password、Authy、Microsoft Authenticator等。',
+      scanQRCode: '請使用TOTP身份驗證應用程式掃描下方的QR碼：',
+      qrCodePlaceholder: 'QR碼將在此處生成',
+      totpSecretKey: 'TOTP 密鑰：',
+      totpSecretPlaceholder: 'TOTP密鑰將在此處顯示',
+      copy: '複製',
+      oneTimePasswordVerification: '一次性密碼（令牌）驗證',
+      enterVerificationCode: '請輸入從TOTP應用程式獲得的6位數字進行驗證',
+      save: '儲存',
+      cancel: '取消',
+      totpEnabledSuccessfully: 'TOTP身份驗證啟用成功！',
+      totpDisabledSuccessfully: 'TOTP身份驗證停用成功！',
+      totpRemovedSuccessfully: 'TOTP身份驗證移除成功！',
+      verificationCodeRequired: '驗證碼為必填',
+      invalidVerificationCode: '請輸入有效的6位數字',
+      invalidCode: '無效的驗證碼',
+      totpNotFound: '未找到TOTP配置，請重新開始設定流程',
+      totpAlreadyEnabled: 'TOTP已啟用，無需重複操作',
+      totpNotConfigured: '未找到TOTP配置，可能已解綁',
+      totpAlreadyEnabled2: '您已啟用TOTP身份驗證，無需重複設定',
+      serverError: '伺服器錯誤，請稍後重試',
+      networkError: '網路錯誤，請檢查連線後重試',
+      unexpectedError: '獲取TOTP設定時發生未知錯誤',
+      totpSecretCopied: 'TOTP密鑰已複製到剪貼簿！',
+      failedToCopy: '複製TOTP密鑰失敗'
+    }
+  }
+  ,
+
+  // KYC 驗證頁面
+  kycVerification: {
+    navTitle: 'KYC 證明',
+    userName: '使用者名稱',
+    steps: {
+      declaration: 'KYC 聲明',
+      nameChat: '姓名與通訊方式',
+      identityProof: '身份證明',
+      address: '地址'
+    },
+    contact: {
+      tip: '若您對驗證流程有任何其他問題，請聯絡我們：xxxxx@DAO.com',
+      link: '聯絡我們'
+    },
+    progress: {
+      title: '驗證'
+    },
+    declaration: {
+      title: 'KYC 身分驗證聲明',
+      intro: '親愛的使用者，感謝您使用本平台。在繼續使用服務之前，請仔細閱讀以下 KYC 聲明，以確保您的個人資訊符合平台要求。',
+      requirementsTitle: '客戶身分驗證要求',
+      requirementsDesc: '為確保平台合規並保護使用者安全，我們要求所有使用者在進行交易之前完成 KYC 身分驗證。您提供的資訊僅用於身分驗證與風險管理，不會用於其他用途。',
+      documentsTitle: '所需文件與資訊',
+      documentsTip: '您需要提供以下文件：',
+      doc1: '有效的身分文件（如護照、身分證、駕照等）',
+      doc2: '地址證明（如銀行對帳單、水電帳單、租賃合約等）',
+      doc3: '個人照片（用於與提交之身分文件比對）',
+      privacyTitle: '隱私與資料保護',
+      privacyDesc: '您提供的所有資訊將被嚴格保密，並依據本平台的隱私權政策處理。平台承諾不會向未授權的第三方披露您的個人資訊。'
+    },
+    process: {
+      title: 'KYC 審核流程',
+      desc: '提交文件後，平台會盡快進行審核。審核時間可能因文件種類與數量而有所不同。審核完成後，我們會透過電子郵件或平台訊息通知您結果。',
+      failureTitle: '未通過或不符合驗證之後果',
+      failureDesc: '若您的 KYC 未通過，將無法繼續使用部分平台功能。我們可能要求您補充資料或文件以完成驗證。若仍未通過，可能無法進行充值、提領或交易。'
+    },
+    legal: {
+      title: '法律聲明',
+      desc1: '您聲明所提供的所有資訊皆為真實、正確且完整，並同意平台依相關法規與政策進行必要之審查。',
+      desc2: '我們重視您的隱私與安全，感謝您配合完成 KYC 流程。如有任何問題，歡迎隨時聯絡客服團隊。'
+    },
+    personalInfo: {
+      title: '個人資料',
+      namePlaceholder: '姓名',
+      dobPlaceholder: '出生日期（YYYY-MM-DD）',
+      nationalityPlaceholder: '國籍',
+      searchNationality: '搜尋國籍...',
+      genderPlaceholder: '性別'
+    },
+    identity: {
+      title: '請選擇以下兩部分完成檔案上傳',
+      subtitle: '請提供清晰的護照影像以及另一份政府核發之身分證件',
+      passport: '護照',
+      nationalId: '身分證',
+      drivingLicense: '駕照',
+      otherId: '其他證件',
+      documentNumber: '文件號碼',
+      noteTitle: '注意事項：',
+      req1: '請確認有效期限',
+      req2: '文件必須為政府核發',
+      req3: '文件需包含清晰的人像照片',
+      req4: '文件需為高解析度',
+      req5: '整份文件需完整可見，避免裁切或遮擋',
+      req7: '需要上傳身分證的正反面'
+    },
+    upload: {
+      maxFiles: '已達上傳上限',
+      attachment: '上傳附件',
+      uploadedAttachments: '已上傳附件',
+      uploaded: '已上傳',
+      uploadIdPhoto: '上傳身分證照片',
+      handheldTitle: '手持證件照片'
+    },
+    address: {
+      country: '國家',
+      searchCountry: '搜尋國家...',
+      province: '省/州',
+      city: '城市/城鎮',
+      street: '街道名稱',
+      postalCode: '郵遞區號'
+    },
+    proof: {
+      title: '居住地址證明',
+      desc: '可接受的居住證明包括：水電瓦斯帳單、政府信函、稅務文件、銀行對帳單（銀行資訊需於90天內）。'
+    },
+    actions: {
+      readAndAgree: '已閱讀並同意',
+      submitting: '提交中...'
+    },
+    modal: {
+      successTitle: '提交成功，審核中...',
+      successDesc: '審核將在 7 個工作日內完成',
+      returnToSettings: '返回設定'
+    },
+    errors: {
+      nameRequired: '請填寫姓名',
+      dobRequired: '請填寫出生日期',
+      invalidDobFormat: '請輸入正確的出生日期格式（YYYY-MM-DD）',
+      nationalityRequired: '請選擇國籍',
+      genderRequired: '請選擇性別',
+      addressRequired: '請填寫所有必填的地址欄位',
+      documentPhotoRequired: '請上傳至少一張證件照片',
+      handheldPhotoRequired: '請上傳手持證件照片',
+      addressProofRequired: '請上傳居住地址證明文件',
+      submitFailed: '提交失敗，請重試',
+      filesExpired: '文件已過期，請重新上傳所有文件後再提交'
+    }
   }
 } 

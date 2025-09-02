@@ -8,10 +8,10 @@
         </div>
         <div class="nav-right">
           <div class="nav-item">
-            <span class="nav-text">KYC Proof</span>
+            <span class="nav-text">{{ $t('kycVerification.navTitle') }}</span>
           </div>
           <div class="nav-item">
-            <span class="nav-text">{{ userName || 'User name' }}</span>
+            <span class="nav-text">{{ userName || $t('kycVerification.userName') }}</span>
           </div>
         </div>
       </div>
@@ -26,7 +26,7 @@
             <div class="step-icon">
               <img src="../assets/images/KYC-Declaration.png" alt="KYC Declaration" class="step-image">
             </div>
-            <span class="step-text">KYC Declaration</span>
+            <span class="step-text">{{ $t('kycVerification.steps.declaration') }}</span>
             <div class="active-line" v-if="currentStep === 'declaration'"></div>
           </div>
           
@@ -34,7 +34,7 @@
             <div class="step-icon">
               <img src="../assets/images/Name.png" alt="Name and Chat Method" class="step-image">
             </div>
-            <span class="step-text">Name and Chat Method</span>
+            <span class="step-text">{{ $t('kycVerification.steps.nameChat') }}</span>
             <div class="active-line" v-if="currentStep === 'name-chat'"></div>
           </div>
           
@@ -42,7 +42,7 @@
             <div class="step-icon">
               <img src="../assets/images/Identity Proof.png" alt="Identity Proof" class="step-image">
             </div>
-            <span class="step-text">Identity Proof</span>
+            <span class="step-text">{{ $t('kycVerification.steps.identityProof') }}</span>
             <div class="active-line" v-if="currentStep === 'identity-proof'"></div>
           </div>
           
@@ -50,7 +50,7 @@
             <div class="step-icon">
               <img src="../assets/images/Address.png" alt="Address" class="step-image">
             </div>
-            <span class="step-text">Address</span>
+            <span class="step-text">{{ $t('kycVerification.steps.address') }}</span>
             <div class="active-line" v-if="currentStep === 'address'"></div>
           </div>
         </div>
@@ -62,8 +62,8 @@
               <img src="../assets/images/MARGIN_WRAPPER.png" alt="Contact Icon" class="icon-image">
             </div>
             <div class="contact-text">
-              <p>If you have any other questions regarding the verification process, please contact us at xxxxx@DAO.com</p>
-              <p class="contact-link">Contact Us</p>
+              <p>{{ $t('kycVerification.contact.tip') }}</p>
+              <p class="contact-link">{{ $t('kycVerification.contact.link') }}</p>
             </div>
           </div>
         </div>
@@ -75,23 +75,23 @@
         <div class="progress-section">
           <div class="progress-header">
             <div class="progress-item">
-              <span class="progress-text">Verification</span>
+              <span class="progress-text">{{ $t('kycVerification.progress.title') }}</span>
               <div class="progress-connection" v-if="currentStep === 'declaration'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'declaration' }" v-if="currentStep === 'declaration'">KYC Declaration</span>
+              <span class="progress-text" :class="{ active: currentStep === 'declaration' }" v-if="currentStep === 'declaration'">{{ $t('kycVerification.steps.declaration') }}</span>
               <div class="progress-connection" v-if="currentStep === 'name-chat'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'name-chat' }" v-if="currentStep === 'name-chat'">Name and Chat Method</span>
+              <span class="progress-text" :class="{ active: currentStep === 'name-chat' }" v-if="currentStep === 'name-chat'">{{ $t('kycVerification.steps.nameChat') }}</span>
               <div class="progress-connection" v-if="currentStep === 'identity-proof'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'identity-proof' }" v-if="currentStep === 'identity-proof'">Identity Proof</span>
+              <span class="progress-text" :class="{ active: currentStep === 'identity-proof' }" v-if="currentStep === 'identity-proof'">{{ $t('kycVerification.steps.identityProof') }}</span>
               <div class="progress-connection" v-if="currentStep === 'address'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'address' }" v-if="currentStep === 'address'">Address</span>
+              <span class="progress-text" :class="{ active: currentStep === 'address' }" v-if="currentStep === 'address'">{{ $t('kycVerification.steps.address') }}</span>
             </div>
           </div>
         </div>
@@ -101,43 +101,43 @@
           <div class="card-content">
             <!-- KYC Identity Verification Declaration -->
             <div class="declaration-section">
-              <h2 class="section-title">KYC Identity Verification Declaration</h2>
+              <h2 class="section-title">{{ $t('kycVerification.declaration.title') }}</h2>
               <div class="declaration-text">
-                <p>Dear user, thank you for using our platform. Before you continue to use our services, please carefully read the following KYC declaration to ensure your personal information meets the platform's requirements.</p>
+                <p>{{ $t('kycVerification.declaration.intro') }}</p>
                 
-                <h3>Customer Identity Verification Requirements</h3>
-                <p>To ensure platform compliance and protect user security, we require all users to complete KYC identity verification before conducting transactions. The information you provide will only be used for identity verification and risk management, and will not be used for other purposes.</p>
+                <h3>{{ $t('kycVerification.declaration.requirementsTitle') }}</h3>
+                <p>{{ $t('kycVerification.declaration.requirementsDesc') }}</p>
                 
-                <h3>Required Documents and Information</h3>
-                <p>You need to submit the following documents:</p>
+                <h3>{{ $t('kycVerification.declaration.documentsTitle') }}</h3>
+                <p>{{ $t('kycVerification.declaration.documentsTip') }}</p>
                 <ol>
-                  <li>Valid identity documents (e.g., passport, ID card, driver's license, etc.)</li>
-                  <li>Address proof (e.g., bank statements, utility bills, rental contracts, etc.)</li>
-                  <li>Personal photo (for comparison verification with submitted identity documents)</li>
+                  <li>{{ $t('kycVerification.declaration.doc1') }}</li>
+                  <li>{{ $t('kycVerification.declaration.doc2') }}</li>
+                  <li>{{ $t('kycVerification.declaration.doc3') }}</li>
                 </ol>
                 
-                <h3>Privacy and Data Protection</h3>
-                <p>All information you provide will be kept strictly confidential and processed according to our Privacy Policy. The platform commits not to disclose your personal information to any unauthorized third parties.</p>
+                <h3>{{ $t('kycVerification.declaration.privacyTitle') }}</h3>
+                <p>{{ $t('kycVerification.declaration.privacyDesc') }}</p>
               </div>
             </div>
             
             <!-- KYC Review Process -->
             <div class="process-section">
-              <h2 class="section-title">KYC Review Process</h2>
+              <h2 class="section-title">{{ $t('kycVerification.process.title') }}</h2>
               <div class="process-text">
-                <p>After submitting documents, the platform will review them as soon as possible. Review time may vary depending on the types and quantity of documents provided. We will notify you of the review results via email or platform message once the review is completed.</p>
+                <p>{{ $t('kycVerification.process.desc') }}</p>
                 
-                <h3>Consequences of KYC Verification Failure or Non-compliance</h3>
-                <p>If your KYC verification is not approved, you will be unable to continue using certain platform functions. We may require you to provide additional information or documents to complete verification. If you fail to pass verification, you may not be able to recharge, withdraw, or trade.</p>
+                <h3>{{ $t('kycVerification.process.failureTitle') }}</h3>
+                <p>{{ $t('kycVerification.process.failureDesc') }}</p>
               </div>
             </div>
             
             <!-- Legal Declaration -->
             <div class="legal-section">
-              <h2 class="section-title">Legal Declaration</h2>
+              <h2 class="section-title">{{ $t('kycVerification.legal.title') }}</h2>
               <div class="legal-text">
-                <p>You declare that all information provided is true, accurate, and complete, and you agree to the platform conducting necessary reviews according to relevant regulations and policies.</p>
-                <p>We highly value your privacy and security, and thank you for cooperating with our KYC process. If you have any questions, please feel free to contact our customer service team at any time.</p>
+                <p>{{ $t('kycVerification.legal.desc1') }}</p>
+                <p>{{ $t('kycVerification.legal.desc2') }}</p>
               </div>
             </div>
           </div>
@@ -147,7 +147,7 @@
         <div v-if="currentStep === 'name-chat'" class="content-card name-chat-card">
           <div class="card-content">
             <div class="personal-info-section">
-              <h2 class="section-title personal-info-title">Personal Information</h2>
+              <h2 class="section-title personal-info-title">{{ $t('kycVerification.personalInfo.title') }}</h2>
               
               <div class="form-row name-row">
                 <div class="form-group name-group">
@@ -155,7 +155,7 @@
                     <input 
                       type="text" 
                       v-model="formData.name" 
-                      placeholder="Name" 
+                      :placeholder="$t('kycVerification.personalInfo.namePlaceholder')" 
                       class="form-input name-input"
                     />
                   </div>
@@ -168,7 +168,7 @@
                     <input 
                       type="text" 
                       v-model="formData.dateOfBirth" 
-                      placeholder="Date of Birth (YYYY-MM-DD)" 
+                      :placeholder="$t('kycVerification.personalInfo.dobPlaceholder')" 
                       class="form-input"
                       @keydown="handleDateKeydown"
                       @blur="formatDateOnBlur"
@@ -182,7 +182,7 @@
                     <input 
                       type="text" 
                       :value="getNationalityDisplayName(formData.nationality)" 
-                      placeholder="Nationality" 
+                      :placeholder="$t('kycVerification.personalInfo.nationalityPlaceholder')" 
                       class="form-input"
                       readonly
                       @click="toggleNationalityDropdown"
@@ -198,7 +198,7 @@
                       <input 
                         type="text" 
                         v-model="nationalitySearch" 
-                        placeholder="Search nationality..." 
+                        :placeholder="$t('kycVerification.personalInfo.searchNationality')" 
                         class="search-input"
                         @input="filterNationalities"
                       />
@@ -221,7 +221,7 @@
                     <input 
                       type="text" 
                       v-model="formData.gender" 
-                      placeholder="Gender" 
+                      :placeholder="$t('kycVerification.personalInfo.genderPlaceholder')" 
                       class="form-input"
                       readonly
                       @click="toggleGenderDropdown"
@@ -256,8 +256,8 @@
             <div class="identity-proof-section">
               <!-- 顶部标题和描述 -->
               <div class="section-header">
-                <h2 class="section-title">Complete the file upload by selecting the following two sections</h2>
-                <p class="section-description">Please provide a clear image of your passport along with another type of government-issued ID</p>
+                <h2 class="section-title">{{ $t('kycVerification.identity.title') }}</h2>
+                <p class="section-description">{{ $t('kycVerification.identity.subtitle') }}</p>
               </div>
               
               <!-- ID类型选择区域 -->
@@ -271,7 +271,7 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">Passport</span>
+                    <span class="id-option-text">{{ $t('kycVerification.identity.passport') }}</span>
                   </div>
                 </div>
                 
@@ -284,7 +284,7 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">National ID Card</span>
+                    <span class="id-option-text">{{ $t('kycVerification.identity.nationalId') }}</span>
                   </div>
                 </div>
                 
@@ -297,7 +297,7 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">Driving Licence</span>
+                    <span class="id-option-text">{{ $t('kycVerification.identity.drivingLicense') }}</span>
                   </div>
                 </div>
                 
@@ -310,7 +310,7 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">Other ID</span>
+                    <span class="id-option-text">{{ $t('kycVerification.identity.otherId') }}</span>
                   </div>
                 </div>
               </div>
@@ -322,7 +322,7 @@
                     <input 
                       type="text" 
                       v-model="formData.documentNumber" 
-                      placeholder="Document Number" 
+                      :placeholder="$t('kycVerification.identity.documentNumber')" 
                       class="form-input document-number-input"
                     />
                   </div>
@@ -331,31 +331,31 @@
               
               <!-- 要求说明区域 -->
               <div class="requirements-section">
-                <h3 class="requirements-title">Please note:</h3>
+                <h3 class="requirements-title">{{ $t('kycVerification.identity.noteTitle') }}</h3>
                 <div class="requirements-list">
                   <div class="requirement-item">
                     <span class="requirement-number">1.</span>
-                    <span class="requirement-text">Carefully check the validity period</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req1') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">2.</span>
-                    <span class="requirement-text">The document must be government-issued</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req2') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">3.</span>
-                    <span class="requirement-text">The document must contain a clear facial photo</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req3') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">4.</span>
-                    <span class="requirement-text">Documents must be high-resolution</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req4') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">5.</span>
-                    <span class="requirement-text">The entire document must be fully visible, with no cropping or obstructions</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req5') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">7.</span>
-                    <span class="requirement-text">You need to upload both the front and back sides of your ID card</span>
+                    <span class="requirement-text">{{ $t('kycVerification.identity.req7') }}</span>
                   </div>
                 </div>
               </div>
@@ -372,10 +372,10 @@
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">{{ documentFiles.length >= 3 ? 'Max files reached' : 'Upload Attachment' }}</span>
+                  <span class="upload-text">{{ documentFiles.length >= 3 ? $t('kycVerification.upload.maxFiles') : $t('kycVerification.upload.attachment') }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">Uploaded Attachments ({{ documentFiles.length }}/3)</span>
+                  <span class="uploaded-text">{{ $t('kycVerification.upload.uploadedAttachments') }} ({{ documentFiles.length }}/3)</span>
                 </div>
                 <input 
                   type="file" 
@@ -409,10 +409,10 @@
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">{{ handheldFiles.length >= 1 ? 'Uploaded' : 'Upload ID photo' }}</span>
+                  <span class="upload-text">{{ handheldFiles.length >= 1 ? $t('kycVerification.upload.uploaded') : $t('kycVerification.upload.uploadIdPhoto') }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">Handheld ID photo ({{ handheldFiles.length }}/1)</span>
+                  <span class="uploaded-text">{{ $t('kycVerification.upload.handheldTitle') }} ({{ handheldFiles.length }}/1)</span>
                 </div>
                 <input 
                   type="file" 
@@ -450,7 +450,7 @@
                     <input 
                       type="text" 
                       :value="getCountryDisplayName(addressData.country)" 
-                      placeholder="Country" 
+                      :placeholder="$t('kycVerification.address.country')" 
                       class="form-input"
                       readonly
                       @click="toggleCountryDropdown"
@@ -466,7 +466,7 @@
                           <input 
                             type="text" 
                             v-model="countrySearch" 
-                            placeholder="Search country..." 
+                            :placeholder="$t('kycVerification.address.searchCountry')" 
                             class="search-input"
                             @input="filterCountries"
                           />
@@ -489,7 +489,7 @@
                         <input 
                           type="text" 
                           v-model="addressData.province" 
-                          placeholder="Province" 
+                          :placeholder="$t('kycVerification.address.province')" 
                           class="form-input"
                         />
                       </div>
@@ -503,7 +503,7 @@
                         <input 
                           type="text" 
                           v-model="addressData.city" 
-                          placeholder="City/Town" 
+                          :placeholder="$t('kycVerification.address.city')" 
                           class="form-input"
                         />
                       </div>
@@ -514,7 +514,7 @@
                         <input 
                           type="text" 
                           v-model="addressData.street" 
-                          placeholder="Street Name" 
+                          :placeholder="$t('kycVerification.address.street')" 
                           class="form-input"
                         />
                       </div>
@@ -528,7 +528,7 @@
                         <input 
                           type="text" 
                           v-model="addressData.postalCode" 
-                          placeholder="Postal Code" 
+                          :placeholder="$t('kycVerification.address.postalCode')" 
                           class="form-input"
                         />
                       </div>
@@ -539,10 +539,8 @@
               
               <!-- Proof of Residence 区域 -->
               <div class="proof-of-residence-section">
-                <h3 class="proof-title">Proof of Residence</h3>
-                <p class="proof-description">
-                  Acceptable proof of residence includes utility bills, government correspondence, tax statements, and bank statements (with bank information not exceeding 90 days).
-                </p>
+                <h3 class="proof-title">{{ $t('kycVerification.proof.title') }}</h3>
+                <p class="proof-description">{{ $t('kycVerification.proof.desc') }}</p>
                 
 
                 
@@ -556,10 +554,10 @@
                     <div class="upload-icon">
                       <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                     </div>
-                    <span class="upload-text">{{ addressFiles.length >= 3 ? 'Max files reached' : 'Upload Attachment' }}</span>
+                    <span class="upload-text">{{ addressFiles.length >= 3 ? $t('kycVerification.upload.maxFiles') : $t('kycVerification.upload.attachment') }}</span>
                   </div>
                   <div class="uploaded-attachments">
-                    <span class="uploaded-text">Uploaded Attachments ({{ addressFiles.length }}/3)</span>
+                    <span class="uploaded-text">{{ $t('kycVerification.upload.uploadedAttachments') }} ({{ addressFiles.length }}/3)</span>
                   </div>
                   <input 
                     type="file" 
@@ -594,22 +592,22 @@
         <div class="bottom-actions">
           <div v-if="currentStep === 'declaration'" class="agreement-section">
             <button class="agreement-button" @click="handleAgreement" :disabled="isLoading">
-              {{ isLoading ? 'Loading...' : 'Read and agreed' }}
+              {{ isLoading ? $t('common.loading') : $t('kycVerification.actions.readAndAgree') }}
             </button>
           </div>
           <div v-if="currentStep === 'name-chat'" class="agreement-section">
             <button class="agreement-button" @click="handleNext" :disabled="isLoading">
-              {{ isLoading ? 'Loading...' : 'Next' }}
+              {{ isLoading ? $t('common.loading') : $t('common.next') }}
             </button>
           </div>
           <div v-if="currentStep === 'identity-proof'" class="agreement-section">
             <button class="agreement-button" @click="handleNext" :disabled="isLoading || !canProceedToNext">
-              {{ isLoading ? 'Loading...' : 'Next' }}
+              {{ isLoading ? $t('common.loading') : $t('common.next') }}
             </button>
           </div>
           <div v-if="currentStep === 'address'" class="agreement-section">
             <button class="agreement-button" @click="handleSubmit" :disabled="isLoading">
-              {{ isLoading ? 'Submitting...' : 'Submit' }}
+              {{ isLoading ? $t('kycVerification.actions.submitting') : $t('common.submit') }}
             </button>
           </div>
         </div>
@@ -641,13 +639,13 @@
       </div>
       
       <div class="modal-content">
-        <h2 class="success-title">Submitted successfully. Under review...</h2>
-        <p class="success-description">The review will be completed within 7 business days</p>
+        <h2 class="success-title">{{ $t('kycVerification.modal.successTitle') }}</h2>
+        <p class="success-description">{{ $t('kycVerification.modal.successDesc') }}</p>
       </div>
       
       <div class="modal-actions">
         <button class="access-button" @click="handleAccessVGTDAO">
-          Return to Settings
+          {{ $t('kycVerification.modal.returnToSettings') }}
         </button>
       </div>
     </div>
@@ -657,10 +655,12 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import kycService from '../services/kycService.js'
 
 // 获取路由实例
 const router = useRouter()
+const { t: $t, locale } = useI18n()
 
 // 响应式数据
 const currentStep = ref('declaration')
@@ -751,23 +751,23 @@ const handleSubmit = async () => {
     
     // 验证个人信息
     if (!formData.value.name) {
-      errorMessage.value = '请填写姓名'
+      errorMessage.value = $t('kycVerification.errors.nameRequired')
       return
     }
     if (!formData.value.dateOfBirth) {
-      errorMessage.value = '请填写出生日期'
+      errorMessage.value = $t('kycVerification.errors.dobRequired')
       return
     }
     if (!validateDateFormat(formData.value.dateOfBirth)) {
-      errorMessage.value = '请输入正确的出生日期格式 (YYYY-MM-DD)'
+      errorMessage.value = $t('kycVerification.errors.invalidDobFormat')
       return
     }
     if (!formData.value.nationality) {
-      errorMessage.value = '请选择国籍'
+      errorMessage.value = $t('kycVerification.errors.nationalityRequired')
       return
     }
     if (!formData.value.gender) {
-      errorMessage.value = '请填写性别'
+      errorMessage.value = $t('kycVerification.errors.genderRequired')
       return
     }
     
@@ -777,7 +777,7 @@ const handleSubmit = async () => {
         !addressData.value.street || 
         !addressData.value.country ||
         !addressData.value.postalCode) {
-      errorMessage.value = '请填写所有必填的地址字段'
+      errorMessage.value = $t('kycVerification.errors.addressRequired')
       return
     }
     
@@ -788,15 +788,15 @@ const handleSubmit = async () => {
     console.log('📋 地址证明文件数量:', addressFiles.value.length)
     
     if (documentFiles.value.length === 0) {
-      errorMessage.value = '请上传至少一张证件照片'
+      errorMessage.value = $t('kycVerification.errors.documentPhotoRequired')
       return
     }
     if (handheldFiles.value.length === 0) {
-      errorMessage.value = '请上传手持证件照片'
+      errorMessage.value = $t('kycVerification.errors.handheldPhotoRequired')
       return
     }
     if (addressFiles.value.length === 0) {
-      errorMessage.value = '请上传地址证明文件'
+      errorMessage.value = $t('kycVerification.errors.addressProofRequired')
       return
     }
     
@@ -823,20 +823,20 @@ const handleSubmit = async () => {
       showSubmitModal.value = true
     } else {
       console.error('❌ KYC申请提交失败:', response.message)
-      errorMessage.value = response.message || '提交失败，请重试'
+      errorMessage.value = response.message || $t('kycVerification.errors.submitFailed')
     }
       } catch (error) {
       console.error('❌ 提交KYC申请异常:', error)
       
       // 特殊处理文件过期错误
       if (error.message && error.message.includes('文件已过期')) {
-        errorMessage.value = '文件已过期，请重新上传所有文件后再次提交'
+        errorMessage.value = $t('kycVerification.errors.filesExpired')
         // 清空文件列表，强制用户重新上传
         documentFiles.value = []
         handheldFiles.value = []
         addressFiles.value = []
       } else {
-        errorMessage.value = error.message || '提交失败，请重试'
+        errorMessage.value = error.message || $t('kycVerification.errors.submitFailed')
       }
     } finally {
       isLoading.value = false
@@ -1712,6 +1712,11 @@ const handleUserNameUpdate = (event) => {
 
 // 组件挂载时
 onMounted(() => {
+  // 初始化語言與方向
+  const savedLocale = localStorage.getItem('locale') || 'en'
+  locale.value = savedLocale
+  document.documentElement.lang = savedLocale
+  document.documentElement.dir = savedLocale === 'ar' ? 'rtl' : 'ltr'
   loadUserName()
   
   // 监听用户名更新事件
