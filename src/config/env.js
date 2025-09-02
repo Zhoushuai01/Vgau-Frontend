@@ -12,7 +12,7 @@ export const config = {
   
   // API配置
   api: {
-    baseURL: env.VITE_API_BASE_URL || '/api',
+    baseURL: env.VITE_API_BASE_URL || '',
     timeout: 10000,
     withCredentials: true
   },
@@ -20,7 +20,7 @@ export const config = {
   // 域名配置
   domain: {
     app: env.VITE_APP_DOMAIN || 'localhost:3000',
-    api: env.VITE_API_BASE_URL || '/api'
+    api: env.VITE_API_BASE_URL || ''
   },
   
   // 功能开关

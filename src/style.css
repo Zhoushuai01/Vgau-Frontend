@@ -16,3 +16,33 @@ body {
   width: 100%;
   min-height: 100vh;
 }
+
+/* RTL支持 */
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .language-switcher {
+  text-align: right;
+}
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+/* 阿拉伯语字体支持 */
+[lang="ar"] {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 语言切换器样式 */
+.language-switcher {
+  margin: 10px;
+}
+
+.language-select {
+  min-width: 120px;
+}

@@ -32,26 +32,26 @@
           </div>
           
           <div class="language-wrapper" @mouseenter="handleLanguageWrapperEnter" @mouseleave="handleLanguageWrapperLeave" ref="languageButton">
-            <button class="nav-button language-button" @click="toggleDropdown">Language</button>
+            <button class="nav-button language-button" @click="toggleDropdown">{{ $t('common.language') }}</button>
             
             <!-- 语言选择下拉框 -->
             <div class="language-dropdown" v-if="showLanguageDropdown">
               <div class="dropdown-background"></div>
               <div class="dropdown-content">
-                <div class="language-option" @click="selectLanguage('English')">
+                <div class="language-option" @click="selectLanguage('en')">
                   <span class="language-text">English</span>
                 </div>
-                <div class="language-option" @click="selectLanguage('Arabic')">
-                  <span class="language-text">اللغة العربية</span>
+                <div class="language-option" @click="selectLanguage('ar')">
+                  <span class="language-text">العربية</span>
                 </div>
-                <div class="language-option" @click="selectLanguage('French')">
+                <div class="language-option" @click="selectLanguage('fr')">
                   <span class="language-text">Français</span>
                 </div>
-                <div class="language-option" @click="selectLanguage('Traditional Chinese')">
+                <div class="language-option" @click="selectLanguage('zh-TW')">
                   <span class="language-text">繁體中文</span>
                 </div>
-                <div class="language-option" @click="selectLanguage('Portuguese')">
-                  <span class="language-text">português</span>
+                <div class="language-option" @click="selectLanguage('pt')">
+                  <span class="language-text">Português</span>
                 </div>
               </div>
             </div>
@@ -117,6 +117,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import WalletConnectModal from './WalletConnectModal.vue'
 import TwoFactorAuthModal from './TwoFactorAuthModal.vue'
 import web3Service from '../services/web3Service.js'
@@ -393,12 +394,27 @@ const handleLanguageDropdownEnter = () => {
   showLanguageDropdown.value = true
 }
 
+// 获取i18n实例
+const { locale } = useI18n()
+
 // 选择语言
 const selectLanguage = (language) => {
   console.log('Selected language:', language)
   
   // 保存选择的语言到localStorage
-  localStorage.setItem('selectedLanguage', language)
+  localStorage.setItem('locale', language)
+  
+  // 设置i18n语言
+  locale.value = language
+  
+  // 对于阿拉伯语，设置RTL方向
+  if (language === 'ar') {
+    document.documentElement.dir = 'rtl'
+    document.documentElement.lang = 'ar'
+  } else {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = language
+  }
   
   // 触发语言切换事件，通知其他组件
   window.dispatchEvent(new CustomEvent('languageChanged', {
@@ -407,9 +423,6 @@ const selectLanguage = (language) => {
   
   // 关闭下拉框
   showLanguageDropdown.value = false
-  
-  // 显示语言切换成功提示
-  alert(`Language changed to: ${language}`)
 }
 
 // 2FA相关处理方法

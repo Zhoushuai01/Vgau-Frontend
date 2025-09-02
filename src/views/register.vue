@@ -143,13 +143,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import { ApiClient, ApiErrorHandler } from '../utils/ApiClient'
 
 const router = useRouter()
+const route = useRoute()
 
 // 响应式数据
 const username = ref('')
@@ -290,6 +291,20 @@ const handleSignUp = async () => {
     submitting.value = false
   }
 }
+
+// 处理URL参数，自动填入邀请码
+const handleUrlParams = () => {
+  const inviter = route.query.inviter
+  if (inviter && typeof inviter === 'string') {
+    invitationCode.value = inviter.trim()
+    console.log('✅ 从URL参数自动填入邀请码:', inviter)
+  }
+}
+
+// 组件挂载时处理URL参数
+onMounted(() => {
+  handleUrlParams()
+})
 
 // 跳转到登录页面
 const goToLogin = () => {
