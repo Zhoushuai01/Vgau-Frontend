@@ -31,6 +31,7 @@ export default {
     account: 'Account',
     settings: 'Settings',
     logout: 'Logout',
+    loginRegister: 'Login / Register',
     transaction: 'Transaction',
     accountSettings: 'Account Settings',
     connectWallet: 'Connect Wallet',
@@ -373,7 +374,7 @@ export default {
     userName: 'User name',
     steps: {
       declaration: 'KYC Declaration',
-      nameChat: 'Name and Chat Method',
+      nameChat: 'Personal Information',
       identityProof: 'Identity Proof',
       address: 'Address'
     },

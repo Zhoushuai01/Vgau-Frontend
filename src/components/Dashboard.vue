@@ -231,8 +231,8 @@
                 </div>
                 <!-- 显示已选择的文件 -->
                 <div v-if="transactionFiles.length > 0" class="selected-files">
-                  <div v-for="(file, index) in transactionFiles" :key="index" class="selected-file">
-                    <span class="file-name">{{ file.name }}</span>
+                  <div v-for="(fileInfo, index) in transactionFiles" :key="index" class="selected-file">
+                    <span class="file-name">{{ fileInfo.name }}</span>
                     <button class="remove-file" @click="removeTransactionFile(index)">×</button>
                   </div>
                 </div>
@@ -336,9 +336,9 @@ const handleLogout = () => {
   try {
     authService.logout()
   } finally {
-    // 滚动到页面顶部并跳转
+    // 滚动到页面顶部并跳转到首页
     window.scrollTo(0, 0)
-    router.push('/login')
+    router.push('/home')
   }
 }
 
@@ -761,6 +761,7 @@ const handleTransactionFileUpload = async (event) => {
       return
     }
     
+    // 立即上传每个文件
     for (const file of files) {
       // 检查文件大小（50MB限制）
       if (file.size > 50 * 1024 * 1024) {
@@ -783,17 +784,64 @@ const handleTransactionFileUpload = async (event) => {
         continue
       }
       
-      // 添加到文件列表
-      transactionFiles.value.push(file)
-      
-      console.log('✅ 交易证书文件已选择:', file.name, '大小:', file.size, '字节')
+      try {
+        console.log('📤 立即上传文件:', file.name)
+        
+        // 创建FormData并立即上传
+        const fileFormData = new FormData()
+        fileFormData.append('file', file)
+        
+        const uploadResponse = await api.upload('/api/vgau-cashout/files/upload', fileFormData, {
+          onUploadProgress: (progressEvent) => {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            )
+            console.log(`📤 文件 ${file.name} 上传进度: ${percentCompleted}%`)
+          }
+        })
+        
+        if (uploadResponse.isSuccess()) {
+          const responseData = uploadResponse.getData()
+          console.log('📄 上传响应数据:', responseData)
+          
+          // 检查嵌套的data结构
+          const actualData = responseData?.data || responseData
+          console.log('📄 实际数据:', actualData)
+          
+          // 尝试多种可能的文件ID字段名
+          const fileId = actualData?.tempFileId || 
+                        actualData?.fileId || 
+                        actualData?.id || 
+                        actualData?.file_id ||
+                        actualData?.temp_file_id
+          
+          if (fileId) {
+            // 保存文件信息（包含原始文件和临时文件ID）
+            transactionFiles.value.push({
+              file: file,
+              tempFileId: fileId,
+              name: file.name,
+              size: file.size
+            })
+            console.log(`✅ 文件 ${file.name} 上传成功，临时文件ID:`, fileId)
+          } else {
+            console.error('❌ 响应数据中未找到文件ID字段:', actualData)
+            throw new Error(`文件 ${file.name} 上传成功但未返回文件ID。响应数据: ${JSON.stringify(actualData)}`)
+          }
+        } else {
+          throw new Error(`文件 ${file.name} 上传失败: ${uploadResponse.getMessage()}`)
+        }
+      } catch (uploadError) {
+        console.error(`❌ 文件 ${file.name} 上传失败:`, uploadError)
+        alert(`文件 ${file.name} 上传失败: ${uploadError.message}`)
+      }
     }
     
-    console.log('📁 当前文件总数:', transactionFiles.value.length)
+    console.log('📁 当前已上传文件总数:', transactionFiles.value.length)
     
   } catch (error) {
-    console.error('❌ 文件上传失败:', error)
-    alert('文件上传失败，请重试')
+    console.error('❌ 文件处理失败:', error)
+    alert('文件处理失败，请重试')
   } finally {
     // 清空input，允许重复选择同一文件
     event.target.value = ''
@@ -809,7 +857,7 @@ const handleApplyWithdraw = async () => {
       return
     }
     
-    // 检查是否选择了文件
+    // 检查是否已上传文件
     if (transactionFiles.value.length === 0) {
       alert('请先上传交易证书文件')
       return
@@ -817,29 +865,26 @@ const handleApplyWithdraw = async () => {
     
     isApplying.value = true
     
-    // 创建FormData对象
-    const formData = new FormData()
+    console.log('🚀 开始VGAU提现申请流程...')
     
-    // 添加VGAU数量到FormData
-    formData.append('vgauAmount', vgauWithdrawAmount.value)
+    // 收集已上传文件的临时文件ID
+    const uploadedFileIds = transactionFiles.value.map(fileInfo => fileInfo.tempFileId)
     
-    // 添加文件到FormData
-    transactionFiles.value.forEach((file, index) => {
-      formData.append('files', file)
-    })
+    console.log('📄 使用已上传的文件ID列表:', uploadedFileIds)
     
-    // 调用文件上传接口
-    const response = await api.upload('/api/vgau-cashout/files/upload', formData, {
-      onUploadProgress: (progressEvent) => {
-        const percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / progressEvent.total
-        )
-        console.log(`📤 文件上传进度: ${percentCompleted}%`)
-      }
-    })
+    // 提交提现申请
+    console.log('📤 提交提现申请...')
+    const applicationData = {
+       vgauAmount: parseInt(vgauWithdrawAmount.value),
+      transactionProofTempFileIds: uploadedFileIds
+    }
     
-    if (response.isSuccess()) {
-      console.log('✅ 提现申请提交成功:', response.getData())
+    console.log('📄 申请数据:', applicationData)
+    
+    const applyResponse = await api.post('/api/vgau-cashout/apply', applicationData)
+    
+    if (applyResponse.isSuccess()) {
+      console.log('✅ 提现申请提交成功:', applyResponse.getData())
       alert('提现申请提交成功！')
       
       // 清空表单数据
@@ -851,7 +896,7 @@ const handleApplyWithdraw = async () => {
         transactionFileInput.value.value = ''
       }
     } else {
-      throw new Error(response.getMessage() || '提现申请失败')
+      throw new Error(applyResponse.getMessage() || '提现申请失败')
     }
     
   } catch (error) {

@@ -31,6 +31,7 @@ export default {
     account: 'Compte',
     settings: 'Paramètres',
     logout: 'Déconnexion',
+    loginRegister: 'Connexion / Inscription',
     transaction: 'Transaction',
     accountSettings: 'Paramètres du compte',
     connectWallet: 'Connecter le portefeuille',
@@ -375,7 +376,7 @@ export default {
     userName: 'Nom d\'utilisateur',
     steps: {
       declaration: 'Déclaration KYC',
-      nameChat: 'Nom et Méthode de Contact',
+      nameChat: 'Informations personnelles',
       identityProof: 'Preuve d\'Identité',
       address: 'Adresse'
     },

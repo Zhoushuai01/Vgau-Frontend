@@ -31,7 +31,7 @@
     <div class="logo-section">
       <div class="logo-container">
         <div class="logo-bg"></div>
-        <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo-image" />
+        <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo-image" @click="goToHome" />
       </div>
     </div>
     
@@ -343,6 +343,9 @@ const handleSignIn = async () => {
       // 清理重置密码相关的标记
       sessionStorage.removeItem('resetEmail')
       
+      // 广播登录成功事件
+      window.dispatchEvent(new CustomEvent('userLoggedIn'))
+      
       sessionStorage.setItem('fromLogin', 'true')
       router.push('/dashboard')
       return
@@ -382,6 +385,10 @@ const goToForgotPassword = () => {
 
 const goToRegister = () => {
   router.push('/register')
+}
+
+const goToHome = () => {
+  router.push('/home')
 }
 
 // 2FA相关方法
@@ -436,6 +443,9 @@ const handle2FASuccess = async (result) => {
     } catch (e) {
       // 忽略本地异常
     }
+    
+    // 广播登录成功事件
+    window.dispatchEvent(new CustomEvent('userLoggedIn'))
     
     // 设置登录标记并跳转到仪表板
     sessionStorage.setItem('fromLogin', 'true')
@@ -638,6 +648,12 @@ const handle2FAPartialSuccess = (result) => {
   height: auto;
   object-fit: contain;
   z-index: 10;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+  transform: translateX(-50%) scale(1.05);
 }
 
 .logo-accent {

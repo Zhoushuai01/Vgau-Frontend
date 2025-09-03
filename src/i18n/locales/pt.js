@@ -31,6 +31,7 @@ export default {
     account: 'Conta',
     settings: 'Configurações',
     logout: 'Sair',
+    loginRegister: 'Entrar / Registrar',
     transaction: 'Transação',
     accountSettings: 'Configurações da conta',
     connectWallet: 'Conectar carteira',
@@ -375,7 +376,7 @@ export default {
     userName: 'Nome do usuário',
     steps: {
       declaration: 'Declaração KYC',
-      nameChat: 'Nome e Método de Contato',
+      nameChat: 'Informações pessoais',
       identityProof: 'Prova de Identidade',
       address: 'Endereço'
     },

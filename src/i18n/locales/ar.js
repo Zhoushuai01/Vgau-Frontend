@@ -31,6 +31,7 @@ export default {
     account: 'الحساب',
     settings: 'الإعدادات',
     logout: 'تسجيل الخروج',
+    loginRegister: 'تسجيل الدخول / التسجيل',
     transaction: 'المعاملة',
     accountSettings: 'إعدادات الحساب',
     connectWallet: 'ربط المحفظة',
@@ -375,7 +376,7 @@ export default {
     userName: 'اسم المستخدم',
     steps: {
       declaration: 'تصريح KYC',
-      nameChat: 'الاسم وطريقة التواصل',
+      nameChat: 'المعلومات الشخصية',
       identityProof: 'إثبات الهوية',
       address: 'العنوان'
     },

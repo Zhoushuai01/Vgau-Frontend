@@ -4,7 +4,7 @@
     <header class="top-navbar">
       <div class="nav-content">
         <div class="logo-section">
-          <img src="../assets/logo.png" alt="Logo" class="logo-image" />
+          <img src="../assets/logo.png" alt="Logo" class="logo-image" @click="goToHome" />
         </div>
         <div class="nav-right">
           <div class="nav-item">
@@ -1466,6 +1466,12 @@ const handleAccessVGTDAO = () => {
   router.push('/account-settings')
 }
 
+// 跳转到首页
+const goToHome = () => {
+  console.log('🏠 跳转到首页')
+  router.push('/home')
+}
+
 // 触发证件文件上传
 const triggerDocumentUpload = () => {
   if (documentFileInput.value) {
@@ -1798,6 +1804,12 @@ const handleClickOutside = (event) => {
   width: 100px;
   height: 25px;
   object-fit: contain;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+  transform: scale(1.05);
 }
 
 .nav-right {

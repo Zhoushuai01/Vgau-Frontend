@@ -31,7 +31,7 @@
       <div class="logo-section">
         <div class="logo-container">
           <div class="logo-bg"></div>
-          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo-image" />
+          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo-image" @click="goToHome" />
         </div>
       </div>
       
@@ -306,6 +306,10 @@ const goToSupport = () => {
   console.log('Customer service feature temporarily unavailable')
 }
 
+const goToHome = () => {
+  router.push('/home')
+}
+
 // 页面加载时设置初始语言方向
 onMounted(() => {
   const savedLocale = localStorage.getItem('locale') || 'en'
@@ -480,6 +484,12 @@ onMounted(() => {
   height: auto;
   object-fit: contain;
   z-index: 10;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+  transform: translateX(-50%) scale(1.05);
 }
 
 .title-section {

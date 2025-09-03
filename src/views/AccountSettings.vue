@@ -692,12 +692,10 @@ const loadUserWalletData = async () => {
       userInfo.value.walletAddress = ''
     }
     
-    // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
+    // 清除用户钱包相关的localStorage，但保留钱包连接状态
     localStorage.removeItem('userWalletAddress')
-    localStorage.removeItem('walletAddress')
-    localStorage.removeItem('isWalletConnected')
-    localStorage.removeItem('walletNetwork')
-    localStorage.removeItem('walletType')
+    // 注意：不清除 walletAddress, isWalletConnected, walletNetwork, walletType
+    // 这些是钱包连接状态，应该保持到用户主动断开连接
     
     // 强制重置钱包状态，确保按钮可用
     isBindingWallet.value = false
@@ -940,12 +938,10 @@ const bindWallet = async () => {
       // 重新加载钱包数据以获取最新的钱包地址
       await loadUserWalletData()
       
-      // 清除所有与钱包相关的localStorage，确保钱包地址不存储在本地
+      // 清除用户钱包相关的localStorage，但保留钱包连接状态
       localStorage.removeItem('userWalletAddress')
-      localStorage.removeItem('walletAddress')
-      localStorage.removeItem('isWalletConnected')
-      localStorage.removeItem('walletNetwork')
-      localStorage.removeItem('walletType')
+      // 注意：不清除 walletAddress, isWalletConnected, walletNetwork, walletType
+      // 这些是钱包连接状态，应该保持到用户主动断开连接
       
     } catch (error) {
       console.error('❌ 钱包绑定失败:', error)

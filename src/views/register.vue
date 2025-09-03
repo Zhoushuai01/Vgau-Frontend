@@ -17,7 +17,7 @@
         <div class="logo-section">
           <div class="logo-wrapper">
           </div>
-          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo" />
+          <img src="/src/assets/images/logo1.png" alt="VeriGold Logo" class="logo" @click="goToHome" />
         </div>
         
         <!-- 注册表单 -->
@@ -322,6 +322,11 @@ onMounted(() => {
 const goToLogin = () => {
   router.push('/login')
 }
+
+// 跳转到首页
+const goToHome = () => {
+  router.push('/home')
+}
 </script>
 
 <style scoped>
@@ -435,6 +440,12 @@ const goToLogin = () => {
   max-width: 120px;
   max-height: 40px;
   object-fit: contain;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
 }
 
 .page-title {

@@ -193,33 +193,64 @@ class AuthService {
      * 保存用户信息到本地存储（禁用本地缓存）
      */
     saveUserInfo(userInfo) {
-        console.log('ℹ️ 已禁用本地用户缓存，跳过保存:', userInfo);
-        // 不再写入 localStorage
+        try {
+            console.log('💾 保存用户信息到本地存储:', userInfo);
+            
+            if (userInfo) {
+                // 保存用户信息
+                localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                
+                // 生成一个简单的认证令牌（基于用户ID和时间戳）
+                const authToken = `token_${userInfo.id || Date.now()}_${Date.now()}`;
+                localStorage.setItem('authToken', authToken);
+                
+                console.log('✅ 用户信息和认证令牌已保存');
+            }
+        } catch (error) {
+            console.error('❌ 保存用户信息失败:', error);
+        }
     }
 
     /**
-     * 获取本地存储的用户信息（已禁用，固定返回null）
+     * 获取本地存储的用户信息
      * @returns {Object|null}
      */
     getUserInfo() {
-        return null;
+        try {
+            const userInfoStr = localStorage.getItem('userInfo');
+            if (userInfoStr) {
+                return JSON.parse(userInfoStr);
+            }
+            return null;
+        } catch (error) {
+            console.error('❌ 读取用户信息失败:', error);
+            return null;
+        }
     }
 
     /**
-     * 清除本地存储的用户信息（兜底清理历史残留）
+     * 清除本地存储的用户信息
      */
     clearUserInfo() {
-        console.log('🗑️ 清除本地用户信息（兜底）');
+        console.log('🗑️ 清除本地用户信息');
         localStorage.removeItem('userInfo');
         localStorage.removeItem('userEmail');
+        localStorage.removeItem('authToken');
     }
 
     /**
-     * 检查用户是否已登录（基于本地缓存已禁用，固定返回false）
+     * 检查用户是否已登录
      * @returns {boolean}
      */
     isLoggedIn() {
-        return false;
+        try {
+            const authToken = localStorage.getItem('authToken');
+            const userInfo = localStorage.getItem('userInfo');
+            return !!(authToken && userInfo);
+        } catch (error) {
+            console.error('❌ 检查登录状态失败:', error);
+            return false;
+        }
     }
 
     /**

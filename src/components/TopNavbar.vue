@@ -3,7 +3,7 @@
     <div class="navbar-content">
       <div class="navbar-left">
         <div class="logo-section">
-          <img src="../assets/dashboard/logo.png" alt="VeriGold" class="logo" />
+          <img src="../assets/dashboard/logo.png" alt="VeriGold" class="logo" @click="goToHome" />
         </div>
       </div>
       
@@ -59,7 +59,8 @@
           <button class="nav-button user-name-button" @click="emit('user-name')">{{ userName }}</button>
         </div>
         
-        <div class="logout-section">
+        <!-- 登录状态：显示登出按钮 -->
+        <div v-if="isLoggedIn" class="logout-section">
           <button class="logout-button" @click="handleLogout">
             <span class="logout-text">{{ $t('nav.logout') }}</span>
             <div class="logout-arrow">
@@ -68,6 +69,13 @@
                 <path d="M13 9.5H0" stroke="#FFFFFF" stroke-width="2"/>
               </svg>
             </div>
+          </button>
+        </div>
+        
+        <!-- 未登录状态：显示登录/注册按钮 -->
+        <div v-else class="login-section">
+          <button class="login-button" @click="handleLoginRegister">
+            <span class="login-text">{{ $t('nav.loginRegister') }}</span>
           </button>
         </div>
       </div>
@@ -116,7 +124,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import WalletConnectModal from './WalletConnectModal.vue'
 import TwoFactorAuthModal from './TwoFactorAuthModal.vue'
@@ -127,8 +135,13 @@ import authService from '../services/authService.js'
 // 响应式数据
 const showLanguageDropdown = ref(false)
 const route = useRoute()
+const router = useRouter()
 const languageButton = ref(null)
 const userName = ref('User name') // 添加用户名状态
+
+// 登录状态
+const isLoggedIn = ref(false)
+let loginStatusInterval = null
 
 // 钱包相关状态
 const walletAddress = ref('')
@@ -186,6 +199,26 @@ const loadUserName = () => {
     }
   } catch (e) {
     // 忽略解析异常
+  }
+}
+
+// 检查登录状态
+const checkLoginStatus = () => {
+  try {
+    const authToken = localStorage.getItem('authToken')
+    const userInfo = localStorage.getItem('userInfo')
+    const wasLoggedIn = isLoggedIn.value
+    isLoggedIn.value = !!(authToken && userInfo)
+    console.log('🔍 检查登录状态:', {
+      authToken: !!authToken,
+      userInfo: !!userInfo,
+      isLoggedIn: isLoggedIn.value,
+      wasLoggedIn,
+      changed: wasLoggedIn !== isLoggedIn.value
+    })
+  } catch (e) {
+    console.error('❌ 检查登录状态失败:', e)
+    isLoggedIn.value = false
   }
 }
 
@@ -525,6 +558,36 @@ const handleLogout = async () => {
   try {
     console.log('🚪 开始执行登出操作...')
     
+    // 如果钱包已连接，先断开钱包连接
+    if (isWalletConnected.value) {
+      console.log('🔌 登出时断开钱包连接...')
+      try {
+        // 调用web3Service断开连接
+        web3Service.disconnect()
+        
+        // 重置合约服务
+        contractService.reset()
+        
+        // 立即更新状态
+        walletAddress.value = ''
+        isWalletConnected.value = false
+        
+        // 清理钱包相关的本地存储
+        localStorage.removeItem('walletAddress')
+        localStorage.removeItem('isWalletConnected')
+        localStorage.removeItem('walletNetwork')
+        localStorage.removeItem('walletType')
+        
+        // 触发全局钱包断开连接事件
+        window.dispatchEvent(new CustomEvent('walletDisconnected'))
+        
+        console.log('✅ 钱包连接已断开')
+      } catch (walletError) {
+        console.error('❌ 断开钱包连接失败:', walletError)
+        // 即使断开钱包失败，也继续登出流程
+      }
+    }
+    
     // 调用authService的logout方法
     await authService.logout()
     
@@ -541,20 +604,64 @@ const handleLogout = async () => {
   }
 }
 
+// 处理登录/注册按钮点击
+const handleLoginRegister = () => {
+  console.log('🔐 跳转到登录页面')
+  router.push('/login')
+}
+
+// 跳转到首页
+const goToHome = () => {
+  console.log('🏠 跳转到首页')
+  router.push('/home')
+}
+
+// 处理用户登出事件
+const handleUserLoggedOut = () => {
+  console.log('🚪 用户已登出，更新登录状态')
+  isLoggedIn.value = false
+  userName.value = 'User name'
+}
+
+// 处理用户登录事件
+const handleUserLoggedIn = () => {
+  console.log('🔐 用户已登录，更新登录状态')
+  checkLoginStatus()
+  loadUserName()
+}
+
+// 处理页面可见性变化
+const handleVisibilityChange = () => {
+  if (!document.hidden) {
+    console.log('📱 页面重新可见，检查登录状态')
+    checkLoginStatus()
+  }
+}
+
 
 
 onMounted(() => {
   // 加载用户名
   loadUserName()
   
+  // 检查登录状态
+  checkLoginStatus()
+  
   // 加载钱包状态
   loadWalletState()
+  
+  // 定期检查登录状态（每5秒检查一次）
+  loginStatusInterval = setInterval(() => {
+    checkLoginStatus()
+  }, 5000)
   
   // 先移除可能存在的旧监听器，避免重复注册
   window.removeEventListener('userNameUpdated', handleUserNameUpdate)
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('userLoggedOut', handleUserLoggedOut)
+  window.removeEventListener('userLoggedIn', handleUserLoggedIn)
   
   // 监听用户名更新事件
   window.addEventListener('userNameUpdated', handleUserNameUpdate)
@@ -565,24 +672,42 @@ onMounted(() => {
   // 监听钱包断开连接事件
   window.addEventListener('walletDisconnected', handleWalletDisconnected)
   
+  // 监听用户登出事件
+  window.addEventListener('userLoggedOut', handleUserLoggedOut)
+  
+  // 监听用户登录事件
+  window.addEventListener('userLoggedIn', handleUserLoggedIn)
+  
   // 监听键盘事件
 window.addEventListener('keydown', handleKeydown)
 
 // 监听2FA模态框显示事件
 window.addEventListener('show-2fa-modal', handleShow2FAModal)
 
-// 监听钱包连接模态框显示事件
+  // 监听钱包连接模态框显示事件
 window.addEventListener('show-wallet-connect-modal', handleShowWalletConnectModal)
+
+// 监听页面可见性变化，当页面重新可见时检查登录状态
+document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
 onUnmounted(() => {
+  // 清理定时器
+  if (loginStatusInterval) {
+    clearInterval(loginStatusInterval)
+    loginStatusInterval = null
+  }
+  
   // 清理事件监听器
   window.removeEventListener('userNameUpdated', handleUserNameUpdate)
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('userLoggedOut', handleUserLoggedOut)
+  window.removeEventListener('userLoggedIn', handleUserLoggedIn)
   window.removeEventListener('show-2fa-modal', handleShow2FAModal)
   window.removeEventListener('show-wallet-connect-modal', handleShowWalletConnectModal)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   
   // 确保弹窗关闭
   showDisconnectConfirm.value = false
@@ -635,6 +760,12 @@ const emit = defineEmits(['account-settings', 'transaction', 'user-name', 'logou
   width: 100px;
   height: 25px;
   object-fit: contain;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
 }
 
 .navbar-right {
@@ -769,6 +900,41 @@ const emit = defineEmits(['account-settings', 'transaction', 'user-name', 'logou
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* 登录按钮样式 */
+.login-section {
+  display: flex;
+  align-items: center;
+}
+
+.login-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.21;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 999px;
+}
+
+.login-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.21;
+  color: #FFFFFF;
 }
 
 /* 语言包装器 */

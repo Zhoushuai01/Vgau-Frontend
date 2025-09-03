@@ -31,6 +31,7 @@ export default {
     account: '帳戶',
     settings: '設定',
     logout: '登出',
+    loginRegister: '登入 / 註冊',
     transaction: '交易',
     accountSettings: '帳戶設定',
     connectWallet: '連接錢包',
@@ -375,7 +376,7 @@ export default {
     userName: '使用者名稱',
     steps: {
       declaration: 'KYC 聲明',
-      nameChat: '姓名與通訊方式',
+      nameChat: '個人資訊',
       identityProof: '身份證明',
       address: '地址'
     },
