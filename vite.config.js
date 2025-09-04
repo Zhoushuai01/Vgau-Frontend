@@ -12,7 +12,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [vue()],
     
     // 生产环境基础路径配置
-    base: isProduction ? 'https://verigold.ai' : '/',
+    base: '/',
     
     // 开发服务器配置
     server: {
