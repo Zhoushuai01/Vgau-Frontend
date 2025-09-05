@@ -698,7 +698,7 @@ const calculatedOutput = computed(() => {
         // VGAU 兑换 USDT
         return (inputAmount * currentRate).toFixed(2)
       } else {
-        // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
+        // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT数量）
         return (inputAmount * currentRate).toFixed(2)
       }
     }
@@ -995,11 +995,11 @@ const handleExchange = async () => {
       const result = await contractService.exchangeVgauToUsdt(inputAmount.toString())
       console.log('VGAU to USDT exchange successful:', result)
       
-      // 显示成功消息
-      alert(`Exchange successful! You received ${calculatedOutput.value} USDT`)
+      // 兑换成功，清空错误信息
+      exchangeError.value = ''
       
     } else {
-      // USDT 兑换 VGAU（输入USDT数量，计算能获得的VGAU数量）
+      // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT数量）
       
       // 检查USDT兑换总额是否超过10万
       const currentTotalUsdt = parseFloat(accountData.userTotalExchangeUsdtAmount)
@@ -1031,8 +1031,8 @@ const handleExchange = async () => {
       const result = await contractService.exchangeUsdtToExactVgau(inputAmount.toString())
       console.log('USDT to VGAU exchange successful:', result)
       
-      // 显示成功消息
-      alert(`Exchange successful! You received ${calculatedOutput.value} VGAU`)
+      // 兑换成功，清空错误信息
+      exchangeError.value = ''
     }
     
     // 清空输入
