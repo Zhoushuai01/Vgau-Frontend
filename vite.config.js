@@ -67,8 +67,8 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __APP_ENV__: JSON.stringify(mode),
       __API_BASE_URL__: isProduction 
-        ? JSON.stringify('https://verigold.ai/api') 
-        : JSON.stringify('/api')
+        ? JSON.stringify('https://verigold.ai/') 
+        : JSON.stringify('/')
     }
   }
 })

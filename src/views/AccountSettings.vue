@@ -1,54 +1,33 @@
 <template>
   <div class="account-settings-container">
     <!-- 顶部导航栏 -->
-    <TopNavbar 
-      @account-settings="handleAccountSettings"
-      @transaction="handleTransaction"
-      @user-name="handleUserName"
-      @logout="handleLogout"
-    />
-    
+    <TopNavbar @account-settings="handleAccountSettings" @transaction="handleTransaction" @user-name="handleUserName"
+      @logout="handleLogout" />
+
     <!-- 主要内容区域 -->
     <div class="main-content" :class="{ 'totp-active': activeTab === 'totp' }">
       <!-- 页面标题 -->
       <div class="page-header">
         <h1 class="page-title">{{ $t('accountSettings.pageTitle') }}</h1>
       </div>
-      
       <!-- 导航标签 -->
-      <div class="nav-tabs">
-        <div 
-          class="tab" 
-          :class="{ active: activeTab === 'account' }"
-          @click="activeTab = 'account'"
-        >
+      <div class="nav-tabs"  >
+        <div class="tab" :class="{ active: activeTab === 'account' }" @click="activeTab = 'account'">
           {{ $t('accountSettings.tabs.account') }}
         </div>
-        <div 
-          class="tab" 
-          :class="{ active: activeTab === 'password' }"
-          @click="activeTab = 'password'"
-        >
+        <div class="tab" :class="{ active: activeTab === 'password' }" @click="activeTab = 'password'">
           {{ $t('accountSettings.tabs.password') }}
         </div>
-        <div 
-          class="tab" 
-          :class="{ active: activeTab === 'wallet' }"
-          @click="activeTab = 'wallet'"
-        >
+        <div class="tab" :class="{ active: activeTab === 'wallet' }" @click="activeTab = 'wallet'">
           {{ $t('accountSettings.tabs.wallet') }}
         </div>
-        <div 
-          class="tab" 
-          :class="{ active: activeTab === 'totp' }"
-          @click="activeTab = 'totp'"
-        >
+        <div class="tab" :class="{ active: activeTab === 'totp' }" @click="activeTab = 'totp'">
           {{ $t('accountSettings.tabs.totp') }}
         </div>
       </div>
-      
-      <!-- 设置卡片 -->
-      <div class="settings-card" :class="{ 'totp-active': activeTab === 'totp' }">
+
+      <!-- 设置卡片 存在异常-->
+      <div class="settings-card"   :class="{ 'totp-active': activeTab === 'totp' }">
         <div class="card-content">
           <!-- Account 标签内容 -->
           <div v-if="activeTab === 'account'" class="tab-content">
@@ -60,27 +39,18 @@
                     <label class="form-label">{{ $t('accountSettings.account.name') }}</label>
                   </div>
                   <div class="input-container name-input-container">
-                    <input 
-                      type="text" 
-                      class="form-input" 
-                      v-model="userInfo.username"
+                    <input type="text" class="form-input" v-model="userInfo.username"
                       :placeholder="userInfo.username ? '' : $t('accountSettings.account.namePlaceholder')"
-                      :readonly="!isEditingName"
-                      ref="nameInput"
-                      @click="startNameEdit($event)"
-                      @keydown="handleKeyDown"
-                      maxlength="12"
-                    >
+                      :readonly="!isEditingName" ref="nameInput" @click="startNameEdit($event)" @keydown="handleKeyDown"
+                      maxlength="12">
                     <div class="action-container" @click.stop>
                       <!-- 显示保存成功消息 -->
-                      <span v-if="showSavedMessage" class="saved-message">{{ $t('accountSettings.account.savedSuccessfully') }}</span>
-                      
+                      <span v-if="showSavedMessage" class="saved-message">{{
+                        $t('accountSettings.account.savedSuccessfully') }}</span>
+
                       <!-- 显示编辑/保存按钮，但仅当未保存过或正在编辑时 -->
-                      <button 
-                        v-else-if="!hasNameBeenSaved || isEditingName"
-                        class="edit-button" 
-                        @click="isEditingName ? saveNameEdit($event) : startNameEdit($event)"
-                      >
+                      <button v-else-if="!hasNameBeenSaved || isEditingName" class="edit-button"
+                        @click="isEditingName ? saveNameEdit($event) : startNameEdit($event)">
                         <template v-if="!isEditingName">
                           <img src="../assets/images/Vector.png" alt="Edit" class="edit-icon">
                         </template>
@@ -88,75 +58,58 @@
                           <span class="save-text">{{ $t('common.save') }}</span>
                         </template>
                       </button>
-                      
+
                       <!-- 保存成功后且消息消失后，不显示任何内容 -->
                       <span v-else></span>
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">{{ $t('accountSettings.account.email') }}</label>
                   </div>
                   <div class="input-container">
-                    <input 
-                      type="email" 
-                      class="form-input" 
-                      v-model="userInfo.email"
-                      :placeholder="$t('accountSettings.account.emailPlaceholder')"
-                      readonly
-                    >
+                    <!-- 存在问题 -->
+                    <input type="email" class="form-input" v-model="userInfo.email"
+                      :placeholder="getValue('accountSettings.account.emailPlaceholder')" readonly>
                   </div>
                 </div>
               </div>
-              
+
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">{{ $t('accountSettings.account.linkedWalletAddress') }}</label>
                   </div>
                   <div class="input-container">
-                    <input 
-                      type="text" 
-                      class="form-input" 
-                      v-model="userInfo.walletAddress"
-                      :placeholder="$t('accountSettings.account.walletPlaceholder')"
-                      readonly
-                    >
+                    <input type="text" class="form-input" v-model="userInfo.walletAddress"
+                      :placeholder="$t('accountSettings.account.walletPlaceholder')" readonly>
                   </div>
                 </div>
               </div>
-              
+
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">{{ $t('accountSettings.account.referrer') }}</label>
                   </div>
                   <div class="input-container referrer-input-container">
-                    <input 
-                      type="text" 
-                      class="form-input" 
-                      v-model="userInfo.referrer"
+                    <input type="text" class="form-input" v-model="userInfo.referrer"
                       :placeholder="hasReferrerBeenBound ? $t('accountSettings.account.referrerBoundPlaceholder') : $t('accountSettings.account.referrerPlaceholder')"
-                      maxlength="20"
-                      :readonly="hasReferrerBeenBound"
-                      :class="{ 'bound': hasReferrerBeenBound }"
-                    >
+                      maxlength="20" :readonly="hasReferrerBeenBound" :class="{ 'bound': hasReferrerBeenBound }">
                     <div class="action-container" @click.stop>
                       <!-- 显示保存成功消息 -->
-                      <span v-if="showReferrerSavedMessage" class="saved-message">{{ $t('accountSettings.account.savedSuccessfully') }}</span>
-                      
+                      <span v-if="showReferrerSavedMessage" class="saved-message">{{
+                        $t('accountSettings.account.savedSuccessfully')
+                        }}</span>
+
                       <!-- 显示保存按钮，仅在未绑定时显示 -->
-                      <button 
-                        v-else-if="!hasReferrerBeenBound"
-                        class="edit-button" 
-                        @click="saveReferrer"
-                        :disabled="!userInfo.referrer.trim()"
-                      >
+                      <button v-else-if="!hasReferrerBeenBound" class="edit-button" @click="saveReferrer"
+                        :disabled="!userInfo.referrer.trim()">
                         <span class="save-text">{{ $t('common.save') }}</span>
                       </button>
-                      
+
                       <!-- 已绑定时显示已绑定状态 -->
                       <span v-else class="bound-status">{{ $t('accountSettings.account.bound') }}</span>
                     </div>
@@ -173,7 +126,7 @@
                 </div>
               </div>
             </div>
-            
+
             <!-- KYC验证部分 -->
             <div class="form-section">
               <div class="form-row">
@@ -188,11 +141,7 @@
                       </div>
                       <span class="status-text">{{ kycStatusText }}</span>
                     </div>
-                    <button 
-                      v-if="kycStatus === 'UNVERIFIED'" 
-                      class="verify-button" 
-                      @click="handleKYCVerification"
-                    >
+                    <button v-if="kycStatus === 'UNVERIFIED'" class="verify-button" @click="handleKYCVerification">
                       <span class="button-text">{{ $t('accountSettings.account.verifyNow') }}</span>
                     </button>
                   </div>
@@ -210,13 +159,10 @@
                     <label class="form-label">{{ $t('accountSettings.password.currentPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
-                    <input 
-                      :type="showCurrentPassword ? 'text' : 'password'"
-                      class="form-input" 
+                    <input :type="showCurrentPassword ? 'text' : 'password'" class="form-input"
                       v-model="passwordForm.oldPassword"
                       :placeholder="$t('accountSettings.password.currentPasswordPlaceholder')"
-                      :class="{ 'error': passwordErrors.oldPassword }"
-                    >
+                      :class="{ 'error': passwordErrors.oldPassword }">
                     <button class="toggle-password" @click="toggleCurrentPassword">
                       <img :src="showCurrentPassword ? showIcon : hideIcon" alt="Toggle password" />
                     </button>
@@ -226,20 +172,17 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">{{ $t('accountSettings.password.newPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
-                    <input 
-                      :type="showNewPassword ? 'text' : 'password'"
-                      class="form-input" 
+                    <input :type="showNewPassword ? 'text' : 'password'" class="form-input"
                       v-model="passwordForm.newPassword"
                       :placeholder="$t('accountSettings.password.newPasswordPlaceholder')"
-                      :class="{ 'error': passwordErrors.newPassword }"
-                    >
+                      :class="{ 'error': passwordErrors.newPassword }">
                     <button class="toggle-password" @click="toggleNewPassword">
                       <img :src="showNewPassword ? showIcon : hideIcon" alt="Toggle password" />
                     </button>
@@ -249,20 +192,17 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
                     <label class="form-label">{{ $t('accountSettings.password.confirmPassword') }}</label>
                   </div>
                   <div class="input-container password-input-container">
-                    <input 
-                      :type="showConfirmPassword ? 'text' : 'password'"
-                      class="form-input" 
+                    <input :type="showConfirmPassword ? 'text' : 'password'" class="form-input"
                       v-model="passwordForm.confirmPassword"
                       :placeholder="$t('accountSettings.password.confirmPasswordPlaceholder')"
-                      :class="{ 'error': passwordErrors.confirmPassword }"
-                    >
+                      :class="{ 'error': passwordErrors.confirmPassword }">
                     <button class="toggle-password" @click="toggleConfirmPassword">
                       <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
                     </button>
@@ -272,7 +212,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- 密码更改成功消息 -->
               <div v-if="showPasswordSuccessMessage" class="success-message">
                 {{ $t('accountSettings.password.passwordChangedSuccessfully') }}
@@ -291,18 +231,13 @@
 
                   </div>
                   <div class="input-container">
-                    <input 
-                      type="text" 
-                      class="form-input" 
-                      :value="walletAddressDisplay"
-                      :placeholder="$t('accountSettings.wallet.noWalletBound')"
-                      readonly
-                      :title="$t('accountSettings.wallet.currentWalletAddress') + ': ' + (walletAddressDisplay || $t('accountSettings.wallet.noWalletBound'))"
-                    >
+                    <input type="text" class="form-input" :value="walletAddressDisplay"
+                      :placeholder="$t('accountSettings.wallet.noWalletBound')" readonly
+                      :title="$t('accountSettings.wallet.currentWalletAddress') + ': ' + (walletAddressDisplay || $t('accountSettings.wallet.noWalletBound'))">
                   </div>
                 </div>
               </div>
-              
+
               <!-- 钱包绑定说明 -->
               <div class="form-row">
                 <div class="form-group">
@@ -320,35 +255,34 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- 绑定按钮 -->
               <div class="form-row">
                 <div class="form-group">
                   <div class="bind-button-container">
-                    <button 
-                      class="bind-button"
-                      @click="bindWallet"
+                    <button class="bind-button" @click="bindWallet"
                       :disabled="isBindingWallet || Boolean(userInfo.walletAddress && userInfo.walletAddress.trim())"
-                      :class="{ 'bound': Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) }"
-                    >
+                      :class="{ 'bound': Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) }">
                       <span class="button-text">
-                        {{ isBindingWallet ? $t('accountSettings.wallet.binding') : (Boolean(userInfo.walletAddress && userInfo.walletAddress.trim()) ? $t('accountSettings.wallet.bound') : $t('accountSettings.wallet.bindWallet')) }}
+                        {{ isBindingWallet ? $t('accountSettings.wallet.binding') : (Boolean(userInfo.walletAddress &&
+                          userInfo.walletAddress.trim()) ? $t('accountSettings.wallet.bound') :
+                        $t('accountSettings.wallet.bindWallet')) }}
                       </span>
                     </button>
                   </div>
                 </div>
               </div>
-              
+
               <!-- 钱包绑定成功消息 -->
               <div v-if="showWalletSuccessMessage" class="success-message">
                 {{ $t('accountSettings.wallet.walletBoundSuccessfully') }}
               </div>
-              
+
 
             </div>
           </div>
-          
-                    <!-- TOTP Authentication 标签内容 -->
+
+          <!-- TOTP Authentication 标签内容 -->
           <div v-if="activeTab === 'totp'" class="tab-content">
             <div class="form-section">
               <div class="form-row">
@@ -363,22 +297,14 @@
                         <div class="totp-app-info">
                           <h3 class="totp-app-title">{{ $t('accountSettings.totp.totpAuthenticationApp') }}</h3>
                         </div>
-                        <button 
-                          v-if="!isTotpEnabled" 
-                          class="totp-add-button" 
-                          @click="addTotpApp"
-                        >
+                        <button v-if="!isTotpEnabled" class="totp-add-button" @click="addTotpApp">
                           <span class="button-text">{{ $t('accountSettings.totp.add') }}</span>
                         </button>
-                        <button 
-                          v-else 
-                          class="totp-remove-button" 
-                          @click="removeTotpApp"
-                        >
+                        <button v-else class="totp-remove-button" @click="removeTotpApp">
                           <span class="button-text">{{ $t('accountSettings.totp.remove') }}</span>
                         </button>
                       </div>
-                      
+
                       <!-- 展开后的内容 -->
                       <div v-if="isTotpExpanded" class="totp-expanded-content">
                         <!-- 说明文字 -->
@@ -390,17 +316,12 @@
                             {{ $t('accountSettings.totp.commonApps') }}
                           </p>
                         </div>
-                        
+
                         <!-- 二维码区域 -->
                         <div class="qr-code-section">
                           <h4 class="qr-code-title">{{ $t('accountSettings.totp.scanQRCode') }}</h4>
                           <div class="qr-code-wrapper">
-                            <img 
-                              v-if="totpQrCode" 
-                              :src="totpQrCode" 
-                              alt="TOTP QR Code" 
-                              class="qr-code-image"
-                            />
+                            <img v-if="totpQrCode" :src="totpQrCode" alt="TOTP QR Code" class="qr-code-image" />
                             <div v-else class="qr-code-placeholder">
                               <span>{{ $t('accountSettings.totp.qrCodePlaceholder') }}</span>
                             </div>
@@ -408,42 +329,29 @@
                           <div class="totp-secret-container">
                             <label class="totp-secret-label">{{ $t('accountSettings.totp.totpSecretKey') }}</label>
                             <div class="totp-secret-input-container">
-                              <input 
-                                type="text" 
-                                class="totp-secret-input" 
-                                v-model="totpSecretKey"
-                                :placeholder="$t('accountSettings.totp.totpSecretPlaceholder')"
-                                readonly
-                              >
-                              <button 
-                                class="copy-secret-button" 
-                                @click="copyTotpSecret"
-                                :disabled="!totpSecretKey"
-                              >
+                              <input type="text" class="totp-secret-input" v-model="totpSecretKey"
+                                :placeholder="$t('accountSettings.totp.totpSecretPlaceholder')" readonly>
+                              <button class="copy-secret-button" @click="copyTotpSecret" :disabled="!totpSecretKey">
                                 <span class="copy-text">{{ $t('accountSettings.totp.copy') }}</span>
                               </button>
                             </div>
                           </div>
                         </div>
-                        
+
                         <!-- 验证码输入区域 -->
                         <div class="verification-section">
-                          <h4 class="verification-title">{{ $t('accountSettings.totp.oneTimePasswordVerification') }}</h4>
+                          <h4 class="verification-title">{{ $t('accountSettings.totp.oneTimePasswordVerification') }}
+                          </h4>
                           <div class="verification-input-container">
-                            <input 
-                              type="text" 
-                              class="verification-input" 
-                              v-model="totpForm.verificationCode"
-                              :placeholder="$t('accountSettings.totp.enterVerificationCode')"
-                              maxlength="6"
-                              :class="{ 'error': totpErrors.verificationCode }"
-                            >
+                            <input type="text" class="verification-input" v-model="totpForm.verificationCode"
+                              :placeholder="$t('accountSettings.totp.enterVerificationCode')" maxlength="6"
+                              :class="{ 'error': totpErrors.verificationCode }">
                             <div v-if="totpErrors.verificationCode" class="error-message">
                               {{ totpErrors.verificationCode }}
                             </div>
                           </div>
                         </div>
-                        
+
                         <!-- 操作按钮 -->
                         <div class="totp-action-buttons">
                           <button class="save-totp-button" @click="saveTotp" :disabled="isTotpLoading">
@@ -455,9 +363,9 @@
                         </div>
                       </div>
                     </div>
-                    
 
-                    
+
+
                     <!-- 成功消息 -->
                     <div v-if="showTotpSuccessMessage" class="success-message">
                       {{ totpSuccessMessage }}
@@ -467,14 +375,10 @@
               </div>
             </div>
           </div>
-          
+
           <!-- 保存按钮 - 只在Password标签页显示 -->
           <div v-if="activeTab === 'password'" class="actions-section">
-            <button 
-              class="save-button"
-              @click="changePassword()"
-              :disabled="isSaving"
-            >
+            <button class="save-button" @click="changePassword()" :disabled="isSaving">
               <span class="button-text">
                 {{ isSaving ? $t('accountSettings.password.saving') : $t('accountSettings.password.changePassword') }}
               </span>
@@ -483,7 +387,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- 底部导航 -->
     <BottomNavbar />
   </div>
@@ -502,6 +406,22 @@ import constants from '../constants.js'
 import authService from '../services/authService.js'
 
 const { t: $t } = useI18n()
+ const getValue=(item)=>{
+  console.log(12312111111111);
+  
+   return '111'
+ }
+// 组件挂载时加载数据和添加事件监听器
+onMounted(async () => {
+  // 初始化语言设置
+  initializeLanguage()
+   
+  // 初始化接口请求
+  await initializeApiCalls()
+
+  // // 初始化监听器
+  initializeListeners()
+})
 
 // 使用滚动记忆功能
 useScrollMemory('account-settings')
@@ -625,7 +545,7 @@ const loadUserData = async () => {
       // 通知导航栏用户名更新（不写入localStorage.userName）
       try {
         window.dispatchEvent(new CustomEvent('userNameUpdated', { detail: { userName: backendUsername } }))
-      } catch (e) {}
+      } catch (e) { }
     }
   } catch (e) {
     // 静默回退到本地数据
@@ -641,36 +561,36 @@ const loadUserWalletData = async () => {
   try {
     console.log('📊 开始加载用户钱包数据...')
     console.log('📊 当前 userInfo.value.walletAddress:', userInfo.value.walletAddress)
-    
+
     // 导入钱包服务
     const { default: walletService } = await import('../services/walletService.js')
-    
+
     // 调用钱包列表接口
     const result = await walletService.getWalletList()
     console.log('📊 API调用结果:', result)
-    
+
     if (result && result.success) {
       const walletList = result.data || []
       console.log('📊 获取到钱包列表:', walletList)
       console.log('📊 钱包列表长度:', walletList.length)
-      
+
       if (walletList.length > 0) {
         // 获取第一个钱包地址（最新的）
         const latestWallet = walletList[0]
         console.log('📊 最新钱包对象:', latestWallet)
         console.log('📊 最新钱包地址字段:', latestWallet.walletAddress)
-        
+
         // 使用Vue的nextTick确保响应式更新
         const { nextTick } = await import('vue')
-        
+
         userInfo.value.walletAddress = latestWallet.walletAddress
         console.log('📊 设置钱包地址:', latestWallet.walletAddress)
         console.log('📊 userInfo.value.walletAddress 更新后:', userInfo.value.walletAddress)
-        
+
         // 强制触发响应式更新
         await nextTick()
         console.log('📊 nextTick后 userInfo.value.walletAddress:', userInfo.value.walletAddress)
-        
+
         // 可以添加更多钱包信息的显示
         console.log('📊 钱包详细信息:', {
           address: latestWallet.walletAddress,
@@ -691,17 +611,17 @@ const loadUserWalletData = async () => {
       console.log('📊 失败原因:', result)
       userInfo.value.walletAddress = ''
     }
-    
+
     // 清除用户钱包相关的localStorage，但保留钱包连接状态
     localStorage.removeItem('userWalletAddress')
     // 注意：不清除 walletAddress, isWalletConnected, walletNetwork, walletType
     // 这些是钱包连接状态，应该保持到用户主动断开连接
-    
+
     // 强制重置钱包状态，确保按钮可用
     isBindingWallet.value = false
-    
+
     console.log('📊 钱包数据加载完成')
-    
+
   } catch (error) {
     console.error('❌ 加载用户钱包数据失败:', error)
     // 如果加载失败，清空钱包地址
@@ -717,10 +637,10 @@ const saveSettings = async () => {
   try {
     // 模拟API调用
     await new Promise(resolve => setTimeout(resolve, 1000))
-    
+
     // 显示成功消息
     console.log('设置保存成功！')
-    
+
   } catch (error) {
     console.error('保存失败，请重试')
   } finally {
@@ -735,25 +655,25 @@ const bindWallet = async () => {
     alert('Wallet is already bound to this account. Wallet binding is permanent and cannot be changed.')
     return
   }
-  
+
   isBindingWallet.value = true
-  
+
   try {
     console.log('🔗 开始钱包绑定流程...')
-    
+
     // 步骤0: 检测钱包连接状态
     console.log('🔍 检测钱包连接状态...')
-    
+
     // 导入Web3服务
     const { default: web3Service } = await import('../services/web3Service.js')
-    
+
     // 检查是否已连接钱包
     if (!web3Service.isConnected()) {
       console.log('❌ 钱包未连接，需要先连接钱包')
-      
+
       // 显示钱包连接模态框
       window.dispatchEvent(new CustomEvent('show-wallet-connect-modal'))
-      
+
       // 等待钱包连接完成
       const walletConnected = await new Promise((resolve, reject) => {
         const handleWalletConnected = (event) => {
@@ -761,16 +681,16 @@ const bindWallet = async () => {
           window.removeEventListener('wallet-connect-cancelled', handleWalletCancelled)
           resolve(event.detail)
         }
-        
+
         const handleWalletCancelled = (event) => {
           window.removeEventListener('wallet-connected', handleWalletConnected)
           window.removeEventListener('wallet-connect-cancelled', handleWalletCancelled)
           reject(new Error('Wallet connection cancelled'))
         }
-        
+
         window.addEventListener('wallet-connected', handleWalletConnected)
         window.addEventListener('wallet-connect-cancelled', handleWalletCancelled)
-        
+
         // 设置超时
         setTimeout(() => {
           window.removeEventListener('wallet-connected', handleWalletConnected)
@@ -778,33 +698,33 @@ const bindWallet = async () => {
           reject(new Error('Wallet connection timeout'))
         }, 60000) // 1分钟超时
       })
-      
+
       console.log('✅ 钱包连接成功:', walletConnected)
     } else {
       console.log('✅ 钱包已连接')
     }
-    
+
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 步骤1: 启动2FA认证会话
     console.log('📱 启动钱包绑定2FA认证会话...')
-    
+
     // 设置钱包绑定流程标志
     window.walletBindFlow = true
-    
+
     const start2faResponse = await ApiClient.post('/api/wallet/bind/start-2fa')
-    
+
     if (!start2faResponse.data?.success) {
       throw new Error(start2faResponse.data?.message || 'Failed to start 2FA session')
     }
-    
+
     const availableMethods = start2faResponse.data.data?.availableMethods || []
-    
+
     // 根据用户的TOTP绑定状态决定验证要求
     let requiredCount = 1 // 默认只需要1种验证方式
     let remainingCount = 1
-    
+
     // 检查用户是否绑定了TOTP
     if (isTotpEnabled.value) {
       // 如果用户绑定了TOTP，需要完成两种验证方式
@@ -817,14 +737,14 @@ const bindWallet = async () => {
       remainingCount = 1
       console.log('📧 用户未绑定TOTP，只需要邮箱验证')
     }
-    
-    console.log('✅ 钱包绑定2FA会话启动成功:', { 
-      availableMethods, 
-      requiredCount, 
+
+    console.log('✅ 钱包绑定2FA会话启动成功:', {
+      availableMethods,
+      requiredCount,
       remainingCount,
-      isTotpEnabled: isTotpEnabled.value 
+      isTotpEnabled: isTotpEnabled.value
     })
-    
+
     // 步骤2: 显示2FA验证界面
     // 这里需要触发2FA模态框显示
     // 由于2FA模态框在TopNavbar中，我们需要通过事件通信
@@ -837,7 +757,7 @@ const bindWallet = async () => {
         forceMethods: false
       }
     }))
-    
+
     // 监听2FA验证完成事件
     const waitFor2FA = () => {
       return new Promise((resolve, reject) => {
@@ -846,16 +766,16 @@ const bindWallet = async () => {
           window.removeEventListener('2fa-verify-failed', handle2FAFailed)
           resolve(event.detail)
         }
-        
+
         const handle2FAFailed = (event) => {
           window.removeEventListener('2fa-verify-success', handle2FASuccess)
           window.removeEventListener('2fa-verify-failed', handle2FAFailed)
           reject(new Error(event.detail?.message || '2FA verification failed'))
         }
-        
+
         window.addEventListener('2fa-verify-success', handle2FASuccess)
         window.addEventListener('2fa-verify-failed', handle2FAFailed)
-        
+
         // 设置超时
         setTimeout(() => {
           window.removeEventListener('2fa-verify-success', handle2FASuccess)
@@ -864,62 +784,62 @@ const bindWallet = async () => {
         }, 300000) // 5分钟超时
       })
     }
-    
+
     // 等待2FA验证完成
     const twoFAResult = await waitFor2FA()
     console.log('✅ 2FA验证完成:', twoFAResult)
-    
+
     // 检查2FA验证是否真的完成
     if (twoFAResult.remainingRequiredCount && twoFAResult.remainingRequiredCount > 0) {
       console.log('❌ 2FA验证未完成，还有剩余验证:', twoFAResult.remainingRequiredCount)
       throw new Error('2FA verification not completed')
     }
-    
+
     console.log('✅ 2FA验证完全完成，开始钱包绑定流程...')
-    
+
     try {
       // 步骤3: 获取钱包地址和链ID
       if (!window.ethereum) {
         throw new Error('MetaMask not installed. Please install MetaMask extension.')
       }
-      
+
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' })
       if (!accounts || accounts.length === 0) {
         throw new Error('No accounts found. Please unlock your wallet.')
       }
-      
+
       const walletAddress = accounts[0]
       const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' })
       const chainId = parseInt(chainIdHex, 16) // 转换为10进制数字
-      
+
       console.log('📊 获取钱包信息:', { walletAddress, chainIdHex, chainId })
-      
+
       // 步骤4: 获取签名挑战
       console.log('🔐 获取签名挑战...')
       const challengeResponse = await ApiClient.post('/api/wallet/bind/challenge', {
         walletAddress,
         chainId
       })
-      
+
       if (!challengeResponse.data?.success) {
         throw new Error(challengeResponse.data?.message || 'Failed to get signature challenge')
       }
-      
+
       const challengeData = challengeResponse.data.data
       const challengeMessage = challengeData.challengeMessage
       const challengeId = challengeData.challengeId
-      
+
       console.log('✅ 获取挑战成功:', { challengeId, message: challengeMessage })
-      
+
       // 步骤5: 使用钱包签名挑战
       console.log('✍️ 请求钱包签名...')
       const signature = await window.ethereum.request({
         method: 'personal_sign',
         params: [challengeMessage, walletAddress]
       })
-      
+
       console.log('✅ 签名完成:', signature)
-      
+
       // 步骤6: 确认钱包绑定
       console.log('📤 确认钱包绑定...')
       const confirmResponse = await ApiClient.post('/api/wallet/bind/confirm', {
@@ -928,29 +848,29 @@ const bindWallet = async () => {
         walletAddress,
         chainId
       })
-      
+
       if (!confirmResponse.data?.success) {
         throw new Error(confirmResponse.data?.message || 'Failed to confirm wallet binding')
       }
-      
+
       console.log('🎉 钱包绑定成功!')
-      
+
       // 重新加载钱包数据以获取最新的钱包地址
       await loadUserWalletData()
-      
+
       // 清除用户钱包相关的localStorage，但保留钱包连接状态
       localStorage.removeItem('userWalletAddress')
       // 注意：不清除 walletAddress, isWalletConnected, walletNetwork, walletType
       // 这些是钱包连接状态，应该保持到用户主动断开连接
-      
+
     } catch (error) {
       console.error('❌ 钱包绑定失败:', error)
       throw error // 重新抛出错误，让外层catch处理
     }
-    
+
     // 清除钱包绑定流程标志
     window.walletBindFlow = false
-    
+
     // 显示成功消息
     showWalletSuccessMessage.value = true
     if (walletSuccessTimeout) {
@@ -959,16 +879,16 @@ const bindWallet = async () => {
     walletSuccessTimeout = setTimeout(() => {
       showWalletSuccessMessage.value = false
     }, 5000) // 延长到5秒，让用户有更多时间看到永久绑定的提示
-    
+
   } catch (error) {
     console.error('❌ 钱包绑定失败:', error)
-    
+
     // 清除钱包绑定流程标志
     window.walletBindFlow = false
-    
+
     // 处理不同类型的错误
     let errorMessage = 'Wallet binding failed'
-    
+
     if (error.message.includes('MetaMask not installed')) {
       errorMessage = 'MetaMask not detected. Please install MetaMask extension'
     } else if (error.message.includes('No accounts found')) {
@@ -981,7 +901,7 @@ const bindWallet = async () => {
       errorMessage = error.message
     } else if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 400:
           errorMessage = data?.message || 'Invalid request data'
@@ -1006,7 +926,7 @@ const bindWallet = async () => {
     } else {
       errorMessage = error.message || 'An unexpected error occurred'
     }
-    
+
     alert(errorMessage)
   } finally {
     isBindingWallet.value = false
@@ -1021,15 +941,15 @@ const validatePasswordForm = () => {
     newPassword: '',
     confirmPassword: ''
   }
-  
+
   let isValid = true
-  
+
   // 验证当前密码
   if (!passwordForm.value.oldPassword.trim()) {
     passwordErrors.value.oldPassword = 'Current password is required'
     isValid = false
   }
-  
+
   // 验证新密码
   if (!passwordForm.value.newPassword.trim()) {
     passwordErrors.value.newPassword = 'New password is required'
@@ -1038,7 +958,7 @@ const validatePasswordForm = () => {
     passwordErrors.value.newPassword = 'New password must be at least 6 characters'
     isValid = false
   }
-  
+
   // 验证确认密码
   if (!passwordForm.value.confirmPassword.trim()) {
     passwordErrors.value.confirmPassword = 'Please confirm your new password'
@@ -1047,7 +967,7 @@ const validatePasswordForm = () => {
     passwordErrors.value.confirmPassword = 'Passwords do not match'
     isValid = false
   }
-  
+
   return isValid
 }
 
@@ -1059,38 +979,38 @@ const changePassword = async () => {
   if (!validatePasswordForm()) {
     return
   }
-  
+
   isSaving.value = true
-  
+
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 发送更改密码请求
     const response = await ApiClient.post('/api/user/change-password', {
       oldPassword: passwordForm.value.oldPassword,
       newPassword: passwordForm.value.newPassword
     })
-    
+
     // 处理成功响应
     if (response.data && response.data.success) {
       // 密码更改成功
       showPasswordSuccessMessage.value = true
-      
+
       // 清除表单
       passwordForm.value = {
         oldPassword: '',
         newPassword: '',
         confirmPassword: ''
       }
-      
+
       // 清除错误
       passwordErrors.value = {
         oldPassword: '',
         newPassword: '',
         confirmPassword: ''
       }
-      
+
       // 3秒后隐藏成功消息
       if (passwordSuccessTimeout) {
         clearTimeout(passwordSuccessTimeout)
@@ -1098,22 +1018,22 @@ const changePassword = async () => {
       passwordSuccessTimeout = setTimeout(() => {
         showPasswordSuccessMessage.value = false
       }, 3000)
-      
+
       console.log('密码更改成功！')
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || 'Failed to change password'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('密码更改失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       // 服务器响应了错误状态码
       const { status, data } = error.response
-      
+
       switch (status) {
         case 400:
           // 处理验证错误
@@ -1206,15 +1126,15 @@ const startNameEdit = (event) => {
   if (event) {
     event.stopPropagation()
   }
-  
+
   if (!isEditingName.value) {
     // 保存原始值，以便取消时恢复
     originalUsername = userInfo.value.username
     isEditingName.value = true
-    
+
     // 重置保存状态，允许再次编辑
     hasNameBeenSaved.value = false
-    
+
     // 聚焦输入框并选中所有文本
     setTimeout(() => {
       nameInput.value.focus()
@@ -1231,33 +1151,33 @@ const saveNameEdit = (event) => {
   if (event) {
     event.stopPropagation()
   }
-  
+
   isEditingName.value = false
-  
+
   // 标记昵称已保存
   hasNameBeenSaved.value = true
-  
+
   // 保存用户名到localStorage
   // 不再缓存 userName 到 localStorage，改为实时从后端获取
-  
+
   // 触发自定义事件，通知其他组件用户名已更新
   window.dispatchEvent(new CustomEvent('userNameUpdated', {
     detail: { userName: userInfo.value.username }
   }))
-  
+
   // 显示保存成功消息
   showSavedMessage.value = true
-  
+
   // 清除之前的定时器（如果存在）
   if (savedMessageTimeout) {
     clearTimeout(savedMessageTimeout)
   }
-  
+
   // 1.5秒后隐藏成功消息
   savedMessageTimeout = setTimeout(() => {
     showSavedMessage.value = false
   }, 1500)
-  
+
   // 这里可以添加保存到服务器的逻辑
   console.log('名称已保存:', userInfo.value.username)
 }
@@ -1276,50 +1196,50 @@ const saveReferrer = async () => {
       alert('请输入推荐人代码')
       return
     }
-    
+
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用绑定邀请人接口
     const response = await ApiClient.post('/api/invite/bind', {
       inviteCode: userInfo.value.referrer.trim()
     })
-    
+
     if (response.data && response.data.success) {
       // 绑定成功
       console.log('✅ 推荐人绑定成功:', userInfo.value.referrer)
-      
+
       // 设置已绑定状态
       hasReferrerBeenBound.value = true
-      
+
       // 不在本地保存推荐人信息，依赖后端实时返回
-      
+
       // 显示保存成功消息
       showReferrerSavedMessage.value = true
-      
+
       // 清除之前的定时器（如果存在）
       if (referrerSavedMessageTimeout) {
         clearTimeout(referrerSavedMessageTimeout)
       }
-      
+
       // 1.5秒后隐藏成功消息
       referrerSavedMessageTimeout = setTimeout(() => {
         showReferrerSavedMessage.value = false
       }, 1500)
-      
+
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || '绑定推荐人失败'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('❌ 绑定推荐人失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 400:
           alert(data?.message || '推荐人代码格式错误')
@@ -1353,9 +1273,9 @@ const validateTotpForm = () => {
   totpErrors.value = {
     verificationCode: ''
   }
-  
+
   let isValid = true
-  
+
   // 验证验证码
   if (!totpForm.value.verificationCode.trim()) {
     totpErrors.value.verificationCode = 'Verification code is required'
@@ -1364,7 +1284,7 @@ const validateTotpForm = () => {
     totpErrors.value.verificationCode = 'Please enter a valid 6-digit code'
     isValid = false
   }
-  
+
   return isValid
 }
 
@@ -1374,31 +1294,31 @@ const enableTOTP = async () => {
   if (!validateTotpForm()) {
     return
   }
-  
+
   isTotpLoading.value = true
-  
+
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 发送启用TOTP请求
     const response = await ApiClient.post('/api/user/enable-totp', {
       verificationCode: totpForm.value.verificationCode
     })
-    
+
     // 处理成功响应
     if (response.data && response.data.success) {
       // TOTP启用成功
       isTotpEnabled.value = true
       totpQrCode.value = '' // 隐藏二维码
-      
+
       // 清除表单
       totpForm.value.verificationCode = ''
-      
+
       // 显示成功消息
       totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
       showTotpSuccessMessage.value = true
-      
+
       // 3秒后隐藏成功消息
       if (totpSuccessTimeout) {
         clearTimeout(totpSuccessTimeout)
@@ -1406,21 +1326,21 @@ const enableTOTP = async () => {
       totpSuccessTimeout = setTimeout(() => {
         showTotpSuccessMessage.value = false
       }, 3000)
-      
+
       console.log('TOTP启用成功！')
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || 'Failed to enable TOTP'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('TOTP启用失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 400:
           if (data && data.errors) {
@@ -1453,24 +1373,24 @@ const enableTOTP = async () => {
 // 禁用TOTP
 const disableTOTP = async () => {
   isTotpLoading.value = true
-  
+
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 发送禁用TOTP请求
     const response = await ApiClient.post('/api/user/disable-totp')
-    
+
     // 处理成功响应
     if (response.data && response.data.success) {
       // TOTP禁用成功
       isTotpEnabled.value = false
       totpQrCode.value = '' // 隐藏二维码
-      
+
       // 显示成功消息
       totpSuccessMessage.value = 'TOTP authentication disabled successfully!'
       showTotpSuccessMessage.value = true
-      
+
       // 3秒后隐藏成功消息
       if (totpSuccessTimeout) {
         clearTimeout(totpSuccessTimeout)
@@ -1478,21 +1398,21 @@ const disableTOTP = async () => {
       totpSuccessTimeout = setTimeout(() => {
         showTotpSuccessMessage.value = false
       }, 3000)
-      
+
       console.log('TOTP禁用成功！')
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || 'Failed to disable TOTP'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('TOTP禁用失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 401:
           alert('You are not authorized to perform this action')
@@ -1518,10 +1438,10 @@ const getTotpQrCode = async () => {
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用TOTP设置接口
     const response = await ApiClient.post('/api/auth/2fa/totp/setup')
-    
+
     if (response.data && response.data.success && response.data.data) {
       // 从响应中获取二维码图片和密钥
       const setupData = response.data.data
@@ -1532,7 +1452,7 @@ const getTotpQrCode = async () => {
         console.warn('TOTP设置成功但未返回二维码图片')
         totpQrCode.value = ''
       }
-      
+
       // 获取TOTP密钥
       if (setupData.secretKey) {
         totpSecretKey.value = setupData.secretKey
@@ -1546,14 +1466,14 @@ const getTotpQrCode = async () => {
       totpQrCode.value = ''
       totpSecretKey.value = ''
     }
-    
+
   } catch (error) {
     console.error('获取TOTP二维码失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 409:
           alert('您已经启用了TOTP认证，无需重复设置')
@@ -1569,7 +1489,7 @@ const getTotpQrCode = async () => {
     } else {
       alert('获取TOTP设置时发生未知错误')
     }
-    
+
     // 如果获取失败，保持二维码隐藏状态
     totpQrCode.value = ''
   }
@@ -1580,14 +1500,14 @@ const checkKYCStatus = async () => {
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用KYC状态接口
     const response = await ApiClient.get('/api/kyc/status')
-    
+
     if (response.data && response.data.success) {
       const statusValue = response.data.data?.statusValue
       console.log('KYC状态:', statusValue)
-      
+
       // 根据后端返回的状态值设置显示状态
       switch (statusValue) {
         case 'APPROVED':
@@ -1614,9 +1534,9 @@ const checkKYCStatus = async () => {
       kycStatusText.value = $t('accountSettings.account.kycStatus.unverified')
       kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
     }
-    
+
     console.log('KYC状态检查完成！', kycStatus.value)
-    
+
   } catch (error) {
     console.error('检查KYC状态失败:', error)
     // 如果检查失败，显示未认证
@@ -1631,14 +1551,14 @@ const checkTotpStatus = async () => {
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用TOTP状态接口
     const response = await ApiClient.get('/api/auth/2fa/totp/status')
-    
+
     if (response.data && response.data.success) {
       // 根据后端返回的数据判断TOTP是否已启用
       isTotpEnabled.value = response.data.data && response.data.data.enabled === true
-      
+
       // 如果TOTP未启用，不需要获取二维码
       if (!isTotpEnabled.value) {
         totpQrCode.value = ''
@@ -1647,9 +1567,9 @@ const checkTotpStatus = async () => {
       // 如果接口调用失败，默认TOTP未启用
       isTotpEnabled.value = false
     }
-    
+
     console.log('TOTP状态检查完成！', isTotpEnabled.value)
-    
+
   } catch (error) {
     console.error('检查TOTP状态失败:', error)
     // 如果检查失败，默认TOTP未启用
@@ -1662,10 +1582,10 @@ const addTotpApp = async () => {
   try {
     // 展开TOTP设置界面
     isTotpExpanded.value = true
-    
+
     // 获取TOTP二维码
     await getTotpQrCode()
-    
+
   } catch (error) {
     console.error('添加TOTP应用失败:', error)
     alert('获取TOTP二维码失败，请重试')
@@ -1678,32 +1598,32 @@ const saveTotp = async () => {
   if (!validateTotpForm()) {
     return
   }
-  
+
   isTotpLoading.value = true
-  
+
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用TOTP验证接口
     const response = await ApiClient.post('/api/auth/2fa/totp/verify', {
       code: totpForm.value.verificationCode
     })
-    
+
     if (response.data && response.data.success) {
       // TOTP验证成功，启用TOTP
       isTotpEnabled.value = true
       isTotpExpanded.value = false // 收起展开界面
       totpQrCode.value = '' // 隐藏二维码
-      
+
       // 清除表单和错误
       totpForm.value.verificationCode = ''
       totpErrors.value.verificationCode = ''
-      
+
       // 显示成功消息
       totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
       showTotpSuccessMessage.value = true
-      
+
       // 3秒后隐藏成功消息
       if (totpSuccessTimeout) {
         clearTimeout(totpSuccessTimeout)
@@ -1711,21 +1631,21 @@ const saveTotp = async () => {
       totpSuccessTimeout = setTimeout(() => {
         showTotpSuccessMessage.value = false
       }, 3000)
-      
+
       console.log('TOTP启用成功！')
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || 'Failed to enable TOTP'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('TOTP启用失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 400:
           totpErrors.value.verificationCode = '验证码错误或格式无效'
@@ -1757,7 +1677,7 @@ const copyTotpSecret = async () => {
   if (!totpSecretKey.value) {
     return
   }
-  
+
   try {
     await navigator.clipboard.writeText(totpSecretKey.value)
     console.log('TOTP密钥已复制到剪贴板')
@@ -1781,28 +1701,28 @@ const cancelTotp = () => {
 // 移除TOTP应用
 const removeTotpApp = async () => {
   isTotpLoading.value = true
-  
+
   try {
     // 导入API客户端
     const { default: ApiClient } = await import('../utils/ApiClient')
-    
+
     // 调用TOTP解绑接口
     const response = await ApiClient.delete('/api/auth/2fa/totp/unbind')
-    
+
     if (response.data && response.data.success) {
       // TOTP解绑成功
       isTotpEnabled.value = false
       isTotpExpanded.value = false // 收起展开界面
       totpQrCode.value = '' // 隐藏二维码
-      
+
       // 清除表单
       totpForm.value.verificationCode = ''
       totpErrors.value.verificationCode = ''
-      
+
       // 显示成功消息
       totpSuccessMessage.value = 'TOTP authentication removed successfully!'
       showTotpSuccessMessage.value = true
-      
+
       // 3秒后隐藏成功消息
       if (totpSuccessTimeout) {
         clearTimeout(totpSuccessTimeout)
@@ -1810,21 +1730,21 @@ const removeTotpApp = async () => {
       totpSuccessTimeout = setTimeout(() => {
         showTotpSuccessMessage.value = false
       }, 3000)
-      
+
       console.log('TOTP解绑成功！')
     } else {
       // 处理业务逻辑错误
       const errorMessage = response.data?.message || 'Failed to remove TOTP'
       alert(errorMessage)
     }
-    
+
   } catch (error) {
     console.error('TOTP解绑失败:', error)
-    
+
     // 处理不同类型的错误
     if (error.response) {
       const { status, data } = error.response
-      
+
       switch (status) {
         case 404:
           alert('未找到TOTP配置，可能已经解绑')
@@ -1852,34 +1772,34 @@ const handleKeyDown = (event) => {
     // 允许默认的删除行为
     return true
   }
-  
+
   // 确保Ctrl+A（全选）正常工作
   if (event.ctrlKey && event.key === 'a') {
     // 允许默认的全选行为
     return true
   }
-  
+
   // 确保Ctrl+X（剪切）正常工作
   if (event.ctrlKey && event.key === 'x') {
     return true
   }
-  
+
   // 确保Ctrl+C（复制）正常工作
   if (event.ctrlKey && event.key === 'c') {
     return true
   }
-  
+
   // 确保Ctrl+V（粘贴）正常工作
   if (event.ctrlKey && event.key === 'v') {
     return true
   }
-  
+
   // 确保Enter键正常工作
   if (event.key === 'Enter') {
     saveNameEdit(event)
     return false // 阻止默认行为，因为我们自己处理保存
   }
-  
+
   // 确保Escape键正常工作
   if (event.key === 'Escape') {
     cancelNameEdit()
@@ -1895,20 +1815,43 @@ const handleClickOutside = (event) => {
     if (!userInfo.value.username.trim()) {
       userInfo.value.username = originalUsername
     }
-    
+
     // 取消编辑状态
     isEditingName.value = false
     showSavedMessage.value = false
   }
 }
 
-// 组件挂载时加载数据和添加事件监听器
-onMounted(() => {
-  // 初始化语言设置
+// 初始化接口请求
+const initializeApiCalls = async () => {
+  // 加载用户数据
+  await loadUserData()
+
+  // 设置默认KYC图标
+  kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
+
+  // 检查KYC状态
+  await checkKYCStatus()
+
+  // 检查TOTP状态
+  await checkTotpStatus()
+}
+
+// 初始化监听器
+const initializeListeners = () => {
+  // 添加点击事件监听器
+  document.addEventListener('click', handleClickOutside)
+
+  // 监听路由变化
+  router.afterEach(handleRouteChange)
+}
+
+// 初始化语言设置
+const initializeLanguage = () => {
   const savedLocale = localStorage.getItem('locale') || 'en'
   const { locale } = useI18n()
   locale.value = savedLocale
-  
+
   // 设置文档语言和方向
   document.documentElement.lang = savedLocale
   if (savedLocale === 'ar') {
@@ -1916,29 +1859,13 @@ onMounted(() => {
   } else {
     document.documentElement.dir = 'ltr'
   }
-  
-  loadUserData()
-  
-  // 设置默认KYC图标
-  kycStatusIcon.value = new URL('../assets/images/Group 77.png', import.meta.url).href
-  
-  // 检查KYC状态
-  checkKYCStatus()
-  
-  // 检查TOTP状态
-  checkTotpStatus()
-  
-  // 添加点击事件监听器
-  document.addEventListener('click', handleClickOutside)
-  
-  // 监听路由变化
-  router.afterEach(handleRouteChange)
-})
+}
+
 
 // 组件卸载时移除事件监听器
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
-  
+
   // 清除任何可能存在的定时器
   if (savedMessageTimeout) {
     clearTimeout(savedMessageTimeout)
@@ -1973,7 +1900,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-          padding: 160px 0 140px 0; /* 进一步增加顶部内边距，将内容向下移动 */
+  padding: 160px 0 140px 0;
+  /* 进一步增加顶部内边距，将内容向下移动 */
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
@@ -1993,17 +1921,17 @@ onUnmounted(() => {
   width: 100%;
 }
 
-      .page-title {
-        font-family: 'Geist', sans-serif;
-        font-weight: 400;
-        font-size: 30px;
-        background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin: 0;
-        text-align: center;
-      }
+.page-title {
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.8) 0%, rgba(0, 191, 255, 0.8) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+  text-align: center;
+}
 
 /* 导航标签 */
 .nav-tabs {
@@ -2050,7 +1978,8 @@ onUnmounted(() => {
 /* 标签内容样式 */
 .tab-content {
   width: 100%;
-  min-height: 400px; /* 确保所有标签页内容有相同的最小高度 */
+  min-height: 400px;
+  /* 确保所有标签页内容有相同的最小高度 */
   animation: fadeIn 0.3s ease;
   display: flex;
   flex-direction: column;
@@ -2061,6 +1990,7 @@ onUnmounted(() => {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -2104,7 +2034,7 @@ onUnmounted(() => {
 /* 设置卡片 */
 .settings-card {
   width: 768px;
-  height:650px;
+  height: 650px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 20px;
@@ -2129,13 +2059,14 @@ onUnmounted(() => {
   box-sizing: border-box;
 }
 
-        /* 表单部分 */
-        .form-section {
-            margin-bottom: 16px;
-            width: 100%;
-            box-sizing: border-box;
-            flex: 1; /* 让表单部分占据剩余空间 */
-        }
+/* 表单部分 */
+.form-section {
+  margin-bottom: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  /* 让表单部分占据剩余空间 */
+}
 
 .form-row {
   margin-bottom: 24px;
@@ -2202,8 +2133,13 @@ onUnmounted(() => {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .input-container {
@@ -2286,6 +2222,7 @@ onUnmounted(() => {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -2944,9 +2881,11 @@ onUnmounted(() => {
   0% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.5;
   }
+
   100% {
     opacity: 1;
   }
@@ -3197,13 +3136,14 @@ onUnmounted(() => {
   text-overflow: ellipsis;
 }
 
-  /* 操作部分 */
-  .actions-section {
-    margin-top: auto; /* 让保存按钮始终在底部 */
-    display: flex;
-    justify-content: center;
-    padding: 20px 0;
-  }
+/* 操作部分 */
+.actions-section {
+  margin-top: auto;
+  /* 让保存按钮始终在底部 */
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
 
 .save-button {
   width: 250px;
@@ -3255,7 +3195,7 @@ onUnmounted(() => {
     padding-left: 20px;
     padding-right: 20px;
   }
-  
+
   .settings-card {
     width: 100%;
     max-width: 768px;
@@ -3267,127 +3207,127 @@ onUnmounted(() => {
   .main-content {
     padding: 60px 20px 120px 20px;
   }
-  
+
   .page-title {
     font-size: 24px;
   }
-  
+
   .nav-tabs {
     gap: 24px;
     flex-wrap: wrap;
     justify-content: center;
   }
-  
+
   .tab {
     font-size: 16px;
     padding: 8px 12px;
   }
-  
+
   .card-content {
     padding: 24px;
   }
-  
+
   .form-row {
     flex-direction: column;
     gap: 16px;
   }
-  
+
   .form-group {
     width: 100%;
   }
-  
+
   .kyc-container {
     flex-direction: column;
     gap: 20px;
     align-items: stretch;
   }
-  
+
   .verify-button {
     width: 100%;
     margin-left: 0;
     box-sizing: border-box;
   }
-  
+
   .save-button {
     width: 100%;
   }
-  
+
   .settings-card {
     height: auto;
     min-height: 800px;
   }
-  
+
   /* TOTP响应式样式 */
   .qr-code-image {
     width: 150px;
     height: 150px;
   }
-  
+
   .totp-actions {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .enable-totp-button,
   .disable-totp-button {
     width: 100%;
     max-width: 200px;
   }
-  
+
   .totp-app-content {
     flex-direction: column;
     gap: 12px;
     text-align: center;
   }
-  
+
   .totp-app-title {
     font-size: 14px;
   }
-  
+
   .totp-add-button,
   .totp-remove-button {
     width: 100%;
     max-width: 120px;
   }
-  
+
   /* 展开内容的响应式样式 */
   .qr-code-image,
   .qr-code-placeholder {
     width: 160px;
     height: 160px;
   }
-  
+
   .totp-action-buttons {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .save-totp-button,
   .cancel-totp-button {
     width: 100%;
     max-width: 200px;
   }
-  
+
   .instruction-text {
     font-size: 13px;
   }
-  
+
   .qr-code-title,
   .verification-title {
     font-size: 14px;
   }
-  
+
   /* TOTP密钥响应式样式 */
   .totp-secret-input-container {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .copy-secret-button {
     width: 100%;
     height: 40px;
   }
-  
+
   .totp-secret-label {
     font-size: 13px;
   }
@@ -3397,50 +3337,50 @@ onUnmounted(() => {
   .main-content {
     padding: 50px 16px 100px 16px;
   }
-  
+
   .page-title {
     font-size: 20px;
   }
-  
+
   .nav-tabs {
     gap: 16px;
   }
-  
+
   .tab {
     font-size: 14px;
     padding: 6px 10px;
   }
-  
+
   .card-content {
     padding: 20px;
   }
-  
+
   .form-row {
     gap: 12px;
   }
-  
+
   .form-input {
     height: 44px;
     font-size: 14px;
   }
-  
+
   .kyc-status {
     height: 44px;
   }
-  
+
   .verify-button {
     height: 44px;
     margin-left: 0;
   }
-  
+
   .save-button {
     height: 44px;
   }
-  
+
   .bind-button {
     width: 100%;
     height: 44px;
     font-size: 16px;
   }
 }
-</style> 
+</style>

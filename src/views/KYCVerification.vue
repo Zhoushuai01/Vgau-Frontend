@@ -16,7 +16,7 @@
         </div>
       </div>
     </header>
-
+    
     <!-- 主要内容区域 -->
     <div class="main-content">
       <!-- 左侧导航栏 -->
@@ -26,35 +26,36 @@
             <div class="step-icon">
               <img src="../assets/images/KYC-Declaration.png" alt="KYC Declaration" class="step-image">
             </div>
-            <span class="step-text">{{ $t('kycVerification.steps.declaration') }}</span>
+            <span class="step-text">{{ getValue('kycVerification.steps.declaration') }}</span>
             <div class="active-line" v-if="currentStep === 'declaration'"></div>
           </div>
-          
+
           <div class="nav-step" :class="{ active: currentStep === 'name-chat' }" @click="goToStep('name-chat')">
             <div class="step-icon">
               <img src="../assets/images/Name.png" alt="Name and Chat Method" class="step-image">
             </div>
-            <span class="step-text">{{ $t('kycVerification.steps.nameChat') }}</span>
+            <span class="step-text">{{ getValue('kycVerification.steps.nameChat') }}</span>
             <div class="active-line" v-if="currentStep === 'name-chat'"></div>
           </div>
-          
-          <div class="nav-step" :class="{ active: currentStep === 'identity-proof' }" @click="goToStep('identity-proof')">
+
+          <div class="nav-step" :class="{ active: currentStep === 'identity-proof' }"
+            @click="goToStep('identity-proof')">
             <div class="step-icon">
               <img src="../assets/images/Identity Proof.png" alt="Identity Proof" class="step-image">
             </div>
-            <span class="step-text">{{ $t('kycVerification.steps.identityProof') }}</span>
+            <span class="step-text">{{ getValue('kycVerification.steps.identityProof') }}</span>
             <div class="active-line" v-if="currentStep === 'identity-proof'"></div>
           </div>
-          
+
           <div class="nav-step" :class="{ active: currentStep === 'address' }" @click="goToStep('address')">
             <div class="step-icon">
               <img src="../assets/images/Address.png" alt="Address" class="step-image">
             </div>
-            <span class="step-text">{{ $t('kycVerification.steps.address') }}</span>
+            <span class="step-text">{{ getValue('kycVerification.steps.address') }}</span>
             <div class="active-line" v-if="currentStep === 'address'"></div>
           </div>
         </div>
-        
+
         <!-- 联系信息 -->
         <div class="contact-info">
           <div class="contact-content">
@@ -62,82 +63,87 @@
               <img src="../assets/images/MARGIN_WRAPPER.png" alt="Contact Icon" class="icon-image">
             </div>
             <div class="contact-text">
-              <p>{{ $t('kycVerification.contact.tip') }}</p>
-              <p class="contact-link">{{ $t('kycVerification.contact.link') }}</p>
+              <!-- 存在问题 -->
+              <p>{{ getValue('kycVerification.contact.tip') }}</p>
+              <p class="contact-link">{{ getValue('kycVerification.contact.link') }}</p>
             </div>
           </div>
         </div>
       </div>
-      
+
       <!-- 右侧内容区域 -->
       <div class="right-content">
         <!-- 顶部进度条 -->
         <div class="progress-section">
           <div class="progress-header">
             <div class="progress-item">
-              <span class="progress-text">{{ $t('kycVerification.progress.title') }}</span>
+              <span class="progress-text">{{ getValue('kycVerification.progress.title') }}</span>
               <div class="progress-connection" v-if="currentStep === 'declaration'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'declaration' }" v-if="currentStep === 'declaration'">{{ $t('kycVerification.steps.declaration') }}</span>
+              <span class="progress-text" :class="{ active: currentStep === 'declaration' }"
+                v-if="currentStep === 'declaration'">{{ getValue('kycVerification.steps.declaration') }}</span>
               <div class="progress-connection" v-if="currentStep === 'name-chat'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'name-chat' }" v-if="currentStep === 'name-chat'">{{ $t('kycVerification.steps.nameChat') }}</span>
+              <span class="progress-text" :class="{ active: currentStep === 'name-chat' }"
+                v-if="currentStep === 'name-chat'">{{ getValue('kycVerification.steps.nameChat') }}</span>
               <div class="progress-connection" v-if="currentStep === 'identity-proof'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'identity-proof' }" v-if="currentStep === 'identity-proof'">{{ $t('kycVerification.steps.identityProof') }}</span>
+              <span class="progress-text" :class="{ active: currentStep === 'identity-proof' }"
+                v-if="currentStep === 'identity-proof'">{{ getValue('kycVerification.steps.identityProof') }}</span>
               <div class="progress-connection" v-if="currentStep === 'address'">
                 <div class="connection-bg"></div>
               </div>
-              <span class="progress-text" :class="{ active: currentStep === 'address' }" v-if="currentStep === 'address'">{{ $t('kycVerification.steps.address') }}</span>
+              <span class="progress-text" :class="{ active: currentStep === 'address' }"
+                v-if="currentStep === 'address'">{{ getValue('kycVerification.steps.address') }}</span>
             </div>
           </div>
         </div>
-        
+
         <!-- KYC Declaration 内容 -->
         <div v-if="currentStep === 'declaration'" class="content-card declaration-card">
           <div class="card-content">
             <!-- KYC Identity Verification Declaration -->
             <div class="declaration-section">
-              <h2 class="section-title">{{ $t('kycVerification.declaration.title') }}</h2>
+              <h2 class="section-title">{{ getValue('kycVerification.declaration.title') }}</h2>
               <div class="declaration-text">
-                <p>{{ $t('kycVerification.declaration.intro') }}</p>
-                
-                <h3>{{ $t('kycVerification.declaration.requirementsTitle') }}</h3>
-                <p>{{ $t('kycVerification.declaration.requirementsDesc') }}</p>
-                
-                <h3>{{ $t('kycVerification.declaration.documentsTitle') }}</h3>
-                <p>{{ $t('kycVerification.declaration.documentsTip') }}</p>
+                <p>{{ getValue('kycVerification.declaration.intro') }}</p>
+
+                <h3>{{ getValue('kycVerification.declaration.requirementsTitle') }}</h3>
+                <p>{{ getValue('kycVerification.declaration.requirementsDesc') }}</p>
+
+                <h3>{{ getValue('kycVerification.declaration.documentsTitle') }}</h3>
+                <p>{{ getValue('kycVerification.declaration.documentsTip') }}</p>
                 <ol>
-                  <li>{{ $t('kycVerification.declaration.doc1') }}</li>
-                  <li>{{ $t('kycVerification.declaration.doc2') }}</li>
-                  <li>{{ $t('kycVerification.declaration.doc3') }}</li>
+                  <li>{{ getValue('kycVerification.declaration.doc1') }}</li>
+                  <li>{{ getValue('kycVerification.declaration.doc2') }}</li>
+                  <li>{{ getValue('kycVerification.declaration.doc3') }}</li>
                 </ol>
-                
-                <h3>{{ $t('kycVerification.declaration.privacyTitle') }}</h3>
-                <p>{{ $t('kycVerification.declaration.privacyDesc') }}</p>
+
+                <h3>{{ getValue('kycVerification.declaration.privacyTitle') }}</h3>
+                <p>{{ getValue('kycVerification.declaration.privacyDesc') }}</p>
               </div>
             </div>
-            
+
             <!-- KYC Review Process -->
             <div class="process-section">
-              <h2 class="section-title">{{ $t('kycVerification.process.title') }}</h2>
+              <h2 class="section-title">{{ getValue('kycVerification.process.title') }}</h2>
               <div class="process-text">
-                <p>{{ $t('kycVerification.process.desc') }}</p>
-                
-                <h3>{{ $t('kycVerification.process.failureTitle') }}</h3>
-                <p>{{ $t('kycVerification.process.failureDesc') }}</p>
+                <p>{{ getValue('kycVerification.process.desc') }}</p>
+
+                <h3>{{ getValue('kycVerification.process.failureTitle') }}</h3>
+                <p>{{ getValue('kycVerification.process.failureDesc') }}</p>
               </div>
             </div>
-            
+
             <!-- Legal Declaration -->
             <div class="legal-section">
-              <h2 class="section-title">{{ $t('kycVerification.legal.title') }}</h2>
+              <h2 class="section-title">{{ getValue('kycVerification.legal.title') }}</h2>
               <div class="legal-text">
-                <p>{{ $t('kycVerification.legal.desc1') }}</p>
-                <p>{{ $t('kycVerification.legal.desc2') }}</p>
+                <p>{{ getValue('kycVerification.legal.desc1') }}</p>
+                <p>{{ getValue('kycVerification.legal.desc2') }}</p>
               </div>
             </div>
           </div>
@@ -147,99 +153,68 @@
         <div v-if="currentStep === 'name-chat'" class="content-card name-chat-card">
           <div class="card-content">
             <div class="personal-info-section">
-              <h2 class="section-title personal-info-title">{{ $t('kycVerification.personalInfo.title') }}</h2>
-              
+              <h2 class="section-title personal-info-title">{{ getValue('kycVerification.personalInfo.title') }}</h2>
+
               <div class="form-row name-row">
                 <div class="form-group name-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      v-model="formData.name" 
-                      :placeholder="$t('kycVerification.personalInfo.namePlaceholder')" 
-                      class="form-input name-input"
-                    />
+                    <input type="text" v-model="formData.name"
+                      :placeholder="getValue('kycVerification.personalInfo.namePlaceholder')"
+                      class="form-input name-input" />
                   </div>
                 </div>
               </div>
-              
+
               <div class="form-row three-columns">
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      v-model="formData.dateOfBirth" 
-                      :placeholder="$t('kycVerification.personalInfo.dobPlaceholder')" 
-                      class="form-input"
-                      @keydown="handleDateKeydown"
-                      @blur="formatDateOnBlur"
-                      maxlength="10"
-                    />
+                    <input type="text" v-model="formData.dateOfBirth"
+                      :placeholder="getValue('kycVerification.personalInfo.dobPlaceholder')" class="form-input"
+                      @keydown="handleDateKeydown" @blur="formatDateOnBlur" maxlength="10" />
                   </div>
                 </div>
-                
+
                 <div class="form-group nationality-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      :value="getNationalityDisplayName(formData.nationality)" 
-                      :placeholder="$t('kycVerification.personalInfo.nationalityPlaceholder')" 
-                      class="form-input"
-                      readonly
-                      @click="toggleNationalityDropdown"
-                    />
+                    <input type="text" :value="getNationalityDisplayName(formData.nationality)"
+                      :placeholder="getValue('kycVerification.personalInfo.nationalityPlaceholder')" class="form-input"
+                      readonly @click="toggleNationalityDropdown" />
                     <div class="input-icon" @click="toggleNationalityDropdown">
                       <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
                     </div>
                   </div>
-                  
+
                   <!-- 国籍下拉框 -->
                   <div v-if="showNationalityDropdown" class="nationality-dropdown">
                     <div class="dropdown-search">
-                      <input 
-                        type="text" 
-                        v-model="nationalitySearch" 
-                        :placeholder="$t('kycVerification.personalInfo.searchNationality')" 
-                        class="search-input"
-                        @input="filterNationalities"
-                      />
+                      <input type="text" v-model="nationalitySearch"
+                        :placeholder="getValue('kycVerification.personalInfo.searchNationality')" class="search-input"
+                        @input="filterNationalities" />
                     </div>
                     <div class="dropdown-list">
-                      <div 
-                        v-for="nationality in filteredNationalities" 
-                        :key="nationality.code"
-                        class="dropdown-item"
-                        @click="selectNationality(nationality)"
-                      >
+                      <div v-for="nationality in filteredNationalities" :key="nationality.code" class="dropdown-item"
+                        @click="selectNationality(nationality)">
                         <span class="nationality-name">{{ nationality.name }}</span>
                       </div>
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="form-group gender-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      v-model="formData.gender" 
-                      :placeholder="$t('kycVerification.personalInfo.genderPlaceholder')" 
-                      class="form-input"
-                      readonly
-                      @click="toggleGenderDropdown"
-                    />
+                    <input type="text" v-model="formData.gender"
+                      :placeholder="getValue('kycVerification.personalInfo.genderPlaceholder')" class="form-input"
+                      readonly @click="toggleGenderDropdown" />
                     <div class="input-icon" @click="toggleGenderDropdown">
                       <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
                     </div>
                   </div>
-                  
+
                   <!-- 性别下拉框 -->
                   <div v-if="showGenderDropdown" class="gender-dropdown">
                     <div class="dropdown-list">
-                      <div 
-                        v-for="gender in genderOptions" 
-                        :key="gender.value"
-                        class="dropdown-item"
-                        @click="selectGender(gender)"
-                      >
+                      <div v-for="gender in genderOptions" :key="gender.value" class="dropdown-item"
+                        @click="selectGender(gender)">
                         <span class="gender-name">{{ gender.label }}</span>
                       </div>
                     </div>
@@ -256,13 +231,14 @@
             <div class="identity-proof-section">
               <!-- 顶部标题和描述 -->
               <div class="section-header">
-                <h2 class="section-title">{{ $t('kycVerification.identity.title') }}</h2>
-                <p class="section-description">{{ $t('kycVerification.identity.subtitle') }}</p>
+                <h2 class="section-title">{{ getValue('kycVerification.identity.title') }}</h2>
+                <p class="section-description">{{ getValue('kycVerification.identity.subtitle') }}</p>
               </div>
-              
+
               <!-- ID类型选择区域 -->
               <div class="id-options">
-                <div class="id-option" :class="{ selected: selectedIdType === 'passport' }" @click="selectIdType('passport')">
+                <div class="id-option" :class="{ selected: selectedIdType === 'passport' }"
+                  @click="selectIdType('passport')">
                   <div class="checkbox-container">
                     <div class="custom-checkbox" :class="{ checked: selectedIdType === 'passport' }">
                       <div class="checkbox-icon" v-if="selectedIdType === 'passport'">
@@ -271,11 +247,12 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">{{ $t('kycVerification.identity.passport') }}</span>
+                    <span class="id-option-text">{{ getValue('kycVerification.identity.passport') }}</span>
                   </div>
                 </div>
-                
-                <div class="id-option" :class="{ selected: selectedIdType === 'national-id' }" @click="selectIdType('national-id')">
+
+                <div class="id-option" :class="{ selected: selectedIdType === 'national-id' }"
+                  @click="selectIdType('national-id')">
                   <div class="checkbox-container">
                     <div class="custom-checkbox" :class="{ checked: selectedIdType === 'national-id' }">
                       <div class="checkbox-icon" v-if="selectedIdType === 'national-id'">
@@ -284,11 +261,12 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">{{ $t('kycVerification.identity.nationalId') }}</span>
+                    <span class="id-option-text">{{ getValue('kycVerification.identity.nationalId') }}</span>
                   </div>
                 </div>
-                
-                <div class="id-option" :class="{ selected: selectedIdType === 'driving-license' }" @click="selectIdType('driving-license')">
+
+                <div class="id-option" :class="{ selected: selectedIdType === 'driving-license' }"
+                  @click="selectIdType('driving-license')">
                   <div class="checkbox-container">
                     <div class="custom-checkbox" :class="{ checked: selectedIdType === 'driving-license' }">
                       <div class="checkbox-icon" v-if="selectedIdType === 'driving-license'">
@@ -297,10 +275,10 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">{{ $t('kycVerification.identity.drivingLicense') }}</span>
+                    <span class="id-option-text">{{ getValue('kycVerification.identity.drivingLicense') }}</span>
                   </div>
                 </div>
-                
+
                 <div class="id-option" :class="{ selected: selectedIdType === 'other' }" @click="selectIdType('other')">
                   <div class="checkbox-container">
                     <div class="custom-checkbox" :class="{ checked: selectedIdType === 'other' }">
@@ -310,83 +288,73 @@
                     </div>
                   </div>
                   <div class="id-option-content">
-                    <span class="id-option-text">{{ $t('kycVerification.identity.otherId') }}</span>
+                    <span class="id-option-text">{{ getValue('kycVerification.identity.otherId') }}</span>
                   </div>
                 </div>
               </div>
-              
+
               <!-- 证件号码输入区域 -->
               <div class="document-number-section">
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      v-model="formData.documentNumber" 
-                      :placeholder="$t('kycVerification.identity.documentNumber')" 
-                      class="form-input document-number-input"
-                    />
+                    <input type="text" v-model="formData.documentNumber"
+                      :placeholder="getValue('kycVerification.identity.documentNumber')"
+                      class="form-input document-number-input" />
                   </div>
                 </div>
               </div>
-              
+
               <!-- 要求说明区域 -->
               <div class="requirements-section">
-                <h3 class="requirements-title">{{ $t('kycVerification.identity.noteTitle') }}</h3>
+                <h3 class="requirements-title">{{ getValue('kycVerification.identity.noteTitle') }}</h3>
                 <div class="requirements-list">
                   <div class="requirement-item">
                     <span class="requirement-number">1.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req1') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req1') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">2.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req2') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req2') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">3.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req3') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req3') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">4.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req4') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req4') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">5.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req5') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req5') }}</span>
                   </div>
                   <div class="requirement-item">
                     <span class="requirement-number">7.</span>
-                    <span class="requirement-text">{{ $t('kycVerification.identity.req7') }}</span>
+                    <span class="requirement-text">{{ getValue('kycVerification.identity.req7') }}</span>
                   </div>
                 </div>
               </div>
-              
+
               <!-- 文件上传区域 -->
               <div class="upload-section">
-                <div 
-                  class="upload-area" 
-                  :class="{ 'upload-disabled': documentFiles.length >= 3 }"
-                  @click="documentFiles.length < 3 ? triggerDocumentUpload() : null" 
-                  @mousedown="console.log('Mouse down on upload area')" 
-                  @mouseup="console.log('Mouse up on upload area')"
-                >
+                <div class="upload-area" :class="{ 'upload-disabled': documentFiles.length >= 3 }"
+                  @click="documentFiles.length < 3 ? triggerDocumentUpload() : null"
+                  @mousedown="console.log('Mouse down on upload area')"
+                  @mouseup="console.log('Mouse up on upload area')">
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">{{ documentFiles.length >= 3 ? $t('kycVerification.upload.maxFiles') : $t('kycVerification.upload.attachment') }}</span>
+                  <span class="upload-text">{{ documentFiles.length >= 3 ? getValue('kycVerification.upload.maxFiles') :
+                    getValue('kycVerification.upload.attachment') }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">{{ $t('kycVerification.upload.uploadedAttachments') }} ({{ documentFiles.length }}/3)</span>
+                  <span class="uploaded-text">{{ getValue('kycVerification.upload.uploadedAttachments') }} ({{
+                    documentFiles.length }}/3)</span>
                 </div>
-                <input 
-                  type="file" 
-                  ref="documentFileInput" 
-                  @change="handleDocumentFileUpload" 
-                  accept="image/*,.pdf" 
-                  multiple 
-                  style="display: none;"
-                />
+                <input type="file" ref="documentFileInput" @change="handleDocumentFileUpload" accept="image/*,.pdf"
+                  multiple style="display: none;" />
               </div>
-              
+
               <!-- 已上传文件列表 -->
               <div class="uploaded-files" v-if="documentFiles.length > 0">
                 <div class="file-list">
@@ -396,33 +364,27 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- 第二个文件上传区域 -->
               <div class="upload-section">
-                <div 
-                  class="upload-area" 
-                  :class="{ 'upload-disabled': handheldFiles.length >= 1 }"
-                  @click="handheldFiles.length < 1 ? triggerHandheldUpload() : null" 
-                  @mousedown="console.log('Mouse down on upload area')" 
-                  @mouseup="console.log('Mouse up on upload area')"
-                >
+                <div class="upload-area" :class="{ 'upload-disabled': handheldFiles.length >= 1 }"
+                  @click="handheldFiles.length < 1 ? triggerHandheldUpload() : null"
+                  @mousedown="console.log('Mouse down on upload area')"
+                  @mouseup="console.log('Mouse up on upload area')">
                   <div class="upload-icon">
                     <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                   </div>
-                  <span class="upload-text">{{ handheldFiles.length >= 1 ? $t('kycVerification.upload.uploaded') : $t('kycVerification.upload.uploadIdPhoto') }}</span>
+                  <span class="upload-text">{{ handheldFiles.length >= 1 ? getValue('kycVerification.upload.uploaded') :
+                    getValue('kycVerification.upload.uploadIdPhoto') }}</span>
                 </div>
                 <div class="uploaded-attachments">
-                  <span class="uploaded-text">{{ $t('kycVerification.upload.handheldTitle') }} ({{ handheldFiles.length }}/1)</span>
+                  <span class="uploaded-text">{{ getValue('kycVerification.upload.handheldTitle') }} ({{
+                    handheldFiles.length }}/1)</span>
                 </div>
-                <input 
-                  type="file" 
-                  ref="handheldFileInput" 
-                  @change="handleHandheldFileUpload" 
-                  accept="image/*,.pdf" 
-                  style="display: none;"
-                />
+                <input type="file" ref="handheldFileInput" @change="handleHandheldFileUpload" accept="image/*,.pdf"
+                  style="display: none;" />
               </div>
-              
+
               <!-- 手持证件照片文件列表 -->
               <div class="uploaded-files" v-if="handheldFiles.length > 0">
                 <div class="file-list">
@@ -446,129 +408,94 @@
                   <!-- 第一行：Country 和 Province -->
                   <div class="form-row">
                     <div class="form-group country-group">
-                                        <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      :value="getCountryDisplayName(addressData.country)" 
-                      :placeholder="$t('kycVerification.address.country')" 
-                      class="form-input"
-                      readonly
-                      @click="toggleCountryDropdown"
-                    />
-                    <div class="input-icon" @click="toggleCountryDropdown">
-                      <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
-                    </div>
-                  </div>
-                      
+                      <div class="input-wrapper">
+                        <input type="text" :value="getCountryDisplayName(addressData.country)"
+                          :placeholder="getValue('kycVerification.address.country')" class="form-input" readonly
+                          @click="toggleCountryDropdown" />
+                        <div class="input-icon" @click="toggleCountryDropdown">
+                          <img src="../assets/images/h55.png" alt="Dropdown" class="icon-image">
+                        </div>
+                      </div>
+
                       <!-- 国家下拉框 -->
                       <div v-if="showCountryDropdown" class="country-dropdown">
                         <div class="dropdown-search">
-                          <input 
-                            type="text" 
-                            v-model="countrySearch" 
-                            :placeholder="$t('kycVerification.address.searchCountry')" 
-                            class="search-input"
-                            @input="filterCountries"
-                          />
+                          <input type="text" v-model="countrySearch"
+                            :placeholder="getValue('kycVerification.address.searchCountry')" class="search-input"
+                            @input="filterCountries" />
                         </div>
                         <div class="dropdown-list">
-                          <div 
-                            v-for="country in filteredCountries" 
-                            :key="country.code"
-                            class="dropdown-item"
-                            @click="selectCountry(country)"
-                          >
+                          <div v-for="country in filteredCountries" :key="country.code" class="dropdown-item"
+                            @click="selectCountry(country)">
                             <span class="country-name">{{ country.name }}</span>
                           </div>
                         </div>
                       </div>
                     </div>
-                    
+
                     <div class="form-group">
                       <div class="input-wrapper">
-                        <input 
-                          type="text" 
-                          v-model="addressData.province" 
-                          :placeholder="$t('kycVerification.address.province')" 
-                          class="form-input"
-                        />
+                        <input type="text" v-model="addressData.province"
+                          :placeholder="getValue('kycVerification.address.province')" class="form-input" />
                       </div>
                     </div>
                   </div>
-                  
+
                   <!-- 第二行：City/Town 和 Street Name -->
                   <div class="form-row">
                     <div class="form-group">
                       <div class="input-wrapper">
-                        <input 
-                          type="text" 
-                          v-model="addressData.city" 
-                          :placeholder="$t('kycVerification.address.city')" 
-                          class="form-input"
-                        />
+                        <input type="text" v-model="addressData.city"
+                          :placeholder="getValue('kycVerification.address.city')" class="form-input" />
                       </div>
                     </div>
-                    
+
                     <div class="form-group">
                       <div class="input-wrapper">
-                        <input 
-                          type="text" 
-                          v-model="addressData.street" 
-                          :placeholder="$t('kycVerification.address.street')" 
-                          class="form-input"
-                        />
+                        <input type="text" v-model="addressData.street"
+                          :placeholder="getValue('kycVerification.address.street')" class="form-input" />
                       </div>
                     </div>
                   </div>
-                  
+
                   <!-- 第三行：Postal Code -->
                   <div class="form-row">
                     <div class="form-group">
                       <div class="input-wrapper">
-                        <input 
-                          type="text" 
-                          v-model="addressData.postalCode" 
-                          :placeholder="$t('kycVerification.address.postalCode')" 
-                          class="form-input"
-                        />
+                        <input type="text" v-model="addressData.postalCode"
+                          :placeholder="getValue('kycVerification.address.postalCode')" class="form-input" />
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-              
+
               <!-- Proof of Residence 区域 -->
               <div class="proof-of-residence-section">
-                <h3 class="proof-title">{{ $t('kycVerification.proof.title') }}</h3>
-                <p class="proof-description">{{ $t('kycVerification.proof.desc') }}</p>
-                
+                <h3 class="proof-title">{{ getValue('kycVerification.proof.title') }}</h3>
+                <p class="proof-description">{{ getValue('kycVerification.proof.desc') }}</p>
 
-                
+
+
                 <!-- 文件上传区域 -->
                 <div class="upload-section">
-                  <div 
-                    class="upload-area" 
-                    :class="{ 'upload-disabled': addressFiles.length >= 3 }"
-                    @click="addressFiles.length < 3 ? triggerAddressUpload() : null"
-                  >
+                  <div class="upload-area" :class="{ 'upload-disabled': addressFiles.length >= 3 }"
+                    @click="addressFiles.length < 3 ? triggerAddressUpload() : null">
                     <div class="upload-icon">
                       <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
                     </div>
-                    <span class="upload-text">{{ addressFiles.length >= 3 ? $t('kycVerification.upload.maxFiles') : $t('kycVerification.upload.attachment') }}</span>
+                    <span class="upload-text">{{ addressFiles.length >= 3 ? getValue('kycVerification.upload.maxFiles')
+                      : getValue('kycVerification.upload.attachment') }}</span>
                   </div>
                   <div class="uploaded-attachments">
-                    <span class="uploaded-text">{{ $t('kycVerification.upload.uploadedAttachments') }} ({{ addressFiles.length }}/3)</span>
+                    <span class="uploaded-text">{{ getValue('kycVerification.upload.uploadedAttachments') }} ({{
+                      addressFiles.length }}/3)</span>
                   </div>
-                  <input 
-                    type="file" 
-                    ref="addressFileInput" 
-                    @change="handleAddressFileUpload" 
-                    accept="image/*,.pdf" 
-                    multiple 
-                    style="display: none;"
-                  />
+                  <input type="file" ref="addressFileInput" @change="handleAddressFileUpload" accept="image/*,.pdf"
+                    multiple style="display: none;" />
                 </div>
-                
+
+
                 <!-- 已上传文件列表 -->
                 <div class="uploaded-files" v-if="addressFiles.length > 0">
                   <div class="file-list">
@@ -582,32 +509,33 @@
             </div>
           </div>
         </div>
-        
+
+
         <!-- 错误信息显示 -->
         <div v-if="errorMessage" class="error-message">
           {{ errorMessage }}
         </div>
-        
+
         <!-- 底部按钮 -->
         <div class="bottom-actions">
           <div v-if="currentStep === 'declaration'" class="agreement-section">
             <button class="agreement-button" @click="handleAgreement" :disabled="isLoading">
-              {{ isLoading ? $t('common.loading') : $t('kycVerification.actions.readAndAgree') }}
+              {{ isLoading ? getValue('common.loading') : getValue('kycVerification.actions.readAndAgree') }}
             </button>
           </div>
           <div v-if="currentStep === 'name-chat'" class="agreement-section">
             <button class="agreement-button" @click="handleNext" :disabled="isLoading">
-              {{ isLoading ? $t('common.loading') : $t('common.next') }}
+              {{ isLoading ? getValue('common.loading') : getValue('common.next') }}
             </button>
           </div>
           <div v-if="currentStep === 'identity-proof'" class="agreement-section">
             <button class="agreement-button" @click="handleNext" :disabled="isLoading || !canProceedToNext">
-              {{ isLoading ? $t('common.loading') : $t('common.next') }}
+              {{ isLoading ? getValue('common.loading') : getValue('common.next') }}
             </button>
           </div>
           <div v-if="currentStep === 'address'" class="agreement-section">
             <button class="agreement-button" @click="handleSubmit" :disabled="isLoading">
-              {{ isLoading ? $t('kycVerification.actions.submitting') : $t('common.submit') }}
+              {{ isLoading ? getValue('kycVerification.actions.submitting') : getValue('common.submit') }}
             </button>
           </div>
         </div>
@@ -621,31 +549,32 @@
       <div class="modal-header">
         <div class="success-icon">
           <svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="23" cy="23" r="22.5" fill="url(#gradient1)" stroke="url(#gradient2)" stroke-width="1"/>
-            <path d="M12 17.5L21.5 27L34 14.5" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="23" cy="23" r="22.5" fill="url(#gradient1)" stroke="url(#gradient2)" stroke-width="1" />
+            <path d="M12 17.5L21.5 27L34 14.5" stroke="black" stroke-width="4" stroke-linecap="round"
+              stroke-linejoin="round" />
             <defs>
               <linearGradient id="gradient1" x1="0" y1="0.5" x2="1" y2="0.5">
-                <stop stop-color="#FFFFFF"/>
-                <stop offset="1" stop-color="#FFED8A"/>
+                <stop stop-color="#FFFFFF" />
+                <stop offset="1" stop-color="#FFED8A" />
               </linearGradient>
               <linearGradient id="gradient2" x1="-0.102632" y1="0.866346" x2="1.03684" y2="0.0269231">
-                <stop stop-color="#6F551D"/>
-                <stop offset="0.504808" stop-color="#FFED8A"/>
-                <stop offset="1" stop-color="#998E53"/>
+                <stop stop-color="#6F551D" />
+                <stop offset="0.504808" stop-color="#FFED8A" />
+                <stop offset="1" stop-color="#998E53" />
               </linearGradient>
             </defs>
           </svg>
         </div>
       </div>
-      
+
       <div class="modal-content">
-        <h2 class="success-title">{{ $t('kycVerification.modal.successTitle') }}</h2>
-        <p class="success-description">{{ $t('kycVerification.modal.successDesc') }}</p>
+        <h2 class="success-title">{{ getValue('kycVerification.modal.successTitle') }}</h2>
+        <p class="success-description">{{ getValue('kycVerification.modal.successDesc') }}</p>
       </div>
-      
+
       <div class="modal-actions">
         <button class="access-button" @click="handleAccessVGTDAO">
-          {{ $t('kycVerification.modal.returnToSettings') }}
+          {{ getValue('kycVerification.modal.returnToSettings') }}
         </button>
       </div>
     </div>
@@ -689,7 +618,13 @@ const genderOptions = ref([
   { value: 'FEMALE', label: 'Female' },
   { value: 'OTHER', label: 'Other' }
 ])
-
+const getValue = (item) => {
+  console.log(item);
+  if (['kycVerification.contact.tip'].includes(item)) {
+    return '111'
+  }
+  return $t(item)
+}
 // 国家相关数据
 const showCountryDropdown = ref(false)
 const countrySearch = ref('')
@@ -713,7 +648,7 @@ const addressData = ref({
   street: '',
   postalCode: ''
 })
-      
+
 // 计算属性：是否可以进入下一步
 const canProceedToNext = computed(() => {
   // 始终允许进入下一步
@@ -748,7 +683,7 @@ const goToStep = (step) => {
 const handleSubmit = async () => {
   try {
     console.log('🚀 开始提交KYC申请...')
-    
+
     // 验证个人信息
     if (!formData.value.name) {
       errorMessage.value = $t('kycVerification.errors.nameRequired')
@@ -770,23 +705,23 @@ const handleSubmit = async () => {
       errorMessage.value = $t('kycVerification.errors.genderRequired')
       return
     }
-    
+
     // 验证地址信息
-    if (!addressData.value.city || 
-        !addressData.value.province || 
-        !addressData.value.street || 
-        !addressData.value.country ||
-        !addressData.value.postalCode) {
+    if (!addressData.value.city ||
+      !addressData.value.province ||
+      !addressData.value.street ||
+      !addressData.value.country ||
+      !addressData.value.postalCode) {
       errorMessage.value = $t('kycVerification.errors.addressRequired')
       return
     }
-    
+
     // 验证文件
     console.log('📊 文件验证:')
     console.log('📄 证件文件数量:', documentFiles.value.length)
     console.log('🤳 手持证件文件数量:', handheldFiles.value.length)
     console.log('📋 地址证明文件数量:', addressFiles.value.length)
-    
+
     if (documentFiles.value.length === 0) {
       errorMessage.value = $t('kycVerification.errors.documentPhotoRequired')
       return
@@ -799,25 +734,25 @@ const handleSubmit = async () => {
       errorMessage.value = $t('kycVerification.errors.addressProofRequired')
       return
     }
-    
+
     isLoading.value = true
     errorMessage.value = ''
-    
+
     console.log('📄 表单数据:', formData.value)
     console.log('🏠 地址数据:', addressData.value)
     console.log('📁 证件文件:', documentFiles.value)
     console.log('🤳 手持证件文件:', handheldFiles.value)
     console.log('📋 地址证明文件:', addressFiles.value)
-    
+
     // 构建申请数据
     const applicationData = kycService.buildApplicationData(formData.value, addressData.value, documentFiles.value, handheldFiles.value, addressFiles.value)
     console.log('📤 构建的申请数据:', applicationData)
-    
+
     // 提交申请
     console.log('📤 开始提交KYC申请...')
     const response = await kycService.submitApplication(applicationData)
     console.log('📥 KYC申请提交响应:', response)
-    
+
     if (response.success) {
       console.log('✅ KYC申请提交成功:', response.data)
       showSubmitModal.value = true
@@ -825,28 +760,28 @@ const handleSubmit = async () => {
       console.error('❌ KYC申请提交失败:', response.message)
       errorMessage.value = response.message || $t('kycVerification.errors.submitFailed')
     }
-      } catch (error) {
-      console.error('❌ 提交KYC申请异常:', error)
-      
-      // 特殊处理文件过期错误
-      if (error.message && error.message.includes('文件已过期')) {
-        errorMessage.value = $t('kycVerification.errors.filesExpired')
-        // 清空文件列表，强制用户重新上传
-        documentFiles.value = []
-        handheldFiles.value = []
-        addressFiles.value = []
-      } else {
-        errorMessage.value = error.message || $t('kycVerification.errors.submitFailed')
-      }
-    } finally {
-      isLoading.value = false
+  } catch (error) {
+    console.error('❌ 提交KYC申请异常:', error)
+
+    // 特殊处理文件过期错误
+    if (error.message && error.message.includes('文件已过期')) {
+      errorMessage.value = $t('kycVerification.errors.filesExpired')
+      // 清空文件列表，强制用户重新上传
+      documentFiles.value = []
+      handheldFiles.value = []
+      addressFiles.value = []
+    } else {
+      errorMessage.value = error.message || $t('kycVerification.errors.submitFailed')
     }
+  } finally {
+    isLoading.value = false
+  }
 }
 
 // 选择ID类型
 const selectIdType = (type) => {
   selectedIdType.value = type
-  
+
   // 同时更新formData中的documentType
   switch (type) {
     case 'passport':
@@ -864,7 +799,7 @@ const selectIdType = (type) => {
     default:
       formData.value.documentType = 'ID_CARD'
   }
-  
+
   console.log('📄 选择证件类型:', type, '-> documentType:', formData.value.documentType)
 }
 
@@ -874,11 +809,11 @@ const loadNationalities = async () => {
     console.log('🌍 开始获取国籍列表...')
     const response = await kycService.getNationalityCodes()
     console.log('🌍 国籍API响应:', response)
-    
+
     if (response.success && response.data) {
       const countryCodes = response.data.countryCodes || []
       console.log('✅ 获取到的国家代码:', countryCodes)
-      
+
       // 将国家代码转换为包含name和code的对象数组
       nationalityList.value = countryCodes.map(code => {
         const translatedName = getCountryNameByCode(code)
@@ -888,7 +823,7 @@ const loadNationalities = async () => {
           name: translatedName
         }
       })
-      
+
       filteredNationalities.value = nationalityList.value
       console.log('✅ 国籍列表已设置，共', nationalityList.value.length, '个国家')
     } else {
@@ -910,7 +845,7 @@ const toggleNationalityDropdown = () => {
   console.log('🔽 切换国籍下拉框, 当前状态:', showNationalityDropdown.value)
   showNationalityDropdown.value = !showNationalityDropdown.value
   console.log('🔽 新状态:', showNationalityDropdown.value, '国籍列表长度:', nationalityList.value.length)
-  
+
   if (showNationalityDropdown.value && nationalityList.value.length === 0) {
     console.log('🔄 开始加载国籍列表...')
     loadNationalities()
@@ -923,7 +858,7 @@ const filterNationalities = () => {
     filteredNationalities.value = nationalityList.value
   } else {
     const searchTerm = nationalitySearch.value.toLowerCase()
-    filteredNationalities.value = nationalityList.value.filter(nationality => 
+    filteredNationalities.value = nationalityList.value.filter(nationality =>
       nationality.name.toLowerCase().includes(searchTerm) ||
       nationality.code.toLowerCase().includes(searchTerm)
     )
@@ -963,7 +898,7 @@ const getCountryNameByCode = (code) => {
     'HK': 'Hong Kong',
     'MO': 'Macao',
     'TW': 'Taiwan',
-    
+
     // 北美洲
     'US': 'United States',
     'CA': 'Canada',
@@ -982,7 +917,7 @@ const getCountryNameByCode = (code) => {
     'TT': 'Trinidad and Tobago',
     'BB': 'Barbados',
     'BS': 'Bahamas',
-    
+
     // 南美洲
     'BR': 'Brazil',
     'AR': 'Argentina',
@@ -997,7 +932,7 @@ const getCountryNameByCode = (code) => {
     'GY': 'Guyana',
     'SR': 'Suriname',
     'GF': 'French Guiana',
-    
+
     // 欧洲
     'GB': 'United Kingdom',
     'DE': 'Germany',
@@ -1039,7 +974,7 @@ const getCountryNameByCode = (code) => {
     'BY': 'Belarus',
     'RU': 'Russia',
     'IS': 'Iceland',
-    
+
     // 非洲
     'NG': 'Nigeria',
     'EG': 'Egypt',
@@ -1078,7 +1013,7 @@ const getCountryNameByCode = (code) => {
     'CG': 'Congo',
     'CD': 'Democratic Republic of the Congo',
     'AO': 'Angola',
-    
+
     // 大洋洲
     'AU': 'Australia',
     'NZ': 'New Zealand',
@@ -1096,7 +1031,7 @@ const getCountryNameByCode = (code) => {
     'FM': 'Micronesia',
     'MH': 'Marshall Islands',
     'CK': 'Cook Islands',
-    
+
     // 中东
     'AE': 'United Arab Emirates',
     'SA': 'Saudi Arabia',
@@ -1116,7 +1051,7 @@ const getCountryNameByCode = (code) => {
     'GE': 'Georgia',
     'AM': 'Armenia',
     'AZ': 'Azerbaijan',
-    
+
     // 补充其他常见国家
     'LI': 'Liechtenstein',
     'MC': 'Monaco',
@@ -1156,7 +1091,7 @@ const getCountryNameByCode = (code) => {
     'SJ': 'Svalbard and Jan Mayen',
     'XK': 'Kosovo'
   }
-  
+
   // 如果找不到对应的国家名称，返回一个格式化的名称
   if (countryNames[code]) {
     return countryNames[code]
@@ -1230,7 +1165,7 @@ const handleDateKeydown = (event) => {
   if (allowedKeys.includes(event.key)) {
     return
   }
-  
+
   // 只允许数字和连字符
   if (!/[\d-]/.test(event.key)) {
     event.preventDefault()
@@ -1243,22 +1178,22 @@ const handleDateKeydown = (event) => {
 const formatDateOnBlur = (event) => {
   const input = event.target
   let value = input.value.trim()
-  
+
   // 如果为空，直接返回
   if (!value) {
     formData.value.dateOfBirth = ''
     return
   }
-  
+
   // 只保留数字
   const numbers = value.replace(/[^\d]/g, '')
-  
+
   // 格式化日期
   if (numbers.length >= 4) {
     const year = numbers.slice(0, 4)
     const month = numbers.slice(4, 6)
     const day = numbers.slice(6, 8)
-    
+
     if (numbers.length >= 6) {
       value = `${year}-${month}`
       if (numbers.length >= 8) {
@@ -1271,11 +1206,11 @@ const formatDateOnBlur = (event) => {
     // 如果数字不足4位，保持原值
     value = numbers
   }
-  
+
   // 更新输入框和数据
   input.value = value
   formData.value.dateOfBirth = value
-  
+
   console.log('📅 失焦格式化:', value)
 }
 
@@ -1285,13 +1220,13 @@ const validateDateFormat = (dateString) => {
   if (!dateRegex.test(dateString)) {
     return false
   }
-  
+
   const date = new Date(dateString)
   const [year, month, day] = dateString.split('-').map(Number)
-  
+
   return date.getFullYear() === year &&
-         date.getMonth() === month - 1 &&
-         date.getDate() === day
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
 }
 
 // 选择国籍
@@ -1318,7 +1253,7 @@ const toggleCountryDropdown = () => {
   console.log('🔽 切换国家下拉框, 当前状态:', showCountryDropdown.value)
   showCountryDropdown.value = !showCountryDropdown.value
   console.log('🔽 新状态:', showCountryDropdown.value, '国家列表长度:', countryList.value.length)
-  
+
   if (showCountryDropdown.value && countryList.value.length === 0) {
     console.log('🔄 开始加载国家列表...')
     loadCountries()
@@ -1331,7 +1266,7 @@ const filterCountries = () => {
     filteredCountries.value = countryList.value
   } else {
     const searchTerm = countrySearch.value.toLowerCase()
-    filteredCountries.value = countryList.value.filter(country => 
+    filteredCountries.value = countryList.value.filter(country =>
       country.name.toLowerCase().includes(searchTerm) ||
       country.code.toLowerCase().includes(searchTerm)
     )
@@ -1344,11 +1279,11 @@ const loadCountries = async () => {
     console.log('🌍 开始获取国家列表...')
     const response = await kycService.getNationalityCodes()
     console.log('🌍 国家API响应:', response)
-    
+
     if (response.success && response.data) {
       const countryCodes = response.data.countryCodes || []
       console.log('✅ 获取到的国家代码:', countryCodes)
-      
+
       // 将国家代码转换为包含name和code的对象数组
       countryList.value = countryCodes.map(code => {
         const translatedName = getCountryNameByCode(code)
@@ -1358,7 +1293,7 @@ const loadCountries = async () => {
           name: translatedName
         }
       })
-      
+
       filteredCountries.value = countryList.value
       console.log('✅ 国家列表已设置，共', countryList.value.length, '个国家')
     } else {
@@ -1498,26 +1433,26 @@ const handleDocumentFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
     console.log('📁 开始上传证件文件，文件数量:', files.length)
-    
+
     // 检查文件数量限制
     if (documentFiles.value.length + files.length > 3) {
       errorMessage.value = '证件照片最多只能上传3张，当前已有' + documentFiles.value.length + '张'
       event.target.value = '' // 清空input
       return
     }
-    
+
     for (const file of files) {
       console.log('📄 处理文件:', file.name, '大小:', file.size)
-      
+
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
         continue
       }
-      
+
       isLoading.value = true
       errorMessage.value = ''
-      
+
       // 根据选择的证件类型设置描述
       let description = '身份证件照片'
       switch (selectedIdType.value) {
@@ -1536,13 +1471,13 @@ const handleDocumentFileUpload = async (event) => {
         default:
           description = '身份证件照片'
       }
-      
+
       console.log('📤 上传文件:', file.name, '类型:', selectedIdType.value, '描述:', description)
-      
+
       // 上传文件
       const response = await kycService.uploadFile(file, 'DOCUMENT_PHOTO', description)
       console.log('📥 文件上传响应:', response)
-      
+
       if (response.success) {
         const fileInfo = {
           file: file,
@@ -1573,38 +1508,38 @@ const handleHandheldFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
     console.log('📁 开始上传手持证件文件，文件数量:', files.length)
-    
+
     // 检查文件数量限制 - 手持证件照片只能上传1张
     if (handheldFiles.value.length > 0) {
       errorMessage.value = '手持证件照片只能上传1张，请先删除现有文件'
       event.target.value = '' // 清空input
       return
     }
-    
+
     if (files.length > 1) {
       errorMessage.value = '手持证件照片只能上传1张文件'
       event.target.value = '' // 清空input
       return
     }
-    
+
     for (const file of files) {
       console.log('📄 处理手持证件文件:', file.name, '大小:', file.size)
-      
+
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
         continue
       }
-      
+
       isLoading.value = true
       errorMessage.value = ''
-      
+
       console.log('📤 上传手持证件文件:', file.name)
-      
+
       // 上传手持证件照片
       const response = await kycService.uploadFile(file, 'HOLDING_DOCUMENT_PHOTO', '手持证件照片')
       console.log('📥 手持证件文件上传响应:', response)
-      
+
       if (response.success) {
         const fileInfo = {
           file: file,
@@ -1645,32 +1580,32 @@ const handleAddressFileUpload = async (event) => {
   try {
     const files = Array.from(event.target.files)
     console.log('📁 开始上传地址证明文件，文件数量:', files.length)
-    
+
     // 检查文件数量限制
     if (addressFiles.value.length + files.length > 3) {
       errorMessage.value = '地址证明文件最多只能上传3份，当前已有' + addressFiles.value.length + '份'
       event.target.value = '' // 清空input
       return
     }
-    
+
     for (const file of files) {
       console.log('📄 处理地址证明文件:', file.name, '大小:', file.size)
-      
+
       // 检查文件大小
       if (file.size > 50 * 1024 * 1024) { // 50MB限制
         errorMessage.value = '文件大小不能超过50MB'
         continue
       }
-      
+
       isLoading.value = true
       errorMessage.value = ''
-      
+
       console.log('📤 上传地址证明文件:', file.name)
-      
+
       // 上传地址证明文件
       const response = await kycService.uploadFile(file, 'ADDRESS_PROOF', '地址证明文件')
       console.log('📥 地址证明文件上传响应:', response)
-      
+
       if (response.success) {
         const fileInfo = {
           file: file,
@@ -1724,10 +1659,10 @@ onMounted(() => {
   document.documentElement.lang = savedLocale
   document.documentElement.dir = savedLocale === 'ar' ? 'rtl' : 'ltr'
   loadUserName()
-  
+
   // 监听用户名更新事件
   window.addEventListener('userNameUpdated', handleUserNameUpdate)
-  
+
   // 监听点击外部关闭国籍下拉框
   document.addEventListener('click', handleClickOutside)
 })
@@ -1743,17 +1678,17 @@ const handleClickOutside = (event) => {
   const nationalityInput = event.target.closest('.nationality-group')
   const genderInput = event.target.closest('.gender-group')
   const countryInput = event.target.closest('.country-group')
-  
+
   if (!nationalityInput && showNationalityDropdown.value) {
     showNationalityDropdown.value = false
     nationalitySearch.value = ''
     filteredNationalities.value = nationalityList.value
   }
-  
+
   if (!genderInput && showGenderDropdown.value) {
     showGenderDropdown.value = false
   }
-  
+
   if (!countryInput && showCountryDropdown.value) {
     showCountryDropdown.value = false
     countrySearch.value = ''
@@ -1854,7 +1789,8 @@ const handleClickOutside = (event) => {
   max-width: 1440px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding-top: 70px; /* 顶部导航栏高度 */
+  padding-top: 70px;
+  /* 顶部导航栏高度 */
   min-height: calc(100vh - 70px);
   overflow: visible;
 }
@@ -2999,36 +2935,36 @@ const handleClickOutside = (event) => {
     flex-direction: column;
     min-height: auto;
   }
-  
+
   .left-sidebar {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     min-height: auto;
   }
-  
+
   .right-content {
     padding: 20px;
     min-height: auto;
   }
-  
+
   .form-row {
     flex-direction: column;
   }
-  
+
   .form-group {
     min-width: 100%;
   }
-  
+
   .id-options {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
-  
+
   .form-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .country-group,
   .document-type-group {
     max-width: none;
@@ -3040,127 +2976,127 @@ const handleClickOutside = (event) => {
     padding-top: 60px;
     min-height: auto;
   }
-  
+
   .right-content {
     padding: 16px;
     min-height: auto;
   }
-  
+
   .card-content {
     gap: 24px;
   }
-  
+
   .section-title {
     font-size: 20px;
   }
-  
+
   .declaration-text,
   .process-text,
   .legal-text {
     font-size: 14px;
   }
-  
+
   .nav-content {
     padding: 0 16px;
   }
-  
+
   .nav-right {
     gap: 16px;
   }
-  
+
   .form-input {
     height: 48px;
     font-size: 14px;
   }
-  
+
   .personal-info-section {
     gap: 24px;
   }
-  
+
   .id-options {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
   .document-number-section .form-group {
     max-width: none;
   }
-  
+
   .document-number-input {
     height: 48px;
     font-size: 14px;
   }
-  
+
   .upload-section {
     flex-direction: column;
     gap: 12px;
   }
-  
+
   .upload-area {
     width: 100%;
     max-width: none;
   }
-  
+
   .uploaded-attachments {
     width: 100%;
     height: 48px;
   }
-  
+
   .requirements-section {
     padding: 16px;
   }
-  
+
   .requirements-list {
     gap: 8px;
   }
-  
+
   .requirement-item {
     gap: 8px;
   }
-  
+
   .requirement-number {
     font-size: 14px;
     min-width: 16px;
   }
-  
+
   .requirement-text {
     font-size: 14px;
   }
-  
+
   /* Address 响应式样式 */
   .address-card {
     padding: 20px !important;
   }
-  
+
   .address-section {
     gap: 24px;
   }
-  
+
   .address-form-section {
     gap: 20px;
   }
-  
+
   .form-grid {
     gap: 20px;
   }
-  
+
   .form-row {
     gap: 20px;
   }
-  
+
   .proof-of-residence-section {
     gap: 20px;
     padding-top: 20px;
   }
-  
+
   .proof-title {
     font-size: 20px;
   }
-  
+
   .proof-description {
     font-size: 14px;
   }
-  
+
   .upload-section {
     margin-top: 12px;
   }
@@ -3463,25 +3399,25 @@ const handleClickOutside = (event) => {
     min-width: 300px;
     max-height: 350px;
   }
-  
+
   .country-dropdown {
     min-width: 300px;
     max-height: 350px;
   }
-  
+
   .gender-dropdown {
     min-width: 200px;
   }
-  
+
   .dropdown-list {
     max-height: 300px;
   }
-  
+
   .dropdown-item {
     padding: 10px 12px;
     min-height: 44px;
   }
-  
+
   .nationality-name,
   .country-name,
   .gender-name {
@@ -3498,11 +3434,11 @@ const handleClickOutside = (event) => {
     min-height: 480px;
     padding: 30px 20px;
   }
-  
+
   .success-title {
     font-size: 18px;
   }
-  
+
   .access-button {
     width: 100%;
     max-width: 300px;
@@ -3526,4 +3462,4 @@ const handleClickOutside = (event) => {
   border-color: #00BFFF;
   background: rgba(0, 191, 255, 0.1);
 }
-</style> 
+</style>
