@@ -117,6 +117,43 @@ class Web3Service {
     }
   }
 
+  // 初始化Web3服务（不需要用户授权，用于公共数据查询）
+  async initializeForPublicData(provider = null) {
+    try {
+      console.log('🚀 开始初始化Web3服务（公共数据模式）...')
+      
+      if (provider) {
+        this.provider = provider
+        this.web3 = new Web3(provider)
+      } else if (window.ethereum) {
+        this.provider = window.ethereum
+        this.web3 = new Web3(window.ethereum)
+      } else {
+        throw new Error('No Web3 provider detected')
+      }
+
+      // 获取当前网络信息
+      await this.detectCurrentNetwork()
+      
+      // 检查网络是否支持
+      if (!this.isCurrentNetworkSupported()) {
+        console.log('⚠️ 当前网络不支持，尝试切换到BSC测试链...')
+        await this.switchToSupportedNetwork()
+      }
+
+      // 不获取账户，只初始化web3实例
+      this.accounts = []
+      this.currentAccount = null
+      this.isConnectedValue = false
+      
+      console.log('✅ Web3初始化成功（公共数据模式）')
+      return true
+    } catch (error) {
+      console.error('❌ Web3初始化失败（公共数据模式）:', error)
+      throw error
+    }
+  }
+
   // 检测当前网络
   async detectCurrentNetwork() {
     try {

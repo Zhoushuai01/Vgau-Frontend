@@ -184,7 +184,14 @@ export default {
     },
     errors: {
       kycRequired: '請先完成KYC認證，再繼續兌換',
-      exchangeFailed: '兌換失敗，請重試。'
+      exchangeFailed: '兌換交易失敗，請檢查網絡連接後重試。',
+      insufficientVgau: 'VGAU餘額不足，請檢查您的餘額。',
+      insufficientUsdt: 'USDT餘額不足，請檢查您的餘額。',
+      allowanceRequired: '請先授權代幣，然後重試。',
+      networkError: '網絡連接錯誤，請檢查網絡連接。',
+      contractPaused: '合約暫停服務，請稍後再試。',
+      userRejected: '用戶拒絕交易，請重試。',
+      insufficientGas: 'Gas費用不足，請增加Gas費用後重試。'
     }
   },
   

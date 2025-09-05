@@ -147,7 +147,7 @@
               <span class="card-title">{{ $t('dashboard.platformMarketPrice') }}</span>
             </div>
             <div class="card-value">
-              <span class="value-number">{{ accountData.currentGoldPrice }}</span>
+              <span class="value-number">{{ accountData.currentGoldPricePerGram }}</span>
               <span class="value-unit">USDT/g</span>
             </div>
           </div>
@@ -160,7 +160,7 @@
               <span class="card-title">{{ $t('dashboard.currentGoldRate') }}</span>
             </div>
             <div class="card-value">
-              <span class="value-number">{{ accountData.currentGoldPrice }}</span>
+              <span class="value-number">{{ accountData.currentGoldPricePerGram }}</span>
               <span class="value-unit">USDT/g</span>
             </div>
           </div>
@@ -297,6 +297,7 @@ const accountData = reactive({
   usdtBalance: '0.00',
   vgauTotalSupply: '0',
   currentGoldPrice: '0.00',
+  currentGoldPricePerGram: '0.00', // 每克黄金价格
   contractUsdtBalance: '0.00',
   contractVgauBalance: '0',
   kycThreshold: '0.00',
@@ -316,8 +317,8 @@ const vgauWithdrawAmount = ref('')
 const vgauAmount = ref('')
 const isExchanging = ref(false)
 const exchangeError = ref('')
-const exchangeRate = ref('3323.55') // 默认兑换率
-const exchangeDirection = ref('vgau-to-usdt') // 兑换方向：vgau-to-usdt 或 usdt-to-vgau
+const exchangeRate = ref('0.00') // 实时兑换率，初始为0等待加载
+const exchangeDirection = ref('usdt-to-vgau') // 兑换方向：vgau-to-usdt 或 usdt-to-vgau
 
 // 处理导航事件
 const handleAccountSettings = () => {
@@ -442,27 +443,49 @@ const handleDisconnectWallet = () => {
 // 加载合约数据
 const loadContractData = async () => {
   try {
-    if (!web3Service.isConnected()) {
-      console.log('Wallet not connected, skipping contract data load')
-      return
-    }
-
     isLoading.value = true
     console.log('🔄 Loading contract data...')
 
     // 初始化合约服务
     await contractService.initialize()
 
-    // 获取所有账户数据
-    const data = await contractService.getAllAccountData()
+    if (web3Service.isConnected()) {
+      // 钱包已连接，获取所有账户数据
+      console.log('🔗 Wallet connected, loading all account data...')
+      const data = await contractService.getAllAccountData()
+      
+      // 更新响应式数据
+      Object.assign(accountData, data)
+      
+      // 更新兑换率
+      await updateExchangeRate()
+      
+      console.log('✅ All account data loaded successfully:', data)
+    } else {
+      // 钱包未连接，只获取公共数据
+      console.log('🔓 Wallet not connected, loading public data only...')
+      const publicData = await contractService.getPublicData()
+      
+      // 更新公共数据
+      Object.assign(accountData, {
+        currentGoldPrice: publicData.currentGoldPrice,
+        contractUsdtBalance: publicData.contractUsdtBalance,
+        contractVgauBalance: publicData.contractVgauBalance,
+        kycThreshold: publicData.kycThreshold
+      })
+      
+      // 更新兑换率（钱包未连接时也要更新）
+      await updateExchangeRate()
+      
+      console.log('✅ Public data loaded successfully:', publicData)
+    }
     
-    // 更新响应式数据
-    Object.assign(accountData, data)
+    // 计算每克黄金价格（无论钱包是否连接都计算）
+    if (accountData.currentGoldPrice && parseFloat(accountData.currentGoldPrice) > 0) {
+      accountData.currentGoldPricePerGram = contractService.calculateGoldPricePerGram(accountData.currentGoldPrice)
+      console.log('✅ 计算每克金价:', accountData.currentGoldPricePerGram)
+    }
     
-    // 更新兑换率
-    await updateExchangeRate()
-    
-    console.log('✅ Contract data loaded successfully:', data)
   } catch (error) {
     console.error('❌ Failed to load contract data:', error)
   } finally {
@@ -540,7 +563,9 @@ const checkWalletConnectionOnRefresh = async () => {
       
       await loadContractData()
     } else {
-      console.log('ℹ️ 钱包未连接，等待用户手动连接')
+      console.log('ℹ️ 钱包未连接，加载公共数据...')
+      // 即使钱包未连接也要加载公共数据（黄金价格等）
+      await loadContractData()
     }
   } catch (error) {
     console.error('❌ 检查钱包连接状态失败:', error)
@@ -599,6 +624,7 @@ const handleWalletDisconnected = () => {
     usdtBalance: '0.00',
     vgauTotalSupply: '0',
     currentGoldPrice: '0.00',
+    currentGoldPricePerGram: '0.00',
     contractUsdtBalance: '0.00',
     contractVgauBalance: '0',
     kycThreshold: '0.00',
@@ -609,9 +635,9 @@ const handleWalletDisconnected = () => {
 // 定期刷新数据
 const startDataRefresh = () => {
   setInterval(async () => {
-    if (isWalletConnected.value && web3Service.isConnected()) {
-      await loadContractData()
-    }
+    // 无论钱包是否连接都刷新数据
+    // 钱包连接时刷新所有数据，未连接时只刷新公共数据
+    await loadContractData()
   }, 30000) // 每30秒刷新一次
 }
 
@@ -628,12 +654,18 @@ const updateExchangeRate = async () => {
       const usdtAmount = await contractService.getRequiredUSDTByVGAU(1, goldPrice)
       // 安全处理BigInt转换
       exchangeRate.value = safeBigIntToString(usdtAmount)
-      console.log('✅ 更新兑换率:', exchangeRate.value)
+      console.log('✅ 更新实时兑换率:', exchangeRate.value)
+      console.log('✅ 基于黄金价格:', goldPrice, 'USDT/oz')
+      console.log('✅ 每克金价:', accountData.currentGoldPricePerGram, 'USDT/g')
+    } else {
+      console.log('⚠️ 黄金价格无效，无法计算兑换率')
+      exchangeRate.value = '0.00'
     }
   } catch (error) {
     console.error('❌ 获取兑换率失败:', error)
     // 使用默认兑换率
     exchangeRate.value = '3323.55'
+    console.log('⚠️ 使用默认兑换率:', exchangeRate.value)
   }
 }
 
@@ -642,19 +674,37 @@ const calculatedOutput = computed(() => {
   if (!vgauAmount.value || parseFloat(vgauAmount.value) <= 0) return '0.00'
   
   const inputAmount = parseFloat(vgauAmount.value)
-  const currentRate = parseFloat(exchangeRate.value)
   
-  if (currentRate > 0) {
-    if (exchangeDirection.value === 'vgau-to-usdt') {
-      // VGAU 兑换 USDT
-      return (inputAmount * currentRate).toFixed(2)
-    } else {
-      // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
-      return (inputAmount * currentRate).toFixed(2)
+  // 检查钱包是否连接
+  if (!isWalletConnected.value) {
+    // 钱包未连接时，使用每克黄金价格进行计算
+    const goldPricePerGram = parseFloat(accountData.currentGoldPricePerGram)
+    if (goldPricePerGram > 0) {
+      if (exchangeDirection.value === 'vgau-to-usdt') {
+        // VGAU 兑换 USDT：1 VGAU = 1克黄金，所以直接乘以每克价格
+        return (inputAmount * goldPricePerGram).toFixed(2)
+      } else {
+        // USDT 兑换 VGAU：1 VGAU = 1克黄金，所以直接乘以每克价格
+        return (inputAmount * goldPricePerGram).toFixed(2)
+      }
     }
+    return '0.00'
+  } else {
+    // 钱包已连接时，使用实时汇率进行计算
+    const currentRate = parseFloat(exchangeRate.value)
+    
+    if (currentRate > 0) {
+      if (exchangeDirection.value === 'vgau-to-usdt') {
+        // VGAU 兑换 USDT
+        return (inputAmount * currentRate).toFixed(2)
+      } else {
+        // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
+        return (inputAmount * currentRate).toFixed(2)
+      }
+    }
+    
+    return '0.00'
   }
-  
-  return '0.00'
 })
 
 // 获取当前网络名称
@@ -949,10 +999,17 @@ const handleExchange = async () => {
       alert(`Exchange successful! You received ${calculatedOutput.value} USDT`)
       
     } else {
-      // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT）
+      // USDT 兑换 VGAU（输入USDT数量，计算能获得的VGAU数量）
       
-      // 计算需要的USDT数量
-      const requiredUsdt = parseFloat(calculatedOutput.value)
+      // 检查USDT兑换总额是否超过10万
+      const currentTotalUsdt = parseFloat(accountData.userTotalExchangeUsdtAmount)
+      const newTotalUsdt = currentTotalUsdt + inputAmount
+      
+      if (newTotalUsdt > 100000) {
+        // 超过10万USDT，需要KYC认证
+        exchangeError.value = $t('dashboard.errors.kycRequired')
+        return
+      }
       
       // 检查USDT授权
       const allowance = await contractService.getUSDTAllowance(
@@ -962,20 +1019,20 @@ const handleExchange = async () => {
       
       // 安全处理BigInt转换
       const allowanceStr = safeBigIntToString(allowance)
-      if (parseFloat(allowanceStr) < requiredUsdt) {
+      if (parseFloat(allowanceStr) < inputAmount) {
         // 需要授权
         await contractService.approveUSDT(
           contractService.vgauExchangeContract._address,
-          requiredUsdt.toString()
+          inputAmount.toString()
         )
       }
       
-      // 执行兑换（使用VGAU数量作为参数）
+      // 执行兑换（使用USDT数量作为参数）
       const result = await contractService.exchangeUsdtToExactVgau(inputAmount.toString())
       console.log('USDT to VGAU exchange successful:', result)
       
       // 显示成功消息
-      alert(`Exchange successful! You received ${vgauAmount.value} VGAU`)
+      alert(`Exchange successful! You received ${calculatedOutput.value} VGAU`)
     }
     
     // 清空输入
@@ -990,10 +1047,70 @@ const handleExchange = async () => {
     // 处理特定的错误信息
     let errorMessage = error.message || 'Exchange failed. Please try again.'
     
-    // 检查是否是KYC相关错误
-    if (errorMessage.includes('先完成KYC认证，再继续兑换') || errorMessage.includes('Internal JSON-RPC error')) {
+    // 检查是否是KYC相关错误（合约返回的KYC错误）
+    if (errorMessage.includes('先完成KYC认证，再继续兑换') || 
+        errorMessage.includes('KYC verification required') ||
+        errorMessage.includes('KYC required') ||
+        errorMessage.includes('kyc') ||
+        errorMessage.includes('authentication') ||
+        errorMessage.includes('verification') ||
+        errorMessage.includes('user must be bound') ||
+        errorMessage.includes('bound and KYC')) {
       errorMessage = $t('dashboard.errors.kycRequired')
-    } else {
+    } 
+    // 检查是否是余额不足错误
+    else if (errorMessage.includes('insufficient') || 
+             errorMessage.includes('balance') ||
+             errorMessage.includes('余额不足') ||
+             errorMessage.includes('Insufficient funds') ||
+             errorMessage.includes('insufficient balance')) {
+      if (exchangeDirection.value === 'vgau-to-usdt') {
+        errorMessage = $t('dashboard.errors.insufficientVgau')
+      } else {
+        errorMessage = $t('dashboard.errors.insufficientUsdt')
+      }
+    }
+    // 检查是否是授权错误
+    else if (errorMessage.includes('allowance') || 
+             errorMessage.includes('approve') ||
+             errorMessage.includes('授权') ||
+             errorMessage.includes('approval') ||
+             errorMessage.includes('insufficient allowance')) {
+      errorMessage = $t('dashboard.errors.allowanceRequired')
+    }
+    // 检查是否是网络错误
+    else if (errorMessage.includes('network') || 
+             errorMessage.includes('connection') ||
+             errorMessage.includes('网络') ||
+             errorMessage.includes('连接') ||
+             errorMessage.includes('timeout') ||
+             errorMessage.includes('fetch')) {
+      errorMessage = $t('dashboard.errors.networkError')
+    }
+    // 检查是否是合约暂停错误
+    else if (errorMessage.includes('paused') || 
+             errorMessage.includes('暂停') ||
+             errorMessage.includes('maintenance') ||
+             errorMessage.includes('contract paused')) {
+      errorMessage = $t('dashboard.errors.contractPaused')
+    }
+    // 检查是否是用户拒绝交易
+    else if (errorMessage.includes('user rejected') ||
+             errorMessage.includes('user denied') ||
+             errorMessage.includes('rejected') ||
+             errorMessage.includes('denied') ||
+             errorMessage.includes('cancelled') ||
+             errorMessage.includes('canceled')) {
+      errorMessage = $t('dashboard.errors.userRejected')
+    }
+    // 检查是否是Gas费用不足
+    else if (errorMessage.includes('gas') ||
+             errorMessage.includes('insufficient gas') ||
+             errorMessage.includes('out of gas')) {
+      errorMessage = $t('dashboard.errors.insufficientGas')
+    }
+    // 默认错误信息
+    else {
       errorMessage = $t('dashboard.errors.exchangeFailed')
     }
     

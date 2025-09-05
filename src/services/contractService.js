@@ -23,7 +23,36 @@ class ContractService {
       
       // 检查web3Service是否已连接
       if (!web3Service.isConnected()) {
-        throw new Error('Web3Service is not connected. Please connect wallet first.')
+        console.log('⚠️ Web3Service is not connected, initializing for public data only...')
+        
+        // 即使钱包未连接，也要初始化web3和合约实例来获取公共数据
+        if (!web3Service.web3) {
+          console.log('🔄 Web3Service web3 not available, initializing for public data...')
+          await web3Service.initializeForPublicData()
+        }
+        
+        this.web3 = web3Service.web3
+        this.currentAccount = null // 钱包未连接时没有当前账户
+        
+        // 初始化合约实例（用于公共数据查询）
+        this.vgauTokenContract = new this.web3.eth.Contract(
+          VGAUTokenABI.abi,
+          deployedAddresses['VGAUContracts#VGAUToken']
+        )
+        
+        this.vgauExchangeContract = new this.web3.eth.Contract(
+          VGAUExchangeABI.abi,
+          deployedAddresses['VGAUContracts#VGAUExchange']
+        )
+        
+        this.usdtContract = new this.web3.eth.Contract(
+          VGAUTokenABI.abi, // 假设USDT使用相同的ERC20 ABI
+          deployedAddresses['MockBEP20USDTModule#BEP20USDT']
+        )
+        
+        this.isInitialized = true
+        console.log('✅ Contract service initialized for public data only')
+        return true
       }
       
       this.web3 = web3Service.web3
@@ -239,6 +268,30 @@ class ContractService {
   async getCurrentGoldPrice(retries = 2) {
     // 直接调用 getLatestGoldPrice 方法
     return await this.getLatestGoldPrice(retries)
+  }
+
+  // 计算每克黄金价格（从盎司价格转换）
+  calculateGoldPricePerGram(pricePerOunce) {
+    try {
+      // 合约中的转换常量：1 盎司 = 31.1035 克
+      // OUNCE_TO_GRAM_NUMERATOR = 311035
+      // OUNCE_TO_GRAM_DENOMINATOR = 10000
+      const OUNCE_TO_GRAM_NUMERATOR = 311035
+      const OUNCE_TO_GRAM_DENOMINATOR = 10000
+      
+      const pricePerOunceNum = parseFloat(pricePerOunce)
+      if (pricePerOunceNum <= 0) {
+        return '0.00'
+      }
+      
+      // 计算每克价格：pricePerOunce * OUNCE_TO_GRAM_DENOMINATOR / OUNCE_TO_GRAM_NUMERATOR
+      const pricePerGram = (pricePerOunceNum * OUNCE_TO_GRAM_DENOMINATOR) / OUNCE_TO_GRAM_NUMERATOR
+      
+      return pricePerGram.toFixed(2)
+    } catch (error) {
+      console.error('❌ 计算每克金价失败:', error)
+      return '0.00'
+    }
   }
 
   // 获取合约USDT余额
@@ -512,6 +565,47 @@ class ContractService {
         const waitTime = attempt * 1000
         console.log(`⏳ 等待 ${waitTime}ms 后重试...`)
         await new Promise(resolve => setTimeout(resolve, waitTime))
+      }
+    }
+  }
+
+  // 获取公共数据（不需要钱包连接）
+  async getPublicData() {
+    try {
+      this.checkInitialized()
+      
+      const [
+        currentGoldPrice,
+        contractUsdtBalance,
+        contractVgauBalance,
+        kycThreshold
+      ] = await Promise.all([
+        this.getLatestGoldPrice(),
+        this.getContractUSDTBalance(),
+        this.getContractVGAUBalance(),
+        this.getKYCThreshold()
+      ])
+
+      console.log('🔍 获取到的公共数据:', {
+        currentGoldPrice: currentGoldPrice.price,
+        contractUsdtBalance,
+        contractVgauBalance,
+        kycThreshold
+      })
+
+      return {
+        currentGoldPrice: currentGoldPrice.price || '3339.35',
+        contractUsdtBalance: contractUsdtBalance,
+        contractVgauBalance: contractVgauBalance,
+        kycThreshold: kycThreshold
+      }
+    } catch (error) {
+      console.error('❌ Failed to get public data:', error)
+      return {
+        currentGoldPrice: '3339.35',
+        contractUsdtBalance: '0.00',
+        contractVgauBalance: '0',
+        kycThreshold: '0.00'
       }
     }
   }

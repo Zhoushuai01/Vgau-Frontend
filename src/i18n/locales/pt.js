@@ -184,7 +184,14 @@ export default {
     },
     errors: {
       kycRequired: 'Complete a verificação KYC antes de continuar com a troca',
-      exchangeFailed: 'Falha na troca. Tente novamente.'
+      exchangeFailed: 'Falha na transação de troca. Verifique sua conexão de rede e tente novamente.',
+      insufficientVgau: 'Saldo VGAU insuficiente. Verifique seu saldo.',
+      insufficientUsdt: 'Saldo USDT insuficiente. Verifique seu saldo.',
+      allowanceRequired: 'Aprove o token primeiro, depois tente novamente.',
+      networkError: 'Erro de conexão de rede. Verifique sua conexão de rede.',
+      contractPaused: 'O serviço de contrato está pausado. Tente novamente mais tarde.',
+      userRejected: 'Transação rejeitada pelo usuário. Tente novamente.',
+      insufficientGas: 'Taxa de gas insuficiente. Aumente a taxa de gas e tente novamente.'
     }
   },
   
