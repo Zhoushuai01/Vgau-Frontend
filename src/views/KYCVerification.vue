@@ -56,19 +56,6 @@
           </div>
         </div>
 
-        <!-- 联系信息 -->
-        <div class="contact-info">
-          <div class="contact-content">
-            <div class="contact-icon">
-              <img src="../assets/images/MARGIN_WRAPPER.png" alt="Contact Icon" class="icon-image">
-            </div>
-            <div class="contact-text">
-              <!-- 存在问题 -->
-              <p>{{ getValue('kycVerification.contact.tip') }}</p>
-              <p class="contact-link">{{ getValue('kycVerification.contact.link') }}</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- 右侧内容区域 -->
@@ -1880,54 +1867,6 @@ const handleClickOutside = (event) => {
   border-radius: 2px;
 }
 
-/* 左侧联系信息 */
-.contact-info {
-  margin-top: auto;
-  padding: 16px 16px 24px 16px;
-  transform: none;
-}
-
-.contact-content {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.contact-icon {
-  width: 24px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.icon-image {
-  width: 24px;
-  height: 26px;
-  object-fit: contain;
-}
-
-.contact-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.contact-info p {
-  font-family: 'Inter', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.43;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0;
-}
-
-.contact-info .contact-link {
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 400;
-}
 
 /* 右侧内容区域 */
 .right-content {
