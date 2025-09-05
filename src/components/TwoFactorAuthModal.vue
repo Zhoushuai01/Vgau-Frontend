@@ -218,6 +218,14 @@ const availableMethods = computed(() => {
 // 检查TOTP状态
 const checkTotpStatus = async () => {
   try {
+    // 检查用户是否已登录
+    const token = localStorage.getItem('authToken')
+    if (!token) {
+      console.log('⚠️ 用户未登录，跳过TOTP状态检查')
+      totpEnabled.value = false
+      return
+    }
+    
     console.log('🔍 检查TOTP状态...')
     const response = await authService.checkTotpStatus()
     if (response && response.success && response.data) {
