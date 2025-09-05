@@ -28,16 +28,20 @@ export default defineConfig(({ command, mode }) => {
           changeOrigin: true,
           secure: false,
           ws: true, // 支持WebSocket
+          rewrite: (path) => {
+            console.log('🔄 代理重写路径:', path);
+            return path;
+          },
           configure: (proxy, options) => {
             // 代理事件处理
             proxy.on('error', (err, req, res) => {
-              console.log('代理错误:', err);
+              console.error('❌ 代理错误:', err);
             });
             proxy.on('proxyReq', (proxyReq, req, res) => {
-              console.log('代理请求:', req.method, req.url);
+              console.log('📤 代理请求:', req.method, req.url, '->', proxyReq.path);
             });
             proxy.on('proxyRes', (proxyRes, req, res) => {
-              console.log('代理响应:', proxyRes.statusCode, req.url);
+              console.log('📥 代理响应:', proxyRes.statusCode, req.url);
             });
           }
         }

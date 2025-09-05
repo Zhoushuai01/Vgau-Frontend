@@ -7,7 +7,7 @@
       </div>
       
       <div class="navbar-buttons">
-        <button class="btn btn-supply-chain">{{ $t('home.supplyChain') }}</button>
+        <button class="btn btn-dapp" @click="goToDapp">Dapp</button>
         <button class="btn btn-login" @click="goToLogin">{{ $t('home.loginSignUp') }}</button>
         <div class="language-container" @mouseenter="handleLanguageContainerEnter" @mouseleave="handleLanguageContainerLeave">
           <button class="btn btn-language">{{ $t('common.language') }}</button>
@@ -174,13 +174,12 @@
              </ul>
            </div>
            
-           <div class="nav-column">
-             <h4 class="nav-title">{{ $t('home.supplyChain') }}</h4>
-             <ul class="nav-links">
-               <li><a href="#" class="nav-link">{{ $t('home.legalTerms') }}</a></li>
-               <li><a href="#" class="nav-link">{{ $t('home.reportReserve') }}</a></li>
-             </ul>
-           </div>
+                       <div class="nav-column">
+              <h4 class="nav-title">{{ $t('home.legalTerms') }}</h4>
+              <ul class="nav-links">
+                <li><a href="#" class="nav-link">{{ $t('home.reportReserve') }}</a></li>
+              </ul>
+            </div>
            
            <div class="nav-column">
              <h4 class="nav-title">{{ $t('home.whitepaper') }}</h4>
@@ -241,6 +240,11 @@ const goToLogin = () => {
 // 导航到Dashboard页面的方法
 const goToDashboard = () => {
   router.push('/dashboard')
+}
+
+// 导航到Dapp页面的方法
+const goToDapp = () => {
+  window.open('https://verigold.ai/dapp', '_blank')
 }
 
 // 处理语言容器进入事件
@@ -381,12 +385,12 @@ onMounted(() => {
   font-family: 'Inter', sans-serif;
 }
 
-.btn-supply-chain {
+.btn-dapp {
   background: #2A2A2A;
   color: #FFFFFF;
 }
 
-.btn-supply-chain:hover {
+.btn-dapp:hover {
   background: #3A3A3A;
   transform: translateY(-2px);
 }
