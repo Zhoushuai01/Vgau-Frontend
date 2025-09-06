@@ -8,10 +8,15 @@ export default defineConfig(({ command, mode }) => {
   // 判断是否为生产环境
   const isProduction = mode === 'production'
   
+  // 从环境变量获取配置
+  const apiTarget = env.VITE_API_TARGET || 'http://192.168.1.100:8080'
+  const appDomain = env.VITE_APP_DOMAIN || 'localhost:3000'
+  const isDebug = env.VITE_APP_DEBUG === 'true'
+  
   return {
     plugins: [vue()],
     
-    // 生产环境基础路径配置
+    // 应用基础路径配置
     base: '/',
     
     // 开发服务器配置
@@ -24,12 +29,14 @@ export default defineConfig(({ command, mode }) => {
       proxy: {
         // API代理配置 - 仅开发环境使用
         '/api': {
-          target: 'http://192.168.1.100:8080',
+          target: apiTarget,
           changeOrigin: true,
           secure: false,
           ws: true, // 支持WebSocket
           rewrite: (path) => {
-            console.log('🔄 代理重写路径:', path);
+            if (isDebug) {
+              console.log('🔄 代理重写路径:', path);
+            }
             return path;
           },
           configure: (proxy, options) => {
@@ -38,10 +45,14 @@ export default defineConfig(({ command, mode }) => {
               console.error('❌ 代理错误:', err);
             });
             proxy.on('proxyReq', (proxyReq, req, res) => {
-              console.log('📤 代理请求:', req.method, req.url, '->', proxyReq.path);
+              if (isDebug) {
+                console.log('📤 代理请求:', req.method, req.url, '->', proxyReq.path);
+              }
             });
             proxy.on('proxyRes', (proxyRes, req, res) => {
-              console.log('📥 代理响应:', proxyRes.statusCode, req.url);
+              if (isDebug) {
+                console.log('📥 代理响应:', proxyRes.statusCode, req.url);
+              }
             });
           }
         }
@@ -70,9 +81,9 @@ export default defineConfig(({ command, mode }) => {
     // 环境变量定义
     define: {
       __APP_ENV__: JSON.stringify(mode),
-      __API_BASE_URL__: isProduction 
-        ? JSON.stringify('https://verigold.ai/') 
-        : JSON.stringify('/')
+      __API_BASE_URL__: JSON.stringify(env.VITE_API_BASE_URL || '/'),
+      __APP_DOMAIN__: JSON.stringify(appDomain),
+      __DEBUG_MODE__: JSON.stringify(isDebug)
     }
   }
 })
