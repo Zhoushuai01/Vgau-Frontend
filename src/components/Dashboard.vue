@@ -1001,13 +1001,30 @@ const handleExchange = async () => {
     } else {
       // USDT 兑换 VGAU（输入VGAU数量，计算需要的USDT数量）
       
+      // 计算需要的USDT数量
+      const requiredUsdtAmount = parseFloat(calculatedOutput.value)
+      
+      console.log('🔍 USDT兑换VGAU参数:', {
+        inputVgauAmount: inputAmount,
+        requiredUsdtAmount: requiredUsdtAmount,
+        userUsdtBalance: accountData.usdtBalance,
+        userVgauBalance: accountData.vgauBalance,
+        contractVgauBalance: accountData.contractVgauBalance
+      })
+      
       // 检查USDT兑换总额是否超过10万
       const currentTotalUsdt = parseFloat(accountData.userTotalExchangeUsdtAmount)
-      const newTotalUsdt = currentTotalUsdt + inputAmount
+      const newTotalUsdt = currentTotalUsdt + requiredUsdtAmount
       
       if (newTotalUsdt > 100000) {
         // 超过10万USDT，需要KYC认证
         exchangeError.value = $t('dashboard.errors.kycRequired')
+        return
+      }
+      
+      // 检查用户USDT余额是否足够
+      if (parseFloat(accountData.usdtBalance) < requiredUsdtAmount) {
+        exchangeError.value = `USDT余额不足，需要: ${requiredUsdtAmount}, 当前: ${accountData.usdtBalance}`
         return
       }
       
@@ -1019,17 +1036,66 @@ const handleExchange = async () => {
       
       // 安全处理BigInt转换
       const allowanceStr = safeBigIntToString(allowance)
-      if (parseFloat(allowanceStr) < inputAmount) {
-        // 需要授权
-        await contractService.approveUSDT(
-          contractService.vgauExchangeContract._address,
-          inputAmount.toString()
-        )
+      console.log('🔍 USDT授权检查:', {
+        allowance: allowanceStr,
+        required: requiredUsdtAmount,
+        needsApproval: parseFloat(allowanceStr) < requiredUsdtAmount
+      })
+      
+      // 使用合约实时价格计算精确的USDT需求量
+      let contractRequiredUsdt = requiredUsdtAmount
+      try {
+        // 获取合约的实时价格数据
+        const contractPriceData = await contractService.vgauExchangeContract.methods.getLatestValidXAUPrice().call()
+        const contractPrice = BigIntUtils.formatBigIntToReadable(contractPriceData.price, 8, 2)
+        
+        // 使用合约实时价格重新计算USDT需求
+        contractRequiredUsdt = parseFloat(await contractService.getRequiredUSDTByVGAU(inputAmount, contractPrice))
+        
+        console.log('🔍 价格对比:', {
+          frontendPrice: accountData.currentGoldPrice,
+          contractPrice: contractPrice,
+          frontendCalculated: requiredUsdtAmount,
+          contractCalculated: contractRequiredUsdt
+        })
+      } catch (priceError) {
+        console.warn('⚠️ 无法获取合约实时价格，使用前端计算值:', priceError.message)
       }
       
-      // 执行兑换（使用USDT数量作为参数）
+      // 添加1%的小缓冲，避免因微小价格波动导致授权不足
+      const bufferAmount = Math.ceil(contractRequiredUsdt * 1.01) // 1%缓冲，向上取整
+      
+      console.log('🔍 授权判断:', {
+        currentAllowance: parseFloat(allowanceStr),
+        contractRequiredUsdt: contractRequiredUsdt,
+        bufferAmount: bufferAmount,
+        needsApproval: parseFloat(allowanceStr) < bufferAmount
+      })
+      
+      if (parseFloat(allowanceStr) < bufferAmount) {
+        // 需要授权（使用1%缓冲的USDT数量）
+        console.log('🔐 开始USDT授权:', bufferAmount, '(需要:', contractRequiredUsdt, '+ 1%缓冲)')
+        await contractService.approveUSDT(
+          contractService.vgauExchangeContract._address,
+          bufferAmount.toString()
+        )
+        console.log('✅ USDT授权完成')
+        
+        // 重新检查授权是否成功
+        const newAllowance = await contractService.getUSDTAllowance(
+          contractService.currentAccount,
+          contractService.vgauExchangeContract._address
+        )
+        const newAllowanceStr = safeBigIntToString(newAllowance)
+        console.log('🔍 授权后的新额度:', newAllowanceStr)
+      } else {
+        console.log('✅ 当前授权额度已足够，无需重新授权')
+      }
+      
+      // 执行兑换（参数是想要获得的VGAU数量，合约会计算并扣除相应的USDT）
+      console.log('🔄 开始执行USDT兑换VGAU:', inputAmount)
       const result = await contractService.exchangeUsdtToExactVgau(inputAmount.toString())
-      console.log('USDT to VGAU exchange successful:', result)
+      console.log('✅ USDT to VGAU exchange successful:', result)
       
       // 兑换成功，清空错误信息
       exchangeError.value = ''
@@ -1093,6 +1159,11 @@ const handleExchange = async () => {
              errorMessage.includes('maintenance') ||
              errorMessage.includes('contract paused')) {
       errorMessage = $t('dashboard.errors.contractPaused')
+    }
+    // 检查是否是Internal JSON-RPC error
+    else if (errorMessage.includes('Internal JSON-RPC error') || 
+             errorMessage.includes('internal json-rpc error')) {
+      errorMessage = '交易执行失败，可能原因：合约余额不足、网络拥堵或参数错误。请检查余额后重试。'
     }
     // 检查是否是用户拒绝交易
     else if (errorMessage.includes('user rejected') ||

@@ -410,8 +410,8 @@ class ContractService {
       this.checkInitialized()
 
       const allowance = await this.getUSDTAllowance(this.currentAccount, spender)
-      if (parseFloat(allowance) === parseFloat(amount)) {
-        console.log('✅ USDT授权额度已足够，无需重复授权')
+      if (parseFloat(allowance) >= parseFloat(amount)) {
+        console.log('✅ USDT授权额度已足够，无需重复授权', `(当前: ${allowance}, 需要: ${amount})`)
         return;
       } else if (parseFloat(allowance) > 0) {
         console.log('🔄 重置USDT授权额度为0')
@@ -445,21 +445,183 @@ class ContractService {
   async exchangeUsdtToExactVgau(vgauAmount) {
     try {
       this.checkInitialized()
+      
+      console.log('🔍 开始USDT兑换VGAU:', {
+        vgauAmount: vgauAmount.toString(),
+        currentAccount: this.currentAccount,
+        contractAddress: this.vgauExchangeContract.options.address
+      })
+      
+      // 检查合约是否暂停
+      const isPaused = await this.vgauExchangeContract.methods.isPaused().call()
+      if (isPaused) {
+        throw new Error('合约当前处于暂停状态，无法进行兑换')
+      }
+      
+      // 检查合约VGAU余额是否足够
+      const contractVgauBalance = await this.vgauExchangeContract.methods.getContractVGAUBalance().call()
+      const contractVgauBalanceStr = BigIntUtils.formatBigIntToInteger(contractVgauBalance)
+      console.log('🔍 合约VGAU余额:', contractVgauBalanceStr)
+      
+      if (parseFloat(contractVgauBalanceStr) < parseFloat(vgauAmount)) {
+        throw new Error(`合约VGAU余额不足，当前余额: ${contractVgauBalanceStr}, 需要: ${vgauAmount}`)
+      }
+      
+      // 获取用户USDT余额
+      const userUsdtBalance = await this.getUSDTBalance()
+      console.log('🔍 用户USDT余额:', userUsdtBalance)
+      
+      // 获取USDT授权额度
+      const allowance = await this.getUSDTAllowance(this.currentAccount, this.vgauExchangeContract.options.address)
+      console.log('🔍 USDT授权额度:', allowance)
+      
+      // 检查Chainlink价格数据是否可用
+      try {
+        const priceData = await this.vgauExchangeContract.methods.getLatestValidXAUPrice().call()
+        console.log('🔍 Chainlink价格数据:', priceData)
+        
+        // 检查价格数据是否过期（超过12分钟）
+        const currentTime = Math.floor(Date.now() / 1000)
+        const priceAge = currentTime - parseInt(priceData.updatedAt)
+        console.log('🔍 价格数据年龄:', priceAge, '秒', priceAge > 720 ? '(已过期)' : '(有效)')
+        
+        if (priceAge > 720) { // 12分钟 = 720秒
+          console.warn('⚠️ Chainlink价格数据已过期，可能导致交易失败')
+        }
+      } catch (priceError) {
+        console.warn('⚠️ 无法获取Chainlink价格数据:', priceError.message)
+        console.warn('这可能是交易失败的原因')
+      }
+      
+      // 检查用户的KYC状态和兑换历史
+      try {
+        const userTotalExchangeUsdt = await this.vgauExchangeContract.methods
+          .userTotalExchangeUsdtAmount(this.currentAccount)
+          .call()
+        console.log('🔍 用户历史兑换USDT总额:', BigIntUtils.formatBigIntToReadable(userTotalExchangeUsdt, 18, 2))
+        
+        // 计算这次兑换需要的USDT数量 - 使用实时价格
+        let requiredUsdt = '0'
+        try {
+          const priceData = await this.vgauExchangeContract.methods.getLatestValidXAUPrice().call()
+          const pricePerOunce = BigIntUtils.formatBigIntToReadable(priceData.price, 8, 2)
+          requiredUsdt = await this.getRequiredUSDTByVGAU(vgauAmount, pricePerOunce)
+          console.log('🔍 本次兑换预计需要USDT:', requiredUsdt, '(基于实时金价:', pricePerOunce, ')')
+        } catch (calcError) {
+          console.warn('⚠️ 无法计算精确USDT需求量:', calcError.message)
+          requiredUsdt = '70' // 使用保守估算
+        }
+        
+        const totalAfterExchange = parseFloat(BigIntUtils.formatBigIntToReadable(userTotalExchangeUsdt, 18, 2)) + parseFloat(requiredUsdt)
+        console.log('🔍 兑换后总额将为:', totalAfterExchange)
+        
+        if (totalAfterExchange > 100000) {
+          console.warn('⚠️ 兑换后将超过10万USDT限制，需要KYC认证')
+        }
+      } catch (kycError) {
+        console.warn('⚠️ 无法检查KYC状态:', kycError.message)
+      }
+      
+      // 检查USDT合约地址和实际余额
+      try {
+        console.log('🔍 USDT合约地址:', this.usdtContract.options.address)
+        const actualUsdtBalance = await this.usdtContract.methods.balanceOf(this.currentAccount).call()
+        console.log('🔍 用户实际USDT余额:', BigIntUtils.formatBigIntToReadable(actualUsdtBalance, 18, 2))
+        
+        const actualAllowance = await this.usdtContract.methods.allowance(
+          this.currentAccount, 
+          this.vgauExchangeContract.options.address
+        ).call()
+        console.log('🔍 实际USDT授权额度:', BigIntUtils.formatBigIntToReadable(actualAllowance, 18, 2))
+      } catch (usdtError) {
+        console.warn('⚠️ 无法检查USDT合约状态:', usdtError.message)
+      }
+      
       // VGAU代币精度为0，不需要toWei转换
-      const gasEstimate = await this.vgauExchangeContract.methods
-        .exchangeUsdtToExactVgau(vgauAmount.toString())
-        .estimateGas({ from: this.currentAccount })
+      console.log('🔍 测试合约调用是否会成功...')
+      
+      // 先用call方法测试，这不会消耗gas但可以检查合约逻辑
+      try {
+        await this.vgauExchangeContract.methods
+          .exchangeUsdtToExactVgau(vgauAmount.toString())
+          .call({ from: this.currentAccount })
+        console.log('✅ 合约调用测试成功')
+      } catch (callError) {
+        console.error('❌ 合约调用测试失败:', callError.message)
+        
+        // 尝试获取更详细的错误信息
+        if (callError.data) {
+          console.error('🔍 详细错误数据:', callError.data)
+        }
+        
+        // 尝试解析可能的revert原因
+        if (callError.message.includes('revert')) {
+          console.error('🔍 合约revert，可能的原因:')
+          console.error('1. Chainlink价格数据过期或无效')
+          console.error('2. 超过KYC限制（10万USDT）')
+          console.error('3. 合约内部其他验证失败')
+        }
+        
+        throw new Error(`合约调用失败: ${callError.message}`)
+      }
+      
+      console.log('🔍 开始gas估算...')
+      
+      let gasLimit
+      try {
+        const gasEstimate = await this.vgauExchangeContract.methods
+          .exchangeUsdtToExactVgau(vgauAmount.toString())
+          .estimateGas({ from: this.currentAccount })
+        
+        gasLimit = Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
+        console.log('🔍 Gas估算成功:', BigIntUtils.safeToString(gasEstimate), '-> 使用gas:', gasLimit)
+      } catch (gasError) {
+        // Gas估算失败，使用固定的gas限制
+        gasLimit = 500000 // 50万gas应该足够大多数交易
+        console.warn('⚠️ Gas估算失败，使用固定gas限制:', gasLimit)
+        console.warn('Gas估算错误:', gasError.message)
+      }
       
       const result = await this.vgauExchangeContract.methods
         .exchangeUsdtToExactVgau(vgauAmount.toString())
         .send({ 
           from: this.currentAccount,
-          gas: Math.floor(Number(BigIntUtils.safeToString(gasEstimate)) * 1.2)
+          gas: gasLimit
         })
       
+      console.log('✅ USDT兑换VGAU成功:', result)
       return result
     } catch (error) {
       console.error('❌ Failed to exchange USDT to exact VGAU:', error)
+      
+      // 提供更详细的错误信息
+      if (error.message.includes('Internal JSON-RPC error')) {
+        console.error('🔍 可能的原因:')
+        console.error('1. 合约VGAU余额不足')
+        console.error('2. 用户USDT余额不足')
+        console.error('3. USDT授权额度不足')
+        console.error('4. 合约处于暂停状态')
+        console.error('5. 网络拥堵导致gas估算失败')
+        
+        // 尝试重新获取合约状态
+        try {
+          const isPaused = await this.vgauExchangeContract.methods.isPaused().call()
+          const contractVgauBalance = await this.vgauExchangeContract.methods.getContractVGAUBalance().call()
+          const userUsdtBalance = await this.getUSDTBalance()
+          const allowance = await this.getUSDTAllowance(this.currentAccount, this.vgauExchangeContract.options.address)
+          
+          console.error('🔍 当前合约状态:', {
+            isPaused,
+            contractVgauBalance: BigIntUtils.formatBigIntToInteger(contractVgauBalance),
+            userUsdtBalance,
+            allowance,
+            requestedVgau: vgauAmount.toString()
+          })
+        } catch (statusError) {
+          console.error('🔍 无法获取合约状态:', statusError)
+        }
+      }
+      
       throw error
     }
   }
