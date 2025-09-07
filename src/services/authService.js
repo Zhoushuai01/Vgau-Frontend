@@ -284,9 +284,12 @@ class AuthService {
         // 从ApiResponse对象中获取数据
         const success = loginResponse.success;
         const message = loginResponse.message;
-        const data = loginResponse.getData();
+        const responseData = loginResponse.getData();
         
-        console.log('🔍 ApiResponse解析:', { success, message, data });
+        console.log('🔍 ApiResponse解析:', { success, message, responseData });
+        
+        // 获取真正的业务数据（在responseData.data中）
+        const data = responseData.data;
         
         // 检查data字段 - 修复：某些情况下data可能为null
         if (!data) {
@@ -339,6 +342,9 @@ class AuthService {
             remainingRequiredCount,
             verifiedMethods
         });
+        
+        // 打印完整的data对象以便调试
+        console.log('🔍 完整的data对象:', JSON.stringify(data, null, 2));
         
         // 情况1：API调用失败（密码错误等）
         if (success === false) {
@@ -421,10 +427,19 @@ class AuthService {
         if (success === true && needs2FA) {
             console.log('🔐 密码正确，需要2FA认证，可用方法:', availableMethods);
             console.log('🔐 详细状态:', { success, loginSuccess, requires2FA, message });
+            
+            // 如果后端没有返回availableMethods，提供默认的可用方法
+            let finalAvailableMethods = availableMethods;
+            if (!availableMethods || availableMethods.length === 0) {
+                console.log('⚠️ 后端没有返回availableMethods，使用默认值');
+                // 提供EMAIL和TOTP两种选择，让用户进行二选一认证
+                finalAvailableMethods = ['EMAIL_VERIFY_CODE', 'TOTP_CODE'];
+            }
+            
             console.log('🔐 返回2FA认证数据:', {
                 success: true,
                 requires2FA: true,
-                availableMethods: availableMethods || [],
+                availableMethods: finalAvailableMethods,
                 requiredMethodsCount: requiredMethodsCount || 1,
                 remainingRequiredCount: remainingRequiredCount || 1,
                 verifiedMethods: verifiedMethods || []
@@ -433,7 +448,7 @@ class AuthService {
             return {
                 success: true, // 密码验证通过
                 requires2FA: true,
-                availableMethods: availableMethods || [],
+                availableMethods: finalAvailableMethods,
                 requiredMethodsCount: requiredMethodsCount || 1,
                 remainingRequiredCount: remainingRequiredCount || 1,
                 verifiedMethods: verifiedMethods || []

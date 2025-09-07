@@ -295,7 +295,8 @@ const handleSignIn = async () => {
       // 强制设置所有必要的状态
       console.log('🔐 强制设置2FA模态框状态')
       twoFAVisible.value = true
-      twoFAAvailableMethods.value = methods.length > 0 ? methods : ['EMAIL_VERIFY_CODE']
+      // 不要重复设置availableMethods，保持第278行设置的值
+      // twoFAAvailableMethods.value = methods.length > 0 ? methods : ['EMAIL_VERIFY_CODE']
       twoFARequiredCount.value = result.requiredMethodsCount || 1
       twoFARemainingCount.value = result.remainingRequiredCount || 1
       twoFAVerifiedMethods.value = result.verifiedMethods || []
@@ -328,7 +329,8 @@ const handleSignIn = async () => {
         if (!document.querySelector('.modal-overlay')) {
           console.log('⚠️ 模态框未显示，强制显示')
           twoFAVisible.value = true
-          twoFAAvailableMethods.value = ['EMAIL_VERIFY_CODE']
+          // 保持之前设置的availableMethods，不要强制覆盖为只有EMAIL
+          // twoFAAvailableMethods.value = ['EMAIL_VERIFY_CODE']
           twoFARequiredCount.value = 1
           twoFARemainingCount.value = 1
           twoFAVerifiedMethods.value = []

@@ -221,8 +221,13 @@ const checkTotpStatus = async () => {
     // 检查用户是否已登录
     const token = localStorage.getItem('authToken')
     if (!token) {
-      console.log('⚠️ 用户未登录，跳过TOTP状态检查')
-      totpEnabled.value = false
+      console.log('⚠️ 用户未登录，在登录场景下根据可用方法判断TOTP状态')
+      // 在登录场景下，根据availableMethods判断TOTP是否可用
+      const hasTotpInAvailableMethods = props.availableMethods.some(method => 
+        typeof method === 'string' ? method.includes('TOTP') : method.method?.includes('TOTP')
+      )
+      totpEnabled.value = hasTotpInAvailableMethods
+      console.log('🔍 登录场景TOTP状态:', { totpEnabled: totpEnabled.value, availableMethods: props.availableMethods })
       return
     }
     
@@ -264,8 +269,15 @@ watch(() => props.visible, (newVisible) => {
     emailCodeSent.value = false
     loading.value = false
     
-    // 检查TOTP状态
-    checkTotpStatus()
+    // 根据登录状态选择合适的TOTP状态检查方法
+    const token = localStorage.getItem('authToken')
+    if (!token) {
+      // 登录场景：直接从可用方法推断TOTP状态
+      getTotpStatus()
+    } else {
+      // 已登录场景：检查服务端TOTP状态
+      checkTotpStatus()
+    }
   } else {
     forceShow.value = false
   }
@@ -338,25 +350,27 @@ const getButtonText = () => {
 
 // 是否允许的方式
 const allowEmail = computed(() => {
-  // 检查邮箱验证是否在可用方法中，且未被验证过
-  const hasEmailMethod = availableMethods.value.some(method => 
-    typeof method === 'string' ? method === 'EMAIL_VERIFY_CODE' : method.method === 'EMAIL_VERIFY_CODE'
-  )
+  // 检查邮箱验证是否在可用方法中，且未被验证过（支持多种格式）
+  const hasEmailMethod = availableMethods.value.some(method => {
+    const methodStr = typeof method === 'string' ? method : method.method
+    return methodStr && (methodStr === 'EMAIL_VERIFY_CODE' || methodStr.includes('EMAIL'))
+  })
   const isEmailVerified = props.verifiedMethods.includes('EMAIL_VERIFY_CODE')
   
-  console.log('📧 邮箱验证状态:', { hasEmailMethod, isEmailVerified, verifiedMethods: props.verifiedMethods })
+  console.log('📧 邮箱验证状态:', { hasEmailMethod, isEmailVerified, verifiedMethods: props.verifiedMethods, availableMethods: availableMethods.value })
   
   return hasEmailMethod && !isEmailVerified
 })
 
 const allowTotp = computed(() => {
-  // 检查TOTP验证是否在可用方法中，且未被验证过
-  const hasTotpMethod = availableMethods.value.some(method => 
-    typeof method === 'string' ? method === 'TOTP_CODE' : method.method === 'TOTP_CODE'
-  )
+  // 检查TOTP验证是否在可用方法中，且未被验证过（支持多种格式）
+  const hasTotpMethod = availableMethods.value.some(method => {
+    const methodStr = typeof method === 'string' ? method : method.method
+    return methodStr && (methodStr === 'TOTP_CODE' || methodStr.includes('TOTP'))
+  })
   const isTotpVerified = props.verifiedMethods.includes('TOTP_CODE')
   
-  console.log('🔐 TOTP验证状态:', { hasTotpMethod, isTotpVerified, verifiedMethods: props.verifiedMethods })
+  console.log('🔐 TOTP验证状态:', { hasTotpMethod, isTotpVerified, verifiedMethods: props.verifiedMethods, availableMethods: availableMethods.value })
   
   return hasTotpMethod && !isTotpVerified
 })
@@ -398,10 +412,11 @@ const getTotpStatus = () => {
   try {
     console.log('🔍 从可用方法推断TOTP状态...')
     
-    // 根据可用方法列表判断TOTP是否可用
-    const hasTotpMethod = props.availableMethods.some(method => 
-      typeof method === 'string' ? method === 'TOTP_CODE' : method.method === 'TOTP_CODE'
-    )
+    // 根据可用方法列表判断TOTP是否可用（支持多种格式）
+    const hasTotpMethod = props.availableMethods.some(method => {
+      const methodStr = typeof method === 'string' ? method : method.method
+      return methodStr && (methodStr === 'TOTP_CODE' || methodStr.includes('TOTP'))
+    })
     totpEnabled.value = hasTotpMethod
     
     console.log('✅ TOTP状态推断完成:', { 
@@ -420,8 +435,15 @@ const initializeAvailableMethods = () => {
   // 无论是否强制使用指定方法，都使用props中的方法
   availableMethods.value = [...props.availableMethods]
   
-  // 获取TOTP状态（用于显示状态信息）
-  getTotpStatus()
+  // 判断TOTP状态：如果用户未登录（登录场景），使用可用方法推断；否则检查服务端状态
+  const token = localStorage.getItem('authToken')
+  if (!token) {
+    // 登录场景：直接从可用方法推断TOTP状态
+    getTotpStatus()
+  } else {
+    // 已登录场景：检查服务端TOTP状态
+    checkTotpStatus()
+  }
   
   console.log('📋 实际可用方法:', availableMethods.value)
   console.log('📋 当前步骤:', currentStep.value)
