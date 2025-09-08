@@ -244,7 +244,7 @@ const goToDashboard = () => {
 
 // 导航到Dapp页面的方法
 const goToDapp = () => {
-  window.open('https://verigold.ai/dapp', '_blank')
+  window.open('https://dapp.verigold.ai/', '_blank')
 }
 
 // 处理语言容器进入事件
