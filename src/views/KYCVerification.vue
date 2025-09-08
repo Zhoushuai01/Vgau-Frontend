@@ -1685,7 +1685,11 @@ const handleBusinessLicenseFileUpload = async (event) => {
       try {
         const res = await api.upload('/api/kyc/files/direct-upload', formData)
         const returned = res?.data || {}
-        const tempId = returned.tempFileId || returned.fileId
+        // 兼容顶层与 data 嵌套、多种字段名
+        const nested = returned?.data || {}
+        const tempId =
+          returned.tempFileId || returned.fileId || returned.id || returned.temp_file_id || returned.file_id ||
+          nested.tempFileId || nested.fileId || nested.id || nested.temp_file_id || nested.file_id
         businessLicenseFiles.value.push({
           file,
           fileId: tempId,

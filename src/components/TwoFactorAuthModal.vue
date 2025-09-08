@@ -27,15 +27,15 @@
                   <path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
-              <h2 class="modal-title">{{ getTitle() }}</h2>
+              <h2 class="modal-title">{{ computedTitle }}</h2>
               
               <!-- 2FA进度信息 -->
               <div class="progress-info">
                 <span class="progress-text">
-                  需要验证 {{ props.requiredCount }} 种方式，剩余 {{ props.remainingCount }} 种
+                  {{ $t('twofa.progress', { required: props.requiredCount, remaining: props.remainingCount }) }}
                 </span>
                 <div v-if="props.verifiedMethods.length > 0" class="verified-methods">
-                  已完成: {{ getVerifiedMethodsText() }}
+                  {{ $t('twofa.status.completed') }}: {{ getVerifiedMethodsText() }}
                 </div>
               </div>
             </div>
@@ -57,8 +57,8 @@
                     </svg>
                   </div>
                   <div class="option-content">
-                    <span class="option-title">2FA - Email Verification</span>
-                    <span v-if="props.verifiedMethods.includes('EMAIL_VERIFY_CODE')" class="option-status verified">✓ 已验证</span>
+                    <span class="option-title">{{ $t('twofa.option.email') }}</span>
+                    <span v-if="props.verifiedMethods.includes('EMAIL_VERIFY_CODE')" class="option-status verified">{{ $t('twofa.status.verified') }}</span>
                   </div>
                 </button>
                 
@@ -74,10 +74,10 @@
                     </svg>
                   </div>
                   <div class="option-content">
-                    <span class="option-title">2FA - TOTP Verification</span>
-                    <span v-if="props.verifiedMethods.includes('TOTP_CODE')" class="option-status verified">✓ 已验证</span>
-                    <span v-else-if="totpEnabled" class="option-status enabled">✓ TOTP已启用</span>
-                    <span v-else class="option-status disabled">⚠ TOTP未启用</span>
+                    <span class="option-title">{{ $t('twofa.option.totp') }}</span>
+                    <span v-if="props.verifiedMethods.includes('TOTP_CODE')" class="option-status verified">{{ $t('twofa.status.verified') }}</span>
+                    <span v-else-if="totpEnabled" class="option-status enabled">{{ $t('twofa.status.totpEnabled') }}</span>
+                    <span v-else class="option-status disabled">{{ $t('twofa.status.totpDisabled') }}</span>
                   </div>
                 </button>
                 
@@ -95,24 +95,29 @@
             <div v-if="currentStep === 'email'" class="step-content">
               <div class="verification-form">
                 <div class="form-group">
-                  <label class="form-label">Email Verification Code</label>
+                  <label class="form-label">{{ $t('twofa.email.label') }}</label>
                   <div class="input-group">
                     <input 
                       v-model="emailCode"
                       type="text"
-                      placeholder="Please enter the email verification code"
+                      :placeholder="$t('twofa.email.placeholder')"
                       class="form-input"
                       maxlength="6"
                     />
                     <button @click="sendEmailCode" class="send-code-btn" :disabled="emailCodeSent" :class="{ 'sent': emailCodeSent }">
                       <span v-if="loading && !emailCodeSent" class="loading-spinner"></span>
-                      {{ emailCodeSent ? '✓ Sent' : 'Get email verification' }}
+                      <template v-if="emailCodeSent">
+                        {{ countdownSeconds > 0 ? $t('twofa.email.countdown', { s: countdownSeconds }) : $t('twofa.email.get') }}
+                      </template>
+                      <template v-else>
+                        {{ $t('twofa.email.get') }}
+                      </template>
                     </button>
                   </div>
                 </div>
                 
                 <div class="support-link">
-                  <a href="#" @click.prevent="contactSupport">Can't verify? Contact Support</a>
+                  <a href="#" @click.prevent="contactSupport">{{ $t('twofa.support.cantVerify') }}</a>
                 </div>
               </div>
             </div>
@@ -121,24 +126,20 @@
             <div v-if="currentStep === 'totp'" class="step-content">
               <div class="verification-form">
                 <div class="form-group">
-                  <label class="form-label">Google Authenticator Code</label>
+                  <label class="form-label">{{ $t('twofa.totp.label') }}</label>
                   <div class="input-group">
                     <input 
                       v-model="totpCode"
                       type="text"
-                      placeholder="Please enter your TOTP code"
+                      :placeholder="$t('twofa.totp.placeholder')"
                       class="form-input"
                       maxlength="6"
                     />
-                    <button @click="verifyTOTPCode" class="action-btn">
-                      <span v-if="loading" class="loading-spinner"></span>
-                      Verify
-                    </button>
                   </div>
                 </div>
                 
                 <div class="support-link">
-                  <a href="#" @click.prevent="contactSupport">Can't verify? Contact Support</a>
+                  <a href="#" @click.prevent="contactSupport">{{ $t('twofa.support.cantVerify') }}</a>
                 </div>
               </div>
             </div>
@@ -148,7 +149,7 @@
               
               <button v-if="currentStep === 'email' || currentStep === 'totp'" @click="handleDone" class="action-btn">
                 <span v-if="loading" class="loading-spinner"></span>
-                Confirm
+                {{ $t('twofa.btn.confirm') }}
               </button>
               
             </div>
@@ -161,6 +162,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import authService from '../services/authService'
 
 const props = defineProps({
@@ -195,6 +197,22 @@ const props = defineProps({
   },
 
 })
+const { t: $t } = useI18n()
+
+// 标题多语言
+const computedTitle = computed(() => {
+  switch (currentStep.value) {
+    case 'select':
+      return $t('twofa.title.select')
+    case 'email':
+      return $t('twofa.title.email')
+    case 'totp':
+      return $t('twofa.title.totp')
+    default:
+      return $t('twofa.title.default')
+  }
+})
+
 
 
 
@@ -205,6 +223,8 @@ const currentStep = ref('select') // select, email, totp
 const emailCode = ref('')
 const totpCode = ref('')
 const emailCodeSent = ref(false)
+const countdownSeconds = ref(0)
+let countdownTimer = null
 const loading = ref(false)
 const totpEnabled = ref(false) // TOTP是否已启用
 const forceShow = ref(false) // 强制显示标志
@@ -482,8 +502,18 @@ const sendEmailCode = async () => {
     emailCodeSent.value = true
     console.log('✅ 验证码已发送到邮箱')
     
-    // 显示成功提示
-    alert('验证码已发送到您的邮箱，请查收')
+    // 启动300秒倒计时
+    countdownSeconds.value = 300
+    if (countdownTimer) clearInterval(countdownTimer)
+    countdownTimer = setInterval(() => {
+      if (countdownSeconds.value > 0) {
+        countdownSeconds.value -= 1
+      } else {
+        clearInterval(countdownTimer)
+        countdownTimer = null
+        emailCodeSent.value = false
+      }
+    }, 1000)
   } catch (error) {
     console.error('❌ 发送验证码失败:', error)
     
@@ -663,6 +693,11 @@ const resetModal = () => {
   emailCode.value = ''
   totpCode.value = ''
   emailCodeSent.value = false
+  countdownSeconds.value = 0
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
   loading.value = false
 }
 
@@ -683,6 +718,14 @@ watch(
       
       // 始终显示选择界面，让用户手动选择验证方式
       console.log('🔐 显示验证方式选择界面')
+    } else {
+      // 模态关闭时清理倒计时
+      if (countdownTimer) {
+        clearInterval(countdownTimer)
+        countdownTimer = null
+      }
+      countdownSeconds.value = 0
+      emailCodeSent.value = false
     }
   },
   { immediate: false }

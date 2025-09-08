@@ -377,6 +377,45 @@ export default {
   }
   ,
 
+  // 兩步驗證模態框
+  twofa: {
+    title: {
+      select: '選擇驗證方式',
+      email: '郵箱驗證',
+      totp: '2FA - TOTP 驗證',
+      default: '驗證'
+    },
+    option: {
+      email: '郵箱驗證',
+      totp: '2FA - TOTP 驗證'
+    },
+    status: {
+      verified: '✓ 已驗證',
+      totpEnabled: '✓ TOTP 已啟用',
+      totpDisabled: '⚠ TOTP 未啟用',
+      completed: '已完成'
+    },
+    email: {
+      label: '郵箱驗證碼',
+      placeholder: '請輸入郵箱驗證碼',
+      get: '獲取郵箱驗證碼',
+      sent: '✓ 已發送',
+      countdown: '{s} 秒後可再次發送'
+    },
+    totp: {
+      label: 'TOTP 驗證碼',
+      placeholder: '請輸入 TOTP 驗證碼'
+    },
+    support: {
+      cantVerify: '無法驗證？聯絡客服'
+    },
+    progress: '需要驗證 {required} 種方式，剩餘 {remaining} 種',
+    btn: {
+      verify: '驗證',
+      confirm: '確認'
+    }
+  },
+
   // KYC 驗證頁面
   kycVerification: {
     navTitle: 'KYC 證明',

@@ -490,4 +490,44 @@ export default {
       filesExpired: 'Os arquivos expiraram. Reenvie todos os arquivos e tente novamente'
     }
   }
+  ,
+
+  // Two-factor modal
+  twofa: {
+    title: {
+      select: 'Escolha um método de verificação',
+      email: 'Verificação por e-mail',
+      totp: '2FA - Verificação TOTP',
+      default: 'Verificação'
+    },
+    option: {
+      email: 'Verificação por e-mail',
+      totp: '2FA - Verificação TOTP'
+    },
+    status: {
+      verified: '✓ Verificado',
+      totpEnabled: '✓ TOTP habilitado',
+      totpDisabled: '⚠ TOTP não habilitado',
+      completed: 'Concluído'
+    },
+    email: {
+      label: 'Código de verificação por e-mail',
+      placeholder: 'Insira o código de verificação por e-mail',
+      get: 'Obter verificação por e-mail',
+      sent: '✓ Enviado',
+      countdown: 'Reenviar em {s}s'
+    },
+    totp: {
+      label: 'Código TOTP',
+      placeholder: 'Insira seu código TOTP'
+    },
+    support: {
+      cantVerify: 'Não consegue verificar? Contate o suporte'
+    },
+    progress: 'Precisa verificar {required} método(s), restando {remaining}',
+    btn: {
+      verify: 'Verificar',
+      confirm: 'Confirmar'
+    }
+  }
 } 

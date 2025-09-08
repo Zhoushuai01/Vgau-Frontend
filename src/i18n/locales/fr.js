@@ -1,4 +1,4 @@
-export default {
+ export default {
   // Common
   common: {
     loading: 'Chargement...',
@@ -488,6 +488,46 @@ export default {
       addressProofRequired: 'Veuillez téléverser un justificatif de domicile',
       submitFailed: 'Échec de l\'envoi. Veuillez réessayer',
       filesExpired: 'Les fichiers ont expiré. Veuillez les retéléverser puis soumettre à nouveau'
+    }
+  }
+  ,
+
+  // Two-factor modal
+  twofa: {
+    title: {
+      select: 'Choisir une méthode de vérification',
+      email: 'Vérification par e-mail',
+      totp: '2FA - Vérification TOTP',
+      default: 'Vérification'
+    },
+    option: {
+      email: 'Vérification par e-mail',
+      totp: '2FA - Vérification TOTP'
+    },
+    status: {
+      verified: '✓ Vérifié',
+      totpEnabled: '✓ TOTP activé',
+      totpDisabled: '⚠ TOTP non activé',
+      completed: 'Terminé'
+    },
+    email: {
+      label: 'Code de vérification e-mail',
+      placeholder: "Veuillez entrer le code de vérification e-mail",
+      get: 'Obtenir la vérification e-mail',
+      sent: '✓ Envoyé',
+      countdown: 'Renvoyer dans {s}s'
+    },
+    totp: {
+      label: 'Code TOTP',
+      placeholder: 'Veuillez entrer votre code TOTP'
+    },
+    support: {
+      cantVerify: 'Impossible de vérifier ? Contacter le support'
+    },
+    progress: 'Besoin de vérifier {required} méthode(s), reste {remaining}',
+    btn: {
+      verify: 'Vérifier',
+      confirm: 'Confirmer'
     }
   }
 } 

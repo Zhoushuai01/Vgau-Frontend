@@ -490,4 +490,44 @@ export default {
       filesExpired: 'انتهت صلاحية الملفات. يرجى إعادة الرفع ثم الإرسال'
     }
   }
+  ,
+
+  // Two-factor modal (Arabic)
+  twofa: {
+    title: {
+      select: 'اختر طريقة التحقق',
+      email: 'التحقق عبر البريد الإلكتروني',
+      totp: 'المصادقة الثنائية - التحقق TOTP',
+      default: 'تحقق'
+    },
+    option: {
+      email: 'التحقق عبر البريد الإلكتروني',
+      totp: 'المصادقة الثنائية - التحقق TOTP'
+    },
+    status: {
+      verified: '✓ تم التحقق',
+      totpEnabled: '✓ TOTP مفعّل',
+      totpDisabled: '⚠ TOTP غير مفعّل',
+      completed: 'مكتمل'
+    },
+    email: {
+      label: 'رمز التحقق عبر البريد الإلكتروني',
+      placeholder: 'يرجى إدخال رمز التحقق عبر البريد الإلكتروني',
+      get: 'الحصول على رمز التحقق عبر البريد الإلكتروني',
+      sent: '✓ تم الإرسال',
+      countdown: 'إعادة الإرسال خلال {s}ث'
+    },
+    totp: {
+      label: 'رمز TOTP',
+      placeholder: 'يرجى إدخال رمز TOTP'
+    },
+    support: {
+      cantVerify: 'لا يمكنك التحقق؟ اتصل بالدعم'
+    },
+    progress: 'مطلوب التحقق من {required} طريقة/طرق، متبقّي {remaining}',
+    btn: {
+      verify: 'تحقق',
+      confirm: 'تأكيد'
+    }
+  }
 } 
