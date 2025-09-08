@@ -209,6 +209,27 @@
                 </div>
               </div>
             </div>
+            <h2 class="section-title personal-info-title">{{ getValue('kycVerification.businessLicense.title') }}</h2>
+            <div class="upload-section">
+              <div class="upload-area" :class="{ 'upload-disabled': businessLicenseFiles.length >= 3 }" @click="businessLicenseFiles.length < 3 ? triggerBusinessLicenseUpload() : null">
+                <div class="upload-icon">
+                  <img src="../assets/images/upload.png" alt="Upload" class="upload-image">
+                </div>
+                <span class="upload-text">{{ businessLicenseFiles.length >= 3 ? getValue('kycVerification.upload.maxFiles') : getValue('kycVerification.upload.uploadBusinessLicense') }}</span>
+              </div>
+              <div class="uploaded-attachments">
+                <span class="uploaded-text">{{ getValue('kycVerification.upload.uploadedAttachments') }} ({{ businessLicenseFiles.length }}/3)</span>
+              </div>
+              <input type="file" ref="businessLicenseFileInput" @change="handleBusinessLicenseFileUpload" accept="image/*,.pdf" multiple style="display: none;" />
+            </div>
+            <div class="uploaded-files" v-if="businessLicenseFiles.length > 0">
+              <div class="file-list">
+                <div v-for="(file, index) in businessLicenseFiles" :key="index" class="file-item">
+                  <span class="file-name">{{ file.name }}</span>
+                  <button class="remove-file" @click="removeBusinessLicenseFile(index)">×</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -584,9 +605,12 @@ const selectedIdType = ref('passport')
 const documentFiles = ref([])
 const handheldFiles = ref([])
 const addressFiles = ref([])
+const businessLicenseFiles = ref([])
+const businessLicenseFileIds = ref([])
 const documentFileInput = ref(null)
 const handheldFileInput = ref(null)
 const addressFileInput = ref(null)
+const businessLicenseFileInput = ref(null)
 const userName = ref('')
 const showSubmitModal = ref(false)
 const isLoading = ref(false)
@@ -732,7 +756,14 @@ const handleSubmit = async () => {
     console.log('📋 地址证明文件:', addressFiles.value)
 
     // 构建申请数据
-    const applicationData = kycService.buildApplicationData(formData.value, addressData.value, documentFiles.value, handheldFiles.value, addressFiles.value)
+    const applicationData = kycService.buildApplicationData(
+      formData.value,
+      addressData.value,
+      documentFiles.value,
+      handheldFiles.value,
+      addressFiles.value,
+      businessLicenseFileIds.value
+    )
     console.log('📤 构建的申请数据:', applicationData)
 
     // 提交申请
@@ -1415,6 +1446,13 @@ const triggerAddressUpload = () => {
   }
 }
 
+// 触发营业执照文件上传
+const triggerBusinessLicenseUpload = () => {
+  if (businessLicenseFileInput.value) {
+    businessLicenseFileInput.value.click()
+  }
+}
+
 // 处理证件文件上传
 const handleDocumentFileUpload = async (event) => {
   try {
@@ -1615,6 +1653,68 @@ const handleAddressFileUpload = async (event) => {
   } finally {
     isLoading.value = false
     event.target.value = '' // 清空input
+  }
+}
+
+// 处理营业执照文件上传（前端限制最多3张）
+const handleBusinessLicenseFileUpload = async (event) => {
+  try {
+    const files = Array.from(event.target.files)
+    if (businessLicenseFiles.value.length + files.length > 3) {
+      errorMessage.value = getValue('kycVerification.upload.maxFiles')
+      event.target.value = ''
+      return
+    }
+
+    isLoading.value = true
+    errorMessage.value = ''
+
+    // 动态引入上传API
+    const { api } = await import('../utils/ApiClient')
+
+    for (const file of files) {
+      if (file.size > 50 * 1024 * 1024) {
+        errorMessage.value = '文件大小不能超过50MB'
+        continue
+      }
+
+      const formData = new FormData()
+      formData.append('file', file)
+      // 如后端需要类别，可追加：formData.append('category', 'BUSINESS_LICENSE')
+
+      try {
+        const res = await api.upload('/api/kyc/files/direct-upload', formData)
+        const returned = res?.data || {}
+        const tempId = returned.tempFileId || returned.fileId
+        businessLicenseFiles.value.push({
+          file,
+          fileId: tempId,
+          type: 'BUSINESS_LICENSE',
+          name: file.name,
+          size: file.size
+        })
+        if (tempId) {
+          businessLicenseFileIds.value.push(tempId)
+        }
+      } catch (e) {
+        console.error('❌ 营业执照上传失败:', e)
+        errorMessage.value = e.message || '文件上传失败，请重试'
+      }
+    }
+  } catch (error) {
+    console.error('❌ 营业执照文件处理异常:', error)
+    errorMessage.value = '文件上传失败，请重试'
+  } finally {
+    isLoading.value = false
+    event.target.value = ''
+  }
+}
+
+// 移除营业执照文件
+const removeBusinessLicenseFile = (index) => {
+  businessLicenseFiles.value.splice(index, 1)
+  if (businessLicenseFileIds.value.length > index) {
+    businessLicenseFileIds.value.splice(index, 1)
   }
 }
 

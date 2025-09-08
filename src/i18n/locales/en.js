@@ -381,7 +381,7 @@ export default {
     userName: 'User name',
     steps: {
       declaration: 'KYC Declaration',
-      nameChat: 'Personal Information',
+      nameChat: 'Personal Data',
       identityProof: 'Identity Proof',
       address: 'Address'
     },
@@ -446,7 +446,9 @@ export default {
       uploadedAttachments: 'Uploaded Attachments',
       uploaded: 'Uploaded',
       uploadIdPhoto: 'Upload ID photo',
-      handheldTitle: 'Handheld ID photo'
+      handheldTitle: 'Handheld ID photo',
+      uploadBusinessLicense: 'Upload business license',
+      businessLicenseTitle: 'Business license'
     },
     address: {
       country: 'Country',
@@ -459,6 +461,9 @@ export default {
     proof: {
       title: 'Proof of Residence',
       desc: 'Acceptable proof of residence includes utility bills, government correspondence, tax statements, and bank statements (with bank information not exceeding 90 days).'
+    },
+    businessLicense: {
+      title: 'Business License'
     },
     actions: {
       readAndAgree: 'Read and agreed',

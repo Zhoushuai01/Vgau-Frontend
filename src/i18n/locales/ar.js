@@ -383,7 +383,7 @@ export default {
     userName: 'اسم المستخدم',
     steps: {
       declaration: 'تصريح KYC',
-      nameChat: 'المعلومات الشخصية',
+      nameChat: 'البيانات الشخصية',
       identityProof: 'إثبات الهوية',
       address: 'العنوان'
     },
@@ -448,7 +448,9 @@ export default {
       uploadedAttachments: 'المرفقات المرفوعة',
       uploaded: 'تم الرفع',
       uploadIdPhoto: 'رفع صورة الهوية',
-      handheldTitle: 'صورة هوية باليد'
+      handheldTitle: 'صورة هوية باليد',
+      uploadBusinessLicense: 'رفع الرخصة التجارية',
+      businessLicenseTitle: 'الرخصة التجارية'
     },
     address: {
       country: 'الدولة',
@@ -461,6 +463,9 @@ export default {
     proof: {
       title: 'إثبات السكن',
       desc: 'تشمل إثباتات السكن المقبولة فواتير الخدمات، المراسلات الحكومية، الإقرارات الضريبية، وكشوفات الحساب البنكي (بمعلومات بنكية لا تتجاوز 90 يومًا).'
+    },
+    businessLicense: {
+      title: 'الرخصة التجارية'
     },
     actions: {
       readAndAgree: 'تمت القراءة والموافقة',

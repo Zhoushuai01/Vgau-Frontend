@@ -383,7 +383,7 @@ export default {
     userName: 'Nom d\'utilisateur',
     steps: {
       declaration: 'Déclaration KYC',
-      nameChat: 'Informations personnelles',
+      nameChat: 'Données personnelles',
       identityProof: 'Preuve d\'Identité',
       address: 'Adresse'
     },
@@ -448,7 +448,9 @@ export default {
       uploadedAttachments: 'Pièces jointes téléversées',
       uploaded: 'Téléversé',
       uploadIdPhoto: 'Téléverser une photo d\'identité',
-      handheldTitle: 'Photo d\'identité à la main'
+      handheldTitle: 'Photo d\'identité à la main',
+      uploadBusinessLicense: 'Téléverser la licence commerciale',
+      businessLicenseTitle: 'Licence commerciale'
     },
     address: {
       country: 'Pays',
@@ -461,6 +463,9 @@ export default {
     proof: {
       title: 'Justificatif de domicile',
       desc: 'Les justificatifs de domicile acceptés incluent les factures de services publics, la correspondance gouvernementale, les déclarations fiscales et les relevés bancaires (avec des informations bancaires datant de moins de 90 jours).'
+    },
+    businessLicense: {
+      title: 'Licence commerciale'
     },
     actions: {
       readAndAgree: 'Lu et approuvé',

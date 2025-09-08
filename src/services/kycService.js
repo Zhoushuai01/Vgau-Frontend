@@ -225,13 +225,14 @@ class KYCService {
   /**
    * 构建KYC申请数据
    */
-  buildApplicationData(formData, addressData, documentFiles, handheldFiles, addressFiles = []) {
+  buildApplicationData(formData, addressData, documentFiles, handheldFiles, addressFiles = [], businessLicenseFileIds = []) {
     console.log('🔍 开始构建KYC申请数据...')
     console.log('📄 表单数据:', formData)
     console.log('🏠 地址数据:', addressData)
     console.log('📁 证件文件:', documentFiles)
     console.log('🤳 手持证件文件:', handheldFiles)
     console.log('📋 地址证明文件:', addressFiles)
+    console.log('🏢 营业执照临时文件ID:', businessLicenseFileIds)
 
     // 按文件类型分组
     const documentPhotos = documentFiles.map(f => f.fileId)
@@ -348,7 +349,9 @@ class KYCService {
       // 文件ID
       documentPhotoFileIds: documentPhotos,
       holdingDocumentPhotoFileId: holdingDocumentPhoto,
-      addressProofFileIds: addressProofs
+      addressProofFileIds: addressProofs,
+      // 营业执照
+      businessLicenseFileIds: Array.isArray(businessLicenseFileIds) ? businessLicenseFileIds : []
     }
   }
 }

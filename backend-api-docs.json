@@ -78,8 +78,8 @@
       "description": "用户钱包绑定、管理相关接口"
     },
     {
-      "name": "KYC 文件管理",
-      "description": "# KYC 文件管理API\n\n## 概述\n提供KYC身份认证过程中的文件上传、管理和预览功能。支持多种文件上传方式和安全的文件访问控制。\n\n## 文件类型支持\n- **DOCUMENT_PHOTO**: 身份证件照片（最多3张）\n- **PORTRAIT_PHOTO**: 用户单独人像照（1张）\n- **HOLDING_DOCUMENT_PHOTO**: 手持证件人像照（1张）\n- **ADDRESS_PROOF**: 地址证明文件（最多3张）\n\n## 上传方式\n### 1. 直接上传 (direct-upload)\n- 文件直接上传到服务器\n- 适用于小文件和内网环境\n- 服务器直接处理文件存储\n\n### 2. 预签名上传 (presigned-upload)\n- 获取预签名URL，客户端直传到存储服务\n- 适用于大文件和外网环境\n- 减轻服务器压力\n\n### 3. 凭证上传 (upload-credential)\n- 获取上传凭证和配置信息\n- 支持分片上传和断点续传\n- 最灵活的上传方式\n\n## 文件生命周期\n1. **上传阶段**: 文件上传后获得临时文件ID\n2. **临时存储**: 文件与用户Session绑定，有效期2小时\n3. **预览阶段**: 用户可预览已上传的文件\n4. **申请提交**: KYC申请提交后，临时文件转为正式文件\n5. **自动清理**: 申请提交后清理临时文件映射\n\n## 权限控制\n- 只有未认证(null)或被拒绝(REJECTED)状态的用户可以上传文件\n- 已通过认证(APPROVED)或待审核(PENDING)的用户无法上传文件\n- 文件预览和删除需要验证文件所有权\n\n## 安全特性\n- 临时文件ID与用户Session绑定\n- 文件类型和大小严格验证\n- 防止跨用户文件访问\n- 自动清理过期文件\n"
+      "name": "营业执照管理",
+      "description": "营业执照文件上传和管理"
     },
     {
       "name": "用户邀请管理",
@@ -120,6 +120,10 @@
     {
       "name": "文件存储",
       "description": "文件存储核心API - 提供文件上传确认等核心功能"
+    },
+    {
+      "name": "KYC 认证",
+      "description": "# KYC 身份认证管理API\n\n## 概述\n提供用户身份认证（KYC）相关的核心功能，包括申请提交、状态查询等。\n\n## 功能特性\n- **申请提交**: 一次性提交完整的KYC申请资料\n- **状态查询**: 查询KYC申请的当前状态\n- **认证验证**: 检查用户是否已通过KYC认证\n- **权限控制**: 基于KYC状态的细粒度权限管理\n\n## 状态说明\n- **PENDING**: 待审核 - 申请已提交，等待管理员审核\n- **APPROVED**: 已通过 - KYC认证成功，用户身份验证完成\n- **REJECTED**: 已拒绝 - 申请被拒绝，用户可重新提交\n- **REVOKED**: 已吊销 - 已通过的KYC被管理员吊销\n\n## 文件要求\n- **证件照片**: 1-3张清晰的身份证件照片\n- **手持证件照**: 1张用户手持身份证件的照片\n- **地址证明**: 1-3份地址证明文件（如银行账单、水电费单等）\n\n## 使用流程\n1. 用户首先通过文件上传接口上传所需文件\n2. 获取临时文件ID后，填写完整的KYC申请信息\n3. 提交申请，系统自动清理临时文件并转为正式审核\n4. 通过状态查询接口跟踪审核进度\n"
     },
     {
       "name": "借贷模块",
@@ -174,16 +178,16 @@
       "description": "Web3钱包签名登录相关接口"
     },
     {
+      "name": "KYC 文件管理",
+      "description": "# KYC 文件管理API\n\n## 概述\n提供KYC身份认证过程中的文件上传、管理和预览功能。支持多种文件上传方式和安全的文件访问控制。\n\n## 文件类型支持\n- **DOCUMENT_PHOTO**: 身份证件照片（最多3张）\n- **HOLDING_DOCUMENT_PHOTO**: 手持证件人像照（1张）\n- **ADDRESS_PROOF**: 地址证明文件（最多3张）\n\n## 上传方式\n### 1. 直接上传 (direct-upload)\n- 文件直接上传到服务器\n- 适用于小文件和内网环境\n- 服务器直接处理文件存储\n\n### 2. 预签名上传 (presigned-upload)\n- 获取预签名URL，客户端直传到存储服务\n- 适用于大文件和外网环境\n- 减轻服务器压力\n\n### 3. 凭证上传 (upload-credential)\n- 获取上传凭证和配置信息\n- 支持分片上传和断点续传\n- 最灵活的上传方式\n\n## 文件生命周期\n1. **上传阶段**: 文件上传后获得临时文件ID\n2. **临时存储**: 文件与用户Session绑定，有效期2小时\n3. **预览阶段**: 用户可预览已上传的文件\n4. **申请提交**: KYC申请提交后，临时文件转为正式文件\n5. **自动清理**: 申请提交后清理临时文件映射\n\n## 权限控制\n- 只有未认证(null)或被拒绝(REJECTED)状态的用户可以上传文件\n- 已通过认证(APPROVED)或待审核(PENDING)的用户无法上传文件\n- 文件预览和删除需要验证文件所有权\n\n## 安全特性\n- 临时文件ID与用户Session绑定\n- 文件类型和大小严格验证\n- 防止跨用户文件访问\n- 自动清理过期文件\n"
+    },
+    {
       "name": "管理员资金管理",
       "description": "# 管理员资金管理API\n\n## 概述\n提供管理员专用的资金管理和监控功能，用于平台资金的管理和维护。\n\n## 权限要求\n- 需要管理员（ADMIN）角色权限\n- 所有操作都会记录完整的审计日志\n\n## 主要功能\n- **用户资金管理**: 查询任意用户的余额和操作历史\n- **交易分析**: 分析区块链交易Hash，解析充值事件和处理状态\n- **充值补录**: 手动补录系统故障期间的遗漏充值\n- **批量操作**: 批量调整用户余额、冻结/解冻账户\n- **提现审核**: 审核和处理用户提现申请\n- **系统监控**: 查看平台资金统计和健康状态\n- **数据导出**: 导出用户余额和操作记录\n\n## 安全特性\n- 严格的角色权限控制\n- 所有操作强制记录操作人和原因\n- 支持批量操作的事务回滚\n- 实时的操作审计和监控\n"
     },
     {
       "name": "VGAU活期存款",
       "description": "# VGAU活期存款API\n\n## 概述\n提供VGAU活期存款功能，基于用户在user-funds中的VGAU余额计算利息。\n\n## 主要功能\n- **账户查询**: 查看活期存款详情和累积利息\n- **利息领取**: 将累积利息转入USDT账户\n- **记录查询**: 查看利息发放和领取历史\n\n## 计息规则\n- **计息公式**: 每小时收益 = VGAU数量 × VGAU单价 × 年化利率 ÷ (365 × 24)\n- **自动计息**: 每小时整点自动计算并累积利息\n- **基于余额**: 基于user-funds中的VGAU可用余额计息\n- **用户主动**: 累积利息需用户手动领取\n\n## 安全特性\n- 用户身份验证和权限控制\n- 分布式锁保护资金操作\n- 乐观锁防止并发冲突\n- 完整的操作审计记录\n"
-    },
-    {
-      "name": "KYC 认证",
-      "description": "# KYC 身份认证管理API\n\n## 概述\n提供用户身份认证（KYC）相关的核心功能，包括申请提交、状态查询等。\n\n## 功能特性\n- **申请提交**: 一次性提交完整的KYC申请资料\n- **状态查询**: 查询KYC申请的当前状态\n- **认证验证**: 检查用户是否已通过KYC认证\n- **权限控制**: 基于KYC状态的细粒度权限管理\n\n## 状态说明\n- **PENDING**: 待审核 - 申请已提交，等待管理员审核\n- **APPROVED**: 已通过 - KYC认证成功，用户身份验证完成\n- **REJECTED**: 已拒绝 - 申请被拒绝，用户可重新提交\n- **REVOKED**: 已吊销 - 已通过的KYC被管理员吊销\n\n## 文件要求\n- **证件照片**: 1-3张清晰的身份证件照片\n- **人像照**: 1张用户单独人像照片\n- **手持证件照**: 1张用户手持身份证件的照片\n- **地址证明**: 1-3份地址证明文件（如银行账单、水电费单等）\n\n## 使用流程\n1. 用户首先通过文件上传接口上传所需文件\n2. 获取临时文件ID后，填写完整的KYC申请信息\n3. 提交申请，系统自动清理临时文件并转为正式审核\n4. 通过状态查询接口跟踪审核进度\n"
     }
   ],
   "paths": {
@@ -3390,13 +3394,168 @@
         }
       }
     },
+    "/api/kyc/files/business-license/upload": {
+      "post": {
+        "tags": [
+          "KYC 文件管理"
+        ],
+        "summary": "上传营业执照",
+        "description": "上传公司营业执照文件，支持多文件上传",
+        "operationId": "uploadBusinessLicense",
+        "parameters": [
+          {
+            "name": "files",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          {
+            "name": "remark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kyc/business-license/upload-credential": {
+      "post": {
+        "tags": [
+          "营业执照管理"
+        ],
+        "summary": "获取营业执照上传凭证",
+        "description": "获取营业执照文件上传的预签名URL，支持多文件上传",
+        "operationId": "getBusinessLicenseUploadCredential",
+        "parameters": [
+          {
+            "name": "fileCount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取上传凭证成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "获取成功": {
+                    "summary": "获取营业执照上传凭证成功",
+                    "description": "获取成功",
+                    "value": {
+                      "success": true,
+                      "message": "获取营业执照上传凭证成功",
+                      "data": {
+                        "uploadToken": "upload_token_550e8400-e29b-41d4-a716-446655440000",
+                        "uploadUrl": "https://storage.example.com/upload/kyc/2024/01/15/file.jpg?signature=...",
+                        "uploadMethod": "PUT",
+                        "headers": {
+                          "Content-Type": "image/jpeg",
+                          "x-amz-meta-user-id": "12345",
+                          "x-amz-meta-file-type": "BUSINESS_LICENSE"
+                        },
+                        "expiryTime": "2024-01-15T12:00:00Z",
+                        "maxFileSize": "15MB",
+                        "allowedMimeTypes": [
+                          "image/jpeg",
+                          "image/png",
+                          "application/pdf"
+                        ],
+                        "maxFileCount": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kyc/business-license/complete": {
+      "post": {
+        "tags": [
+          "营业执照管理"
+        ],
+        "summary": "完成营业执照上传",
+        "description": "完成营业执照文件上传，将文件ID关联到用户KYC记录",
+        "operationId": "completeBusinessLicenseUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessLicenseUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "营业执照上传完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponse"
+                },
+                "examples": {
+                  "完成成功": {
+                    "summary": "营业执照上传完成",
+                    "description": "完成成功",
+                    "value": {
+                      "success": true,
+                      "message": "营业执照上传完成",
+                      "data": {
+                        "fileIds": [
+                          "550e8400-e29b-41d4-a716-446655440000"
+                        ],
+                        "count": 1,
+                        "remark": "公司营业执照正本"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/kyc/application": {
       "post": {
         "tags": [
           "KYC 认证"
         ],
         "summary": "提交 KYC 申请",
-        "description": "提交完整的 KYC 身份认证申请\n\n## 功能说明\n- 一次性提交包含个人信息和文件的完整KYC申请\n- 系统将验证所有必填信息和文件的完整性\n- 提交成功后会自动清理临时文件映射\n- 申请提交后状态变为PENDING，等待管理员审核\n\n## 前置条件\n- 用户必须已登录且具有USER角色权限\n- 用户当前不能有待审核的KYC申请\n- 所有文件必须已通过文件上传接口上传完成\n\n## 文件要求\n- 证件照片文件ID列表（1-3个）\n- 用户单独人像照文件ID（1个）\n- 用户手持证件人像照文件ID（1个）\n- 地址证明文件ID列表（1-3个）\n\n## 注意事项\n- 申请一旦提交不可修改，如需修改请等待拒绝后重新提交\n- 临时文件ID在申请提交后立即失效\n- 系统会对所有输入进行完整性和合规性验证\n",
+        "description": "提交完整的 KYC 身份认证申请\n\n## 功能说明\n- 一次性提交包含个人信息和文件的完整KYC申请\n- 系统将验证所有必填信息和文件的完整性\n- 提交成功后会自动清理临时文件映射\n- 申请提交后状态变为PENDING，等待管理员审核\n\n## 前置条件\n- 用户必须已登录且具有USER角色权限\n- 用户当前不能有待审核的KYC申请\n- 所有文件必须已通过文件上传接口上传完成\n\n## 文件要求\n- 证件照片文件ID列表（1-3个）\n- 用户手持证件人像照文件ID（1个）\n- 地址证明文件ID列表（1-3个）\n\n## 注意事项\n- 申请一旦提交不可修改，如需修改请等待拒绝后重新提交\n- 临时文件ID在申请提交后立即失效\n- 系统会对所有输入进行完整性和合规性验证\n",
         "operationId": "submitApplication_1",
         "requestBody": {
           "content": {
@@ -12360,16 +12519,6 @@
                               "image/jpeg",
                               "image/png"
                             ]
-                          },
-                          {
-                            "type": "PORTRAIT_PHOTO",
-                            "description": "用户人像照",
-                            "maxFiles": 1,
-                            "maxSize": 52428800,
-                            "allowedTypes": [
-                              "image/jpeg",
-                              "image/png"
-                            ]
                           }
                         ],
                         "sessionExpiry": 7200,
@@ -12492,6 +12641,28 @@
                     "summary": "文件读取失败",
                     "description": "服务器无法读取文件内容"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kyc/business-license/list": {
+      "get": {
+        "tags": [
+          "营业执照管理"
+        ],
+        "summary": "获取营业执照列表",
+        "description": "获取当前用户的营业执照文件列表",
+        "operationId": "getBusinessLicenseList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
                 }
               }
             }
@@ -20649,6 +20820,39 @@
         }
       }
     },
+    "/api/kyc/business-license/remove/{fileId}": {
+      "delete": {
+        "tags": [
+          "营业执照管理"
+        ],
+        "summary": "删除营业执照文件",
+        "description": "从用户KYC记录中删除指定的营业执照文件",
+        "operationId": "removeBusinessLicenseFile",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonApiResponseString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/file-storage/admin/files/{fileId}": {
       "delete": {
         "tags": [
@@ -22113,28 +22317,14 @@
         "properties": {
           "collateralAmount": {
             "type": "integer",
-            "description": "抵押VGAU数量（克或wei，自动识别）",
-            "example": 0.115,
+            "description": "抵押VGAU数量（VGAU代币数量，1:1对应黄金克数）",
+            "example": 3,
             "minimum": 0.001
           },
           "loanAmount": {
             "type": "number",
             "description": "借贷金额（USDT）",
-            "example": 100,
-            "minimum": 0
-          },
-          "expectedInsuranceFeeRate": {
-            "type": "number",
-            "description": "期望的保险费率（如0.02表示2%）",
-            "example": 0.02,
-            "maximum": 1,
-            "minimum": 0
-          },
-          "expectedAnnualRate": {
-            "type": "number",
-            "description": "期望的年利率（如0.06表示6%）",
-            "example": 0.06,
-            "maximum": 1,
+            "example": 1000.5,
             "minimum": 0
           },
           "collateralAmountInWei": {
@@ -22149,8 +22339,6 @@
         },
         "required": [
           "collateralAmount",
-          "expectedAnnualRate",
-          "expectedInsuranceFeeRate",
           "loanAmount"
         ]
       },
@@ -22325,7 +22513,8 @@
             "enum": [
               "DOCUMENT_PHOTO",
               "HOLDING_DOCUMENT_PHOTO",
-              "ADDRESS_PROOF"
+              "ADDRESS_PROOF",
+              "BUSINESS_LICENSE"
             ],
             "example": "DOCUMENT_PHOTO"
           },
@@ -22361,14 +22550,14 @@
           "validMimeTypeForFileType": {
             "type": "boolean"
           },
+          "formattedFileSize": {
+            "type": "string"
+          },
           "extensionMatchesMimeType": {
             "type": "boolean"
           },
           "validFileSizeForFileType": {
             "type": "boolean"
-          },
-          "formattedFileSize": {
-            "type": "string"
           },
           "fileExtension": {
             "type": "string"
@@ -22391,7 +22580,8 @@
             "enum": [
               "DOCUMENT_PHOTO",
               "HOLDING_DOCUMENT_PHOTO",
-              "ADDRESS_PROOF"
+              "ADDRESS_PROOF",
+              "BUSINESS_LICENSE"
             ],
             "example": "DOCUMENT_PHOTO"
           },
@@ -22444,6 +22634,62 @@
           "fileName",
           "fileSize",
           "fileType"
+        ]
+      },
+      "CommonApiResponseMapStringObject": {
+        "type": "object",
+        "description": "统一API响应结构",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "操作成功"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+
+            },
+            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "错误码",
+            "example": 0
+          }
+        }
+      },
+      "BusinessLicenseUploadRequest": {
+        "type": "object",
+        "description": "营业执照上传请求",
+        "properties": {
+          "fileIds": {
+            "type": "array",
+            "description": "文件ID列表",
+            "example": [
+              "550e8400-e29b-41d4-a716-446655440000",
+              "550e8400-e29b-41d4-a716-446655440001"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          },
+          "remark": {
+            "type": "string",
+            "description": "营业执照备注信息",
+            "example": "公司营业执照正本"
+          }
+        },
+        "required": [
+          "fileIds"
         ]
       },
       "KycApplicationRequest": {
@@ -22573,8 +22819,22 @@
             "maxItems": 3,
             "minItems": 1
           },
-          "multipleFilesValidationError": {
-            "type": "string"
+          "businessLicenseFileIds": {
+            "type": "array",
+            "description": "营业执照文件ID列表",
+            "example": [
+              "uuid1",
+              "uuid2"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "businessLicenseRemark": {
+            "type": "string",
+            "description": "营业执照备注信息",
+            "example": "公司营业执照正本"
           },
           "complete": {
             "type": "boolean"
@@ -22582,17 +22842,20 @@
           "validationError": {
             "type": "string"
           },
-          "otherDocumentDescriptionRequired": {
-            "type": "boolean"
-          },
-          "usingMultipleFileMode": {
-            "type": "boolean"
+          "multipleFilesValidationError": {
+            "type": "string"
           },
           "allFileIds": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "otherDocumentDescriptionRequired": {
+            "type": "boolean"
+          },
+          "usingMultipleFileMode": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -22844,35 +23107,6 @@
           "instructions": {
             "type": "string",
             "description": "设置说明"
-          }
-        }
-      },
-      "CommonApiResponseMapStringObject": {
-        "type": "object",
-        "description": "统一API响应结构",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "请求是否成功",
-            "example": true
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息",
-            "example": "操作成功"
-          },
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-
-            },
-            "description": "响应数据（必须使用 DTO 包装，不能是单一值）"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "description": "错误码",
-            "example": 0
           }
         }
       },
@@ -23565,11 +23799,11 @@
             "maxLength": 200,
             "minLength": 5
           },
-          "absoluteAmount": {
-            "type": "number"
-          },
           "addOperation": {
             "type": "boolean"
+          },
+          "absoluteAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -23683,11 +23917,11 @@
           "validationError": {
             "type": "string"
           },
-          "formattedRevokeReason": {
-            "type": "string"
-          },
           "validRevokeReason": {
             "type": "boolean"
+          },
+          "formattedRevokeReason": {
+            "type": "string"
           }
         },
         "required": [
@@ -23717,16 +23951,16 @@
           "validationError": {
             "type": "string"
           },
-          "approved": {
-            "type": "boolean"
-          },
-          "rejected": {
-            "type": "boolean"
-          },
           "statusDescription": {
             "type": "string"
           },
           "validReviewStatus": {
+            "type": "boolean"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "rejected": {
             "type": "boolean"
           }
         },
@@ -24043,15 +24277,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SavingsInterestDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -24138,15 +24372,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SavingsClaimDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -24426,6 +24660,8 @@
         "example": {
           "totalStakeAmount": 1000,
           "totalAccumulatedInterest": 50.25,
+          "totalInterestEarned": 75.5,
+          "firstStakeTime": "2024-01-15T10:30:00",
           "activeOrderCount": 5,
           "completedOrderCount": 10,
           "totalOrderCount": 15,
@@ -24441,9 +24677,21 @@
           },
           "totalAccumulatedInterest": {
             "type": "number",
-            "description": "总累计利息（USDT）",
+            "description": "总累计利息（VGAU）",
             "example": 50.25,
             "minimum": 0
+          },
+          "totalInterestEarned": {
+            "type": "number",
+            "description": "总收益（USDT，按当前VGAU价格计算）",
+            "example": 75.5,
+            "minimum": 0
+          },
+          "firstStakeTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "首次质押时间（用户从未质押时为null）",
+            "example": "2024-01-15T10:30:00"
           },
           "activeOrderCount": {
             "type": "integer",
@@ -24479,6 +24727,7 @@
           "averageAnnualRate",
           "completedOrderCount",
           "totalAccumulatedInterest",
+          "totalInterestEarned",
           "totalOrderCount",
           "totalStakeAmount"
         ]
@@ -24607,15 +24856,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PointsRecordResponse"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -24732,19 +24981,19 @@
             "description": "记录创建时间",
             "example": "2024-01-20T08:30:00"
           },
-          "consumeRecord": {
-            "type": "boolean"
-          },
-          "userOperation": {
+          "systemOperation": {
             "type": "boolean"
           },
           "adminOperation": {
             "type": "boolean"
           },
-          "systemOperation": {
+          "earnRecord": {
             "type": "boolean"
           },
-          "earnRecord": {
+          "consumeRecord": {
+            "type": "boolean"
+          },
+          "userOperation": {
             "type": "boolean"
           },
           "operationTypeClass": {
@@ -24989,20 +25238,20 @@
           "actualReceiveAmount": {
             "type": "number"
           },
-          "finalStatus": {
-            "type": "boolean"
-          },
-          "collateralAmountStandard": {
-            "type": "number"
-          },
           "statusDescription": {
             "type": "string"
           },
           "annualRateAsPercentage": {
             "type": "number"
           },
+          "collateralAmountStandard": {
+            "type": "number"
+          },
           "ltvRatioAsPercentage": {
             "type": "number"
+          },
+          "finalStatus": {
+            "type": "boolean"
           }
         }
       },
@@ -25081,9 +25330,6 @@
               "$ref": "#/components/schemas/LoanOrderDto"
             }
           },
-          "riskNotice": {
-            "type": "string"
-          },
           "averageLtvRatioAsPercentage": {
             "type": "number"
           },
@@ -25092,6 +25338,9 @@
           },
           "repaymentCompletionRate": {
             "type": "number"
+          },
+          "riskNotice": {
+            "type": "string"
           },
           "borrowingExperienceLevel": {
             "type": "string"
@@ -25131,15 +25380,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoanOrderDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -25419,6 +25668,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
@@ -25427,10 +25680,6 @@
 
               }
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -25868,15 +26117,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserFundsOperationDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -25922,15 +26171,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserFundsWithdrawAuditDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -26897,15 +27146,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserFundsLedgerDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -27314,15 +27563,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RequestLog"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -27810,26 +28059,14 @@
               "type": "string"
             }
           },
-          "initialLtvRatioAsPercentage": {
-            "type": "number"
-          },
-          "currentAnnualRateAsPercentage": {
-            "type": "number"
-          },
-          "currentLtvRatioAsPercentage": {
-            "type": "number"
-          },
-          "collateralAmountStandard": {
-            "type": "number"
-          },
           "statusDescription": {
-            "type": "string"
-          },
-          "riskLevelDescription": {
             "type": "string"
           },
           "currentCollateralValue": {
             "type": "number"
+          },
+          "riskLevelDescription": {
+            "type": "string"
           },
           "annualRateAtCreationAsPercentage": {
             "type": "number"
@@ -27838,6 +28075,18 @@
             "type": "boolean"
           },
           "priceChangeRate": {
+            "type": "number"
+          },
+          "collateralAmountStandard": {
+            "type": "number"
+          },
+          "currentAnnualRateAsPercentage": {
+            "type": "number"
+          },
+          "initialLtvRatioAsPercentage": {
+            "type": "number"
+          },
+          "currentLtvRatioAsPercentage": {
             "type": "number"
           }
         }
@@ -27875,15 +28124,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminLoanOrderDto"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",
@@ -28161,13 +28410,13 @@
       "PageKycApplicationResponse": {
         "type": "object",
         "properties": {
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
           "totalElements": {
             "type": "integer",
             "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           },
           "size": {
             "type": "integer",
@@ -29179,15 +29428,15 @@
             "type": "integer",
             "format": "int64"
           },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
           "records": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminCashoutApplicationDetailResponse"
             }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int64"
           },
           "pages": {
             "type": "integer",

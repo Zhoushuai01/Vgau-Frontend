@@ -1316,7 +1316,7 @@ const enableTOTP = async () => {
       totpForm.value.verificationCode = ''
 
       // 显示成功消息
-      totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
+      totpSuccessMessage.value = $t('accountSettings.totp.totpEnabledSuccessfully')
       showTotpSuccessMessage.value = true
 
       // 3秒后隐藏成功消息
@@ -1358,7 +1358,7 @@ const enableTOTP = async () => {
           alert('Server error. Please try again later')
           break
         default:
-          alert(data?.message || 'Failed to enable TOTP')
+          alert(data?.message || $t('accountSettings.totp.unexpectedError'))
       }
     } else if (error.request) {
       alert('Network error. Please check your connection and try again')
@@ -1388,7 +1388,7 @@ const disableTOTP = async () => {
       totpQrCode.value = '' // 隐藏二维码
 
       // 显示成功消息
-      totpSuccessMessage.value = 'TOTP authentication disabled successfully!'
+      totpSuccessMessage.value = $t('accountSettings.totp.totpDisabledSuccessfully')
       showTotpSuccessMessage.value = true
 
       // 3秒后隐藏成功消息
@@ -1421,7 +1421,7 @@ const disableTOTP = async () => {
           alert('Server error. Please try again later')
           break
         default:
-          alert(data?.message || 'Failed to disable TOTP')
+          alert(data?.message || $t('accountSettings.totp.unexpectedError'))
       }
     } else if (error.request) {
       alert('Network error. Please check your connection and try again')
@@ -1476,18 +1476,18 @@ const getTotpQrCode = async () => {
 
       switch (status) {
         case 409:
-          alert('您已经启用了TOTP认证，无需重复设置')
+          alert($t('accountSettings.totp.totpAlreadyEnabled2'))
           break
         case 500:
-          alert('服务器错误，请稍后重试')
+          alert($t('accountSettings.totp.serverError'))
           break
         default:
-          alert(data?.message || '获取TOTP设置失败')
+          alert(data?.message || $t('accountSettings.totp.unexpectedError'))
       }
     } else if (error.request) {
-      alert('网络错误，请检查连接后重试')
+      alert($t('accountSettings.totp.networkError'))
     } else {
-      alert('获取TOTP设置时发生未知错误')
+      alert($t('accountSettings.totp.unexpectedError'))
     }
 
     // 如果获取失败，保持二维码隐藏状态
@@ -1588,7 +1588,7 @@ const addTotpApp = async () => {
 
   } catch (error) {
     console.error('添加TOTP应用失败:', error)
-    alert('获取TOTP二维码失败，请重试')
+    alert($t('accountSettings.totp.unexpectedError'))
   }
 }
 
@@ -1621,7 +1621,7 @@ const saveTotp = async () => {
       totpErrors.value.verificationCode = ''
 
       // 显示成功消息
-      totpSuccessMessage.value = 'TOTP authentication enabled successfully!'
+      totpSuccessMessage.value = $t('accountSettings.totp.totpEnabledSuccessfully')
       showTotpSuccessMessage.value = true
 
       // 3秒后隐藏成功消息
@@ -1648,24 +1648,24 @@ const saveTotp = async () => {
 
       switch (status) {
         case 400:
-          totpErrors.value.verificationCode = '验证码错误或格式无效'
+          totpErrors.value.verificationCode = $t('accountSettings.totp.invalidCode')
           break
         case 404:
-          alert('未找到TOTP配置，请重新开始设置流程')
+          alert($t('accountSettings.totp.totpNotFound'))
           break
         case 409:
-          alert('TOTP已启用，无需重复操作')
+          alert($t('accountSettings.totp.totpAlreadyEnabled'))
           break
         case 500:
-          alert('服务器错误，请稍后重试')
+          alert($t('accountSettings.totp.serverError'))
           break
         default:
-          alert(data?.message || 'TOTP启用失败')
+          alert(data?.message || $t('accountSettings.totp.unexpectedError'))
       }
     } else if (error.request) {
-      alert('网络错误，请检查连接后重试')
+      alert($t('accountSettings.totp.networkError'))
     } else {
-      alert('TOTP启用时发生未知错误')
+      alert($t('accountSettings.totp.unexpectedError'))
     }
   } finally {
     isTotpLoading.value = false
@@ -1682,10 +1682,10 @@ const copyTotpSecret = async () => {
     await navigator.clipboard.writeText(totpSecretKey.value)
     console.log('TOTP密钥已复制到剪贴板')
     // 可以添加一个临时的成功提示
-    alert('TOTP secret key copied to clipboard!')
+    alert($t('accountSettings.totp.totpSecretCopied'))
   } catch (error) {
     console.error('复制失败:', error)
-    alert('Failed to copy TOTP secret key')
+    alert($t('accountSettings.totp.failedToCopy'))
   }
 }
 
@@ -1720,7 +1720,7 @@ const removeTotpApp = async () => {
       totpErrors.value.verificationCode = ''
 
       // 显示成功消息
-      totpSuccessMessage.value = 'TOTP authentication removed successfully!'
+      totpSuccessMessage.value = $t('accountSettings.totp.totpRemovedSuccessfully')
       showTotpSuccessMessage.value = true
 
       // 3秒后隐藏成功消息
@@ -1747,18 +1747,18 @@ const removeTotpApp = async () => {
 
       switch (status) {
         case 404:
-          alert('未找到TOTP配置，可能已经解绑')
+          alert($t('accountSettings.totp.totpNotConfigured'))
           break
         case 500:
-          alert('服务器错误，请稍后重试')
+          alert($t('accountSettings.totp.serverError'))
           break
         default:
-          alert(data?.message || 'TOTP解绑失败')
+          alert(data?.message || $t('accountSettings.totp.unexpectedError'))
       }
     } else if (error.request) {
-      alert('网络错误，请检查连接后重试')
+      alert($t('accountSettings.totp.networkError'))
     } else {
-      alert('TOTP解绑时发生未知错误')
+      alert($t('accountSettings.totp.unexpectedError'))
     }
   } finally {
     isTotpLoading.value = false

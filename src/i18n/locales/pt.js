@@ -383,7 +383,7 @@ export default {
     userName: 'Nome do usuário',
     steps: {
       declaration: 'Declaração KYC',
-      nameChat: 'Informações pessoais',
+      nameChat: 'Dados pessoais',
       identityProof: 'Prova de Identidade',
       address: 'Endereço'
     },
@@ -448,7 +448,9 @@ export default {
       uploadedAttachments: 'Anexos Enviados',
       uploaded: 'Enviado',
       uploadIdPhoto: 'Enviar foto do documento',
-      handheldTitle: 'Foto do documento na mão'
+      handheldTitle: 'Foto do documento na mão',
+      uploadBusinessLicense: 'Enviar licença comercial',
+      businessLicenseTitle: 'Licença comercial'
     },
     address: {
       country: 'País',
@@ -461,6 +463,9 @@ export default {
     proof: {
       title: 'Comprovante de Residência',
       desc: 'Comprovantes aceitos incluem contas de serviços, correspondências do governo, declarações de impostos e extratos bancários (com informações bancárias de até 90 dias).'
+    },
+    businessLicense: {
+      title: 'Licença comercial'
     },
     actions: {
       readAndAgree: 'Lido e concordo',

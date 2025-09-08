@@ -383,7 +383,7 @@ export default {
     userName: '使用者名稱',
     steps: {
       declaration: 'KYC 聲明',
-      nameChat: '個人資訊',
+      nameChat: '資料信息',
       identityProof: '身份證明',
       address: '地址'
     },
@@ -448,7 +448,9 @@ export default {
       uploadedAttachments: '已上傳附件',
       uploaded: '已上傳',
       uploadIdPhoto: '上傳身分證照片',
-      handheldTitle: '手持證件照片'
+      handheldTitle: '手持證件照片',
+      uploadBusinessLicense: '上傳營業執照',
+      businessLicenseTitle: '營業執照'
     },
     address: {
       country: '國家',
@@ -461,6 +463,9 @@ export default {
     proof: {
       title: '居住地址證明',
       desc: '可接受的居住證明包括：水電瓦斯帳單、政府信函、稅務文件、銀行對帳單（銀行資訊需於90天內）。'
+    },
+    businessLicense: {
+      title: '營業執照'
     },
     actions: {
       readAndAgree: '已閱讀並同意',
