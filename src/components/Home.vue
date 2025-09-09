@@ -429,6 +429,12 @@ onMounted(() => {
   animation: fadeInDown 0.2s ease-out;
 }
 
+/* 阿拉伯语时下拉框向右移动 */
+[dir="rtl"] .language-dropdown {
+  right: auto;
+  left: 0;
+}
+
 @keyframes fadeInDown {
   from {
     opacity: 0;
@@ -474,6 +480,12 @@ onMounted(() => {
   .language-dropdown {
     min-width: 200px;
     right: -50px;
+  }
+  
+  /* 阿拉伯语时在移动端也调整位置 */
+  [dir="rtl"] .language-dropdown {
+    right: auto;
+    left: -50px;
   }
   
   .language-option {
