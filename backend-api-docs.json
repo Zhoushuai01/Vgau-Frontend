@@ -78,8 +78,8 @@
       "description": "用户钱包绑定、管理相关接口"
     },
     {
-      "name": "营业执照管理",
-      "description": "营业执照文件上传和管理"
+      "name": "KYC 文件管理",
+      "description": "# KYC 文件管理API\n\n## 概述\n提供KYC身份认证过程中的文件上传、管理和预览功能。支持多种文件上传方式和安全的文件访问控制。\n\n## 文件类型支持\n- **DOCUMENT_PHOTO**: 身份证件照片（最多3张）\n- **PORTRAIT_PHOTO**: 用户单独人像照（1张）\n- **HOLDING_DOCUMENT_PHOTO**: 手持证件人像照（1张）\n- **ADDRESS_PROOF**: 地址证明文件（最多3张）\n\n## 上传方式\n### 1. 直接上传 (direct-upload)\n- 文件直接上传到服务器\n- 适用于小文件和内网环境\n- 服务器直接处理文件存储\n\n### 2. 预签名上传 (presigned-upload)\n- 获取预签名URL，客户端直传到存储服务\n- 适用于大文件和外网环境\n- 减轻服务器压力\n\n### 3. 凭证上传 (upload-credential)\n- 获取上传凭证和配置信息\n- 支持分片上传和断点续传\n- 最灵活的上传方式\n\n## 文件生命周期\n1. **上传阶段**: 文件上传后获得临时文件ID\n2. **临时存储**: 文件与用户Session绑定，有效期2小时\n3. **预览阶段**: 用户可预览已上传的文件\n4. **申请提交**: KYC申请提交后，临时文件转为正式文件\n5. **自动清理**: 申请提交后清理临时文件映射\n\n## 权限控制\n- 只有未认证(null)或被拒绝(REJECTED)状态的用户可以上传文件\n- 已通过认证(APPROVED)或待审核(PENDING)的用户无法上传文件\n- 文件预览和删除需要验证文件所有权\n\n## 安全特性\n- 临时文件ID与用户Session绑定\n- 文件类型和大小严格验证\n- 防止跨用户文件访问\n- 自动清理过期文件\n"
     },
     {
       "name": "用户邀请管理",
@@ -120,10 +120,6 @@
     {
       "name": "文件存储",
       "description": "文件存储核心API - 提供文件上传确认等核心功能"
-    },
-    {
-      "name": "KYC 认证",
-      "description": "# KYC 身份认证管理API\n\n## 概述\n提供用户身份认证（KYC）相关的核心功能，包括申请提交、状态查询等。\n\n## 功能特性\n- **申请提交**: 一次性提交完整的KYC申请资料\n- **状态查询**: 查询KYC申请的当前状态\n- **认证验证**: 检查用户是否已通过KYC认证\n- **权限控制**: 基于KYC状态的细粒度权限管理\n\n## 状态说明\n- **PENDING**: 待审核 - 申请已提交，等待管理员审核\n- **APPROVED**: 已通过 - KYC认证成功，用户身份验证完成\n- **REJECTED**: 已拒绝 - 申请被拒绝，用户可重新提交\n- **REVOKED**: 已吊销 - 已通过的KYC被管理员吊销\n\n## 文件要求\n- **证件照片**: 1-3张清晰的身份证件照片\n- **手持证件照**: 1张用户手持身份证件的照片\n- **地址证明**: 1-3份地址证明文件（如银行账单、水电费单等）\n\n## 使用流程\n1. 用户首先通过文件上传接口上传所需文件\n2. 获取临时文件ID后，填写完整的KYC申请信息\n3. 提交申请，系统自动清理临时文件并转为正式审核\n4. 通过状态查询接口跟踪审核进度\n"
     },
     {
       "name": "借贷模块",
@@ -178,16 +174,16 @@
       "description": "Web3钱包签名登录相关接口"
     },
     {
-      "name": "KYC 文件管理",
-      "description": "# KYC 文件管理API\n\n## 概述\n提供KYC身份认证过程中的文件上传、管理和预览功能。支持多种文件上传方式和安全的文件访问控制。\n\n## 文件类型支持\n- **DOCUMENT_PHOTO**: 身份证件照片（最多3张）\n- **HOLDING_DOCUMENT_PHOTO**: 手持证件人像照（1张）\n- **ADDRESS_PROOF**: 地址证明文件（最多3张）\n\n## 上传方式\n### 1. 直接上传 (direct-upload)\n- 文件直接上传到服务器\n- 适用于小文件和内网环境\n- 服务器直接处理文件存储\n\n### 2. 预签名上传 (presigned-upload)\n- 获取预签名URL，客户端直传到存储服务\n- 适用于大文件和外网环境\n- 减轻服务器压力\n\n### 3. 凭证上传 (upload-credential)\n- 获取上传凭证和配置信息\n- 支持分片上传和断点续传\n- 最灵活的上传方式\n\n## 文件生命周期\n1. **上传阶段**: 文件上传后获得临时文件ID\n2. **临时存储**: 文件与用户Session绑定，有效期2小时\n3. **预览阶段**: 用户可预览已上传的文件\n4. **申请提交**: KYC申请提交后，临时文件转为正式文件\n5. **自动清理**: 申请提交后清理临时文件映射\n\n## 权限控制\n- 只有未认证(null)或被拒绝(REJECTED)状态的用户可以上传文件\n- 已通过认证(APPROVED)或待审核(PENDING)的用户无法上传文件\n- 文件预览和删除需要验证文件所有权\n\n## 安全特性\n- 临时文件ID与用户Session绑定\n- 文件类型和大小严格验证\n- 防止跨用户文件访问\n- 自动清理过期文件\n"
-    },
-    {
       "name": "管理员资金管理",
       "description": "# 管理员资金管理API\n\n## 概述\n提供管理员专用的资金管理和监控功能，用于平台资金的管理和维护。\n\n## 权限要求\n- 需要管理员（ADMIN）角色权限\n- 所有操作都会记录完整的审计日志\n\n## 主要功能\n- **用户资金管理**: 查询任意用户的余额和操作历史\n- **交易分析**: 分析区块链交易Hash，解析充值事件和处理状态\n- **充值补录**: 手动补录系统故障期间的遗漏充值\n- **批量操作**: 批量调整用户余额、冻结/解冻账户\n- **提现审核**: 审核和处理用户提现申请\n- **系统监控**: 查看平台资金统计和健康状态\n- **数据导出**: 导出用户余额和操作记录\n\n## 安全特性\n- 严格的角色权限控制\n- 所有操作强制记录操作人和原因\n- 支持批量操作的事务回滚\n- 实时的操作审计和监控\n"
     },
     {
       "name": "VGAU活期存款",
       "description": "# VGAU活期存款API\n\n## 概述\n提供VGAU活期存款功能，基于用户在user-funds中的VGAU余额计算利息。\n\n## 主要功能\n- **账户查询**: 查看活期存款详情和累积利息\n- **利息领取**: 将累积利息转入USDT账户\n- **记录查询**: 查看利息发放和领取历史\n\n## 计息规则\n- **计息公式**: 每小时收益 = VGAU数量 × VGAU单价 × 年化利率 ÷ (365 × 24)\n- **自动计息**: 每小时整点自动计算并累积利息\n- **基于余额**: 基于user-funds中的VGAU可用余额计息\n- **用户主动**: 累积利息需用户手动领取\n\n## 安全特性\n- 用户身份验证和权限控制\n- 分布式锁保护资金操作\n- 乐观锁防止并发冲突\n- 完整的操作审计记录\n"
+    },
+    {
+      "name": "KYC 认证",
+      "description": "# KYC 身份认证管理API\n\n## 概述\n提供用户身份认证（KYC）相关的核心功能，包括申请提交、状态查询等。\n\n## 功能特性\n- **申请提交**: 一次性提交完整的KYC申请资料\n- **状态查询**: 查询KYC申请的当前状态\n- **认证验证**: 检查用户是否已通过KYC认证\n- **权限控制**: 基于KYC状态的细粒度权限管理\n\n## 状态说明\n- **PENDING**: 待审核 - 申请已提交，等待管理员审核\n- **APPROVED**: 已通过 - KYC认证成功，用户身份验证完成\n- **REJECTED**: 已拒绝 - 申请被拒绝，用户可重新提交\n- **REVOKED**: 已吊销 - 已通过的KYC被管理员吊销\n\n## 文件要求\n- **证件照片**: 1-3张清晰的身份证件照片\n- **人像照**: 1张用户单独人像照片\n- **手持证件照**: 1张用户手持身份证件的照片\n- **地址证明**: 1-3份地址证明文件（如银行账单、水电费单等）\n\n## 使用流程\n1. 用户首先通过文件上传接口上传所需文件\n2. 获取临时文件ID后，填写完整的KYC申请信息\n3. 提交申请，系统自动清理临时文件并转为正式审核\n4. 通过状态查询接口跟踪审核进度\n"
     }
   ],
   "paths": {
@@ -3438,124 +3434,13 @@
         }
       }
     },
-    "/api/kyc/business-license/upload-credential": {
-      "post": {
-        "tags": [
-          "营业执照管理"
-        ],
-        "summary": "获取营业执照上传凭证",
-        "description": "获取营业执照文件上传的预签名URL，支持多文件上传",
-        "operationId": "getBusinessLicenseUploadCredential",
-        "parameters": [
-          {
-            "name": "fileCount",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "获取上传凭证成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponse"
-                },
-                "examples": {
-                  "获取成功": {
-                    "summary": "获取营业执照上传凭证成功",
-                    "description": "获取成功",
-                    "value": {
-                      "success": true,
-                      "message": "获取营业执照上传凭证成功",
-                      "data": {
-                        "uploadToken": "upload_token_550e8400-e29b-41d4-a716-446655440000",
-                        "uploadUrl": "https://storage.example.com/upload/kyc/2024/01/15/file.jpg?signature=...",
-                        "uploadMethod": "PUT",
-                        "headers": {
-                          "Content-Type": "image/jpeg",
-                          "x-amz-meta-user-id": "12345",
-                          "x-amz-meta-file-type": "BUSINESS_LICENSE"
-                        },
-                        "expiryTime": "2024-01-15T12:00:00Z",
-                        "maxFileSize": "15MB",
-                        "allowedMimeTypes": [
-                          "image/jpeg",
-                          "image/png",
-                          "application/pdf"
-                        ],
-                        "maxFileCount": 5
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/kyc/business-license/complete": {
-      "post": {
-        "tags": [
-          "营业执照管理"
-        ],
-        "summary": "完成营业执照上传",
-        "description": "完成营业执照文件上传，将文件ID关联到用户KYC记录",
-        "operationId": "completeBusinessLicenseUpload",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BusinessLicenseUploadRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "营业执照上传完成",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponse"
-                },
-                "examples": {
-                  "完成成功": {
-                    "summary": "营业执照上传完成",
-                    "description": "完成成功",
-                    "value": {
-                      "success": true,
-                      "message": "营业执照上传完成",
-                      "data": {
-                        "fileIds": [
-                          "550e8400-e29b-41d4-a716-446655440000"
-                        ],
-                        "count": 1,
-                        "remark": "公司营业执照正本"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/kyc/application": {
       "post": {
         "tags": [
           "KYC 认证"
         ],
         "summary": "提交 KYC 申请",
-        "description": "提交完整的 KYC 身份认证申请\n\n## 功能说明\n- 一次性提交包含个人信息和文件的完整KYC申请\n- 系统将验证所有必填信息和文件的完整性\n- 提交成功后会自动清理临时文件映射\n- 申请提交后状态变为PENDING，等待管理员审核\n\n## 前置条件\n- 用户必须已登录且具有USER角色权限\n- 用户当前不能有待审核的KYC申请\n- 所有文件必须已通过文件上传接口上传完成\n\n## 文件要求\n- 证件照片文件ID列表（1-3个）\n- 用户手持证件人像照文件ID（1个）\n- 地址证明文件ID列表（1-3个）\n\n## 注意事项\n- 申请一旦提交不可修改，如需修改请等待拒绝后重新提交\n- 临时文件ID在申请提交后立即失效\n- 系统会对所有输入进行完整性和合规性验证\n",
+        "description": "提交完整的 KYC 身份认证申请\n\n## 功能说明\n- 一次性提交包含个人信息和文件的完整KYC申请\n- 系统将验证所有必填信息和文件的完整性\n- 提交成功后会自动清理临时文件映射\n- 申请提交后状态变为PENDING，等待管理员审核\n\n## 前置条件\n- 用户必须已登录且具有USER角色权限\n- 用户当前不能有待审核的KYC申请\n- 所有文件必须已通过文件上传接口上传完成\n\n## 文件要求\n- 证件照片文件ID列表（1-3个）\n- 用户单独人像照文件ID（1个）\n- 用户手持证件人像照文件ID（1个）\n- 地址证明文件ID列表（1-3个）\n\n## 注意事项\n- 申请一旦提交不可修改，如需修改请等待拒绝后重新提交\n- 临时文件ID在申请提交后立即失效\n- 系统会对所有输入进行完整性和合规性验证\n",
         "operationId": "submitApplication_1",
         "requestBody": {
           "content": {
@@ -4027,7 +3912,7 @@
           "用户认证管理"
         ],
         "summary": "发送重置密码邮箱验证码",
-        "description": "向用户邮箱发送6位数字验证码，用于重置用户密码。\n\n## 功能特性\n- 验证码有效期：10分钟\n- 会话级冷却：同一会话5分钟内只能发送一次\n- 邮箱级冷却：同一邮箱5分钟内只能接收一次\n- 自动过期清理\n- 仅支持已注册且未被禁用的用户\n\n## 使用流程\n1. 调用此接口发送验证码\n2. 用户查收邮箱中的验证码\n3. 在重置密码时提供收到的验证码和新密码\n\n## 安全措施\n- 验证用户存在性和状态\n- 双重冷却机制防止恶意请求\n- 验证码与用户会话绑定\n- 自动清理过期验证码\n\n## 邮件模板\n使用 `auth/reset_password_verify_code` 模板发送验证码邮件\n",
+        "description": "向用户邮箱发送6位数字验证码，用于重置用户密码。\n\n## 功能特性\n- 验证码有效期：10分钟\n- 会话级冷却：同一会话10秒内只能发送一次\n- 邮箱级冷却：同一邮箱10秒内只能接收一次\n- 自动过期清理\n- 仅支持已注册且未被禁用的用户\n\n## 使用流程\n1. 调用此接口发送验证码\n2. 用户查收邮箱中的验证码\n3. 在重置密码时提供收到的验证码和新密码\n\n## 安全措施\n- 验证用户存在性和状态\n- 双重冷却机制防止恶意请求\n- 验证码与用户会话绑定\n- 自动清理过期验证码\n\n## 邮件模板\n使用 `auth/reset_password_verify_code` 模板发送验证码邮件\n",
         "operationId": "sendResetPasswordEmailVerifyCode",
         "parameters": [
           {
@@ -4136,7 +4021,7 @@
           "用户认证管理"
         ],
         "summary": "发送注册邮箱验证码",
-        "description": "向用户邮箱发送6位数字验证码，用于新用户注册验证。\n\n## 功能特性\n- 验证码有效期：10分钟\n- 会话级冷却：同一会话5分钟内只能发送一次\n- 邮箱级冷却：同一邮箱5分钟内只能接收一次\n- 自动过期清理\n\n## 使用流程\n1. 调用此接口发送验证码\n2. 用户查收邮箱中的验证码\n3. 在注册时提供收到的验证码\n",
+        "description": "向用户邮箱发送6位数字验证码，用于新用户注册验证。\n\n## 功能特性\n- 验证码有效期：10分钟\n- 会话级冷却：同一会话10秒内只能发送一次\n- 邮箱级冷却：同一邮箱10秒内只能接收一次\n- 自动过期清理\n\n## 使用流程\n1. 调用此接口发送验证码\n2. 用户查收邮箱中的验证码\n3. 在注册时提供收到的验证码\n",
         "operationId": "sendRegistryEmailVerifyCode",
         "parameters": [
           {
@@ -12519,6 +12404,16 @@
                               "image/jpeg",
                               "image/png"
                             ]
+                          },
+                          {
+                            "type": "PORTRAIT_PHOTO",
+                            "description": "用户人像照",
+                            "maxFiles": 1,
+                            "maxSize": 52428800,
+                            "allowedTypes": [
+                              "image/jpeg",
+                              "image/png"
+                            ]
                           }
                         ],
                         "sessionExpiry": 7200,
@@ -12641,28 +12536,6 @@
                     "summary": "文件读取失败",
                     "description": "服务器无法读取文件内容"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/kyc/business-license/list": {
-      "get": {
-        "tags": [
-          "营业执照管理"
-        ],
-        "summary": "获取营业执照列表",
-        "description": "获取当前用户的营业执照文件列表",
-        "operationId": "getBusinessLicenseList",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseMapStringObject"
                 }
               }
             }
@@ -20820,39 +20693,6 @@
         }
       }
     },
-    "/api/kyc/business-license/remove/{fileId}": {
-      "delete": {
-        "tags": [
-          "营业执照管理"
-        ],
-        "summary": "删除营业执照文件",
-        "description": "从用户KYC记录中删除指定的营业执照文件",
-        "operationId": "removeBusinessLicenseFile",
-        "parameters": [
-          {
-            "name": "fileId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonApiResponseString"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/file-storage/admin/files/{fileId}": {
       "delete": {
         "tags": [
@@ -22327,14 +22167,14 @@
             "example": 1000.5,
             "minimum": 0
           },
-          "collateralAmountInWei": {
-            "type": "integer"
+          "loanAmountInStandardUnit": {
+            "type": "number"
           },
           "collateralAmountInStandardUnit": {
             "type": "number"
           },
-          "loanAmountInStandardUnit": {
-            "type": "number"
+          "collateralAmountInWei": {
+            "type": "integer"
           }
         },
         "required": [
@@ -22441,13 +22281,13 @@
             "description": "风险状态提示",
             "example": "订单已脱离清算风险"
           },
-          "additionalCollateralAmountInStandardUnit": {
+          "newTotalCollateralAmountInStandardUnit": {
             "type": "number"
           },
           "previousCollateralAmountInStandardUnit": {
             "type": "number"
           },
-          "newTotalCollateralAmountInStandardUnit": {
+          "additionalCollateralAmountInStandardUnit": {
             "type": "number"
           }
         }
@@ -22547,17 +22387,17 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "validMimeTypeForFileType": {
+          "extensionMatchesMimeType": {
             "type": "boolean"
           },
-          "formattedFileSize": {
-            "type": "string"
-          },
-          "extensionMatchesMimeType": {
+          "validMimeTypeForFileType": {
             "type": "boolean"
           },
           "validFileSizeForFileType": {
             "type": "boolean"
+          },
+          "formattedFileSize": {
+            "type": "string"
           },
           "fileExtension": {
             "type": "string"
@@ -22664,33 +22504,6 @@
             "example": 0
           }
         }
-      },
-      "BusinessLicenseUploadRequest": {
-        "type": "object",
-        "description": "营业执照上传请求",
-        "properties": {
-          "fileIds": {
-            "type": "array",
-            "description": "文件ID列表",
-            "example": [
-              "550e8400-e29b-41d4-a716-446655440000",
-              "550e8400-e29b-41d4-a716-446655440001"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "minItems": 1
-          },
-          "remark": {
-            "type": "string",
-            "description": "营业执照备注信息",
-            "example": "公司营业执照正本"
-          }
-        },
-        "required": [
-          "fileIds"
-        ]
       },
       "KycApplicationRequest": {
         "type": "object",
@@ -22836,26 +22649,26 @@
             "description": "营业执照备注信息",
             "example": "公司营业执照正本"
           },
-          "complete": {
-            "type": "boolean"
-          },
-          "validationError": {
-            "type": "string"
-          },
-          "multipleFilesValidationError": {
-            "type": "string"
-          },
           "allFileIds": {
             "type": "array",
             "items": {
               "type": "string"
             }
           },
+          "usingMultipleFileMode": {
+            "type": "boolean"
+          },
           "otherDocumentDescriptionRequired": {
             "type": "boolean"
           },
-          "usingMultipleFileMode": {
+          "validationError": {
+            "type": "string"
+          },
+          "complete": {
             "type": "boolean"
+          },
+          "multipleFilesValidationError": {
+            "type": "string"
           }
         },
         "required": [
@@ -23264,11 +23077,11 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "validOnchainInfo": {
-            "type": "boolean"
-          },
           "parsedAmount": {
             "type": "integer"
+          },
+          "validOnchainInfo": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -23799,11 +23612,11 @@
             "maxLength": 200,
             "minLength": 5
           },
-          "addOperation": {
-            "type": "boolean"
-          },
           "absoluteAmount": {
             "type": "number"
+          },
+          "addOperation": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -23914,13 +23727,13 @@
             "maxLength": 500,
             "minLength": 5
           },
-          "validationError": {
-            "type": "string"
-          },
           "validRevokeReason": {
             "type": "boolean"
           },
           "formattedRevokeReason": {
+            "type": "string"
+          },
+          "validationError": {
             "type": "string"
           }
         },
@@ -23948,20 +23761,20 @@
             "maxLength": 1000,
             "minLength": 0
           },
-          "validationError": {
-            "type": "string"
-          },
           "statusDescription": {
             "type": "string"
           },
           "validReviewStatus": {
             "type": "boolean"
           },
+          "rejected": {
+            "type": "boolean"
+          },
           "approved": {
             "type": "boolean"
           },
-          "rejected": {
-            "type": "boolean"
+          "validationError": {
+            "type": "string"
           }
         },
         "required": [
@@ -24277,9 +24090,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -24287,12 +24105,7 @@
               "$ref": "#/components/schemas/SavingsInterestDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -24372,9 +24185,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -24382,12 +24200,7 @@
               "$ref": "#/components/schemas/SavingsClaimDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -24856,9 +24669,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -24866,12 +24684,7 @@
               "$ref": "#/components/schemas/PointsRecordResponse"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -24981,6 +24794,12 @@
             "description": "记录创建时间",
             "example": "2024-01-20T08:30:00"
           },
+          "consumeRecord": {
+            "type": "boolean"
+          },
+          "userOperation": {
+            "type": "boolean"
+          },
           "systemOperation": {
             "type": "boolean"
           },
@@ -24990,16 +24809,10 @@
           "earnRecord": {
             "type": "boolean"
           },
-          "consumeRecord": {
-            "type": "boolean"
-          },
-          "userOperation": {
-            "type": "boolean"
-          },
-          "operationTypeClass": {
+          "operatorTypeClass": {
             "type": "string"
           },
-          "operatorTypeClass": {
+          "operationTypeClass": {
             "type": "string"
           }
         }
@@ -25235,16 +25048,13 @@
             "description": "放款时间",
             "example": "2024-01-20 10:31:00"
           },
-          "actualReceiveAmount": {
-            "type": "number"
-          },
           "statusDescription": {
             "type": "string"
           },
-          "annualRateAsPercentage": {
+          "collateralAmountStandard": {
             "type": "number"
           },
-          "collateralAmountStandard": {
+          "annualRateAsPercentage": {
             "type": "number"
           },
           "ltvRatioAsPercentage": {
@@ -25252,6 +25062,9 @@
           },
           "finalStatus": {
             "type": "boolean"
+          },
+          "actualReceiveAmount": {
+            "type": "number"
           }
         }
       },
@@ -25333,16 +25146,16 @@
           "averageLtvRatioAsPercentage": {
             "type": "number"
           },
-          "maxLtvRatioAsPercentage": {
-            "type": "number"
-          },
           "repaymentCompletionRate": {
             "type": "number"
           },
-          "riskNotice": {
-            "type": "string"
+          "maxLtvRatioAsPercentage": {
+            "type": "number"
           },
           "borrowingExperienceLevel": {
+            "type": "string"
+          },
+          "riskNotice": {
             "type": "string"
           }
         }
@@ -25380,9 +25193,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -25390,12 +25208,7 @@
               "$ref": "#/components/schemas/LoanOrderDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -25668,9 +25481,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -25681,12 +25499,7 @@
               }
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -26117,9 +25930,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -26127,12 +25945,7 @@
               "$ref": "#/components/schemas/UserFundsOperationDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -26171,9 +25984,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -26181,12 +25999,7 @@
               "$ref": "#/components/schemas/UserFundsWithdrawAuditDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -27146,9 +26959,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -27156,12 +26974,7 @@
               "$ref": "#/components/schemas/UserFundsLedgerDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -27563,9 +27376,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -27573,12 +27391,7 @@
               "$ref": "#/components/schemas/RequestLog"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -27814,12 +27627,12 @@
           "contextData": {
             "type": "string"
           },
-          "terminal": {
-            "type": "boolean"
-          },
           "remainingRetries": {
             "type": "integer",
             "format": "int32"
+          },
+          "terminal": {
+            "type": "boolean"
           }
         }
       },
@@ -28062,13 +27875,22 @@
           "statusDescription": {
             "type": "string"
           },
-          "currentCollateralValue": {
+          "initialLtvRatioAsPercentage": {
+            "type": "number"
+          },
+          "currentAnnualRateAsPercentage": {
+            "type": "number"
+          },
+          "collateralAmountStandard": {
+            "type": "number"
+          },
+          "currentLtvRatioAsPercentage": {
             "type": "number"
           },
           "riskLevelDescription": {
             "type": "string"
           },
-          "annualRateAtCreationAsPercentage": {
+          "currentCollateralValue": {
             "type": "number"
           },
           "rateModified": {
@@ -28077,16 +27899,7 @@
           "priceChangeRate": {
             "type": "number"
           },
-          "collateralAmountStandard": {
-            "type": "number"
-          },
-          "currentAnnualRateAsPercentage": {
-            "type": "number"
-          },
-          "initialLtvRatioAsPercentage": {
-            "type": "number"
-          },
-          "currentLtvRatioAsPercentage": {
+          "annualRateAtCreationAsPercentage": {
             "type": "number"
           }
         }
@@ -28124,9 +27937,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -28134,12 +27952,7 @@
               "$ref": "#/components/schemas/AdminLoanOrderDto"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }
@@ -28418,6 +28231,12 @@
             "type": "integer",
             "format": "int32"
           },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
           "size": {
             "type": "integer",
             "format": "int32"
@@ -28434,12 +28253,6 @@
           },
           "sort": {
             "$ref": "#/components/schemas/SortObject"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
           },
           "numberOfElements": {
             "type": "integer",
@@ -28463,6 +28276,9 @@
           "sort": {
             "$ref": "#/components/schemas/SortObject"
           },
+          "paged": {
+            "type": "boolean"
+          },
           "pageNumber": {
             "type": "integer",
             "format": "int32"
@@ -28470,9 +28286,6 @@
           "pageSize": {
             "type": "integer",
             "format": "int32"
-          },
-          "paged": {
-            "type": "boolean"
           },
           "unpaged": {
             "type": "boolean"
@@ -29428,9 +29241,14 @@
             "type": "integer",
             "format": "int64"
           },
-          "total": {
+          "current": {
             "type": "integer",
             "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           },
           "records": {
             "type": "array",
@@ -29438,12 +29256,7 @@
               "$ref": "#/components/schemas/AdminCashoutApplicationDetailResponse"
             }
           },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
-          "current": {
+          "total": {
             "type": "integer",
             "format": "int64"
           }

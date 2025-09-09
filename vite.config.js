@@ -81,7 +81,8 @@ export default defineConfig(({ command, mode }) => {
     // 环境变量定义
     define: {
       __APP_ENV__: JSON.stringify(mode),
-      __API_BASE_URL__: JSON.stringify(env.VITE_API_BASE_URL || '/'),
+      // 生产环境强制使用统一网关地址
+      __API_BASE_URL__: JSON.stringify(isProduction ? 'https://api.verigold.ai' : (env.VITE_API_BASE_URL || '/')),
       __APP_DOMAIN__: JSON.stringify(appDomain),
       __DEBUG_MODE__: JSON.stringify(isDebug)
     }
