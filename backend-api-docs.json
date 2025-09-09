@@ -126,6 +126,10 @@
       "description": "用户端借贷相关接口"
     },
     {
+      "name": "邮件测试",
+      "description": "邮件发送测试接口（仅开发环境）"
+    },
+    {
       "name": "管理员用户管理",
       "description": "# 管理员用户管理API\n\n## 概述\n提供管理员专用的用户管理功能，允许管理员对平台用户进行全面的管理操作。\n\n## 权限要求\n- 需要管理员（ADMIN）角色权限\n- 所有操作都会记录完整的审计日志\n\n## 主要功能\n- **用户信息管理**: 修改用户昵称等个人信息\n- **密码管理**: 强制修改用户密码（无需旧密码）\n- **2FA控制**: 强制解绑用户的TOTP和备用代码\n- **用户查询**: 查看用户详细信息和列表\n- **搜索功能**: 支持按用户名、昵称、邮箱搜索用户\n\n## 安全特性\n- 严格的管理员权限验证\n- 所有操作强制记录操作人和时间\n- 支持批量操作的安全控制\n- 完整的操作审计日志\n"
     },
@@ -2308,6 +2312,76 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonApiResponseUserFundsOperationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/test/send-test-email": {
+      "post": {
+        "tags": [
+          "邮件测试"
+        ],
+        "summary": "发送测试邮件",
+        "description": "发送一封简单的测试邮件来验证邮件服务是否正常工作",
+        "operationId": "sendTestEmail",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "接收测试邮件的邮箱地址",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "test@example.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/test/send-template-email": {
+      "post": {
+        "tags": [
+          "邮件测试"
+        ],
+        "summary": "发送模板邮件",
+        "description": "使用注册验证码模板发送测试邮件",
+        "operationId": "sendTemplateEmail",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "接收测试邮件的邮箱地址",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "test@example.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -11057,6 +11131,28 @@
                       "code": "INVALID_CURRENCY"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/test/email-status": {
+      "get": {
+        "tags": [
+          "邮件测试"
+        ],
+        "summary": "检查邮件服务状态",
+        "description": "检查邮件服务是否启用",
+        "operationId": "getEmailStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -22167,14 +22263,14 @@
             "example": 1000.5,
             "minimum": 0
           },
-          "loanAmountInStandardUnit": {
-            "type": "number"
-          },
           "collateralAmountInStandardUnit": {
             "type": "number"
           },
           "collateralAmountInWei": {
             "type": "integer"
+          },
+          "loanAmountInStandardUnit": {
+            "type": "number"
           }
         },
         "required": [
@@ -22281,13 +22377,13 @@
             "description": "风险状态提示",
             "example": "订单已脱离清算风险"
           },
+          "additionalCollateralAmountInStandardUnit": {
+            "type": "number"
+          },
           "newTotalCollateralAmountInStandardUnit": {
             "type": "number"
           },
           "previousCollateralAmountInStandardUnit": {
-            "type": "number"
-          },
-          "additionalCollateralAmountInStandardUnit": {
             "type": "number"
           }
         }
@@ -22387,20 +22483,20 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "extensionMatchesMimeType": {
+          "fileExtension": {
+            "type": "string"
+          },
+          "validFileSizeForFileType": {
             "type": "boolean"
           },
           "validMimeTypeForFileType": {
             "type": "boolean"
           },
-          "validFileSizeForFileType": {
-            "type": "boolean"
-          },
           "formattedFileSize": {
             "type": "string"
           },
-          "fileExtension": {
-            "type": "string"
+          "extensionMatchesMimeType": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -22634,32 +22730,19 @@
           },
           "businessLicenseFileIds": {
             "type": "array",
-            "description": "营业执照文件ID列表",
+            "description": "营业执照文件ID列表（可为临时ID，如 kyc_temp_xxx）",
             "example": [
-              "uuid1",
-              "uuid2"
+              "kyc_temp_123",
+              "kyc_temp_456"
             ],
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           "businessLicenseRemark": {
             "type": "string",
             "description": "营业执照备注信息",
             "example": "公司营业执照正本"
-          },
-          "allFileIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "usingMultipleFileMode": {
-            "type": "boolean"
-          },
-          "otherDocumentDescriptionRequired": {
-            "type": "boolean"
           },
           "validationError": {
             "type": "string"
@@ -22669,6 +22752,18 @@
           },
           "multipleFilesValidationError": {
             "type": "string"
+          },
+          "allFileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "otherDocumentDescriptionRequired": {
+            "type": "boolean"
+          },
+          "usingMultipleFileMode": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -23077,11 +23172,11 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "parsedAmount": {
-            "type": "integer"
-          },
           "validOnchainInfo": {
             "type": "boolean"
+          },
+          "parsedAmount": {
+            "type": "integer"
           }
         },
         "required": [
@@ -23612,11 +23707,11 @@
             "maxLength": 200,
             "minLength": 5
           },
-          "absoluteAmount": {
-            "type": "number"
-          },
           "addOperation": {
             "type": "boolean"
+          },
+          "absoluteAmount": {
+            "type": "number"
           }
         },
         "required": [
@@ -23727,14 +23822,14 @@
             "maxLength": 500,
             "minLength": 5
           },
-          "validRevokeReason": {
-            "type": "boolean"
+          "validationError": {
+            "type": "string"
           },
           "formattedRevokeReason": {
             "type": "string"
           },
-          "validationError": {
-            "type": "string"
+          "validRevokeReason": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -23761,11 +23856,11 @@
             "maxLength": 1000,
             "minLength": 0
           },
-          "statusDescription": {
+          "validationError": {
             "type": "string"
           },
-          "validReviewStatus": {
-            "type": "boolean"
+          "statusDescription": {
+            "type": "string"
           },
           "rejected": {
             "type": "boolean"
@@ -23773,8 +23868,8 @@
           "approved": {
             "type": "boolean"
           },
-          "validationError": {
-            "type": "string"
+          "validReviewStatus": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -24090,15 +24185,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -24108,6 +24194,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -24185,15 +24280,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -24203,6 +24289,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -24669,15 +24764,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -24687,6 +24773,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -24794,25 +24889,25 @@
             "description": "记录创建时间",
             "example": "2024-01-20T08:30:00"
           },
-          "consumeRecord": {
+          "systemOperation": {
             "type": "boolean"
           },
           "userOperation": {
             "type": "boolean"
           },
-          "systemOperation": {
+          "adminOperation": {
             "type": "boolean"
           },
-          "adminOperation": {
+          "consumeRecord": {
             "type": "boolean"
           },
           "earnRecord": {
             "type": "boolean"
           },
-          "operatorTypeClass": {
+          "operationTypeClass": {
             "type": "string"
           },
-          "operationTypeClass": {
+          "operatorTypeClass": {
             "type": "string"
           }
         }
@@ -25048,6 +25143,9 @@
             "description": "放款时间",
             "example": "2024-01-20 10:31:00"
           },
+          "actualReceiveAmount": {
+            "type": "number"
+          },
           "statusDescription": {
             "type": "string"
           },
@@ -25057,13 +25155,10 @@
           "annualRateAsPercentage": {
             "type": "number"
           },
-          "ltvRatioAsPercentage": {
-            "type": "number"
-          },
           "finalStatus": {
             "type": "boolean"
           },
-          "actualReceiveAmount": {
+          "ltvRatioAsPercentage": {
             "type": "number"
           }
         }
@@ -25146,17 +25241,17 @@
           "averageLtvRatioAsPercentage": {
             "type": "number"
           },
-          "repaymentCompletionRate": {
-            "type": "number"
-          },
-          "maxLtvRatioAsPercentage": {
-            "type": "number"
-          },
           "borrowingExperienceLevel": {
             "type": "string"
           },
           "riskNotice": {
             "type": "string"
+          },
+          "repaymentCompletionRate": {
+            "type": "number"
+          },
+          "maxLtvRatioAsPercentage": {
+            "type": "number"
           }
         }
       },
@@ -25193,15 +25288,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -25211,6 +25297,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -25481,15 +25576,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -25502,6 +25588,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -25930,15 +26025,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -25948,6 +26034,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -25984,15 +26079,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -26002,6 +26088,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -26959,15 +27054,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -26977,6 +27063,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -27376,15 +27471,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -27394,6 +27480,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -27627,12 +27722,12 @@
           "contextData": {
             "type": "string"
           },
+          "terminal": {
+            "type": "boolean"
+          },
           "remainingRetries": {
             "type": "integer",
             "format": "int32"
-          },
-          "terminal": {
-            "type": "boolean"
           }
         }
       },
@@ -27875,10 +27970,10 @@
           "statusDescription": {
             "type": "string"
           },
-          "initialLtvRatioAsPercentage": {
+          "currentAnnualRateAsPercentage": {
             "type": "number"
           },
-          "currentAnnualRateAsPercentage": {
+          "initialLtvRatioAsPercentage": {
             "type": "number"
           },
           "collateralAmountStandard": {
@@ -27887,20 +27982,20 @@
           "currentLtvRatioAsPercentage": {
             "type": "number"
           },
-          "riskLevelDescription": {
-            "type": "string"
+          "annualRateAtCreationAsPercentage": {
+            "type": "number"
           },
           "currentCollateralValue": {
             "type": "number"
           },
-          "rateModified": {
-            "type": "boolean"
+          "riskLevelDescription": {
+            "type": "string"
           },
           "priceChangeRate": {
             "type": "number"
           },
-          "annualRateAtCreationAsPercentage": {
-            "type": "number"
+          "rateModified": {
+            "type": "boolean"
           }
         }
       },
@@ -27937,15 +28032,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -27955,6 +28041,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },
@@ -28231,12 +28326,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
           "size": {
             "type": "integer",
             "format": "int32"
@@ -28253,6 +28342,12 @@
           },
           "sort": {
             "$ref": "#/components/schemas/SortObject"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
           },
           "numberOfElements": {
             "type": "integer",
@@ -29241,15 +29336,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "current": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "pages": {
-            "type": "integer",
-            "format": "int64",
-            "deprecated": true
-          },
           "records": {
             "type": "array",
             "items": {
@@ -29259,6 +29345,15 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int64",
+            "deprecated": true
           }
         }
       },

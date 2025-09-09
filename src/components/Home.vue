@@ -335,7 +335,7 @@ onMounted(() => {
 <style scoped>
 .home-container {
   width: 100%;
-  background: #0A0A0A;
+  background: #000000;
   color: #FFFFFF;
   font-family: 'Inter', sans-serif;
   /* 移除 overflow-x: hidden 和 flex 布局，允许正常滚动 */
@@ -608,7 +608,7 @@ onMounted(() => {
 /* 统计卡片区域 */
 .stats-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
 }
 
 .stats-container {
@@ -659,7 +659,7 @@ onMounted(() => {
 /* Instant Gold Redemption 区域 */
 .redemption-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -752,7 +752,7 @@ onMounted(() => {
 /* Instant Gold Redemption 区域 */
 .redemption-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -845,7 +845,7 @@ onMounted(() => {
 /* 图文框内容区域 */
 .feature-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -939,7 +939,7 @@ onMounted(() => {
 /* 图文框内容区域 */
 .feature-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1035,7 +1035,7 @@ onMounted(() => {
 /* Four Key Advantages of DAO 区域 */
 .advantages-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1136,7 +1136,7 @@ onMounted(() => {
 /* Four Cards 区域 */
 .cards-section {
   padding: 4rem 2rem;
-  background: #0A0A0A;
+  background: #000000;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1509,7 +1509,7 @@ onMounted(() => {
  
  /* Footer 区域 */
  .footer {
-   background: #0A0A0A;
+   background: #000000;
    color: #FFFFFF;
    padding: 4rem 2rem 2rem;
    border-top: 1px solid rgba(255, 255, 255, 0.1);
