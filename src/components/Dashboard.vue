@@ -334,13 +334,12 @@ const handleUserName = () => {
 }
 
 const handleLogout = () => {
-  try {
-    authService.logout()
-  } finally {
-    // 滚动到页面顶部并跳转到首页
-    window.scrollTo(0, 0)
-    router.push('/home')
-  }
+  // TopNavbar已经处理了登出逻辑，这里只需要处理UI更新
+  console.log('🚪 处理登出后的UI更新...')
+  
+  // 滚动到页面顶部并跳转到首页
+  window.scrollTo(0, 0)
+  router.push('/home')
 }
 
 // 组件挂载时检查是否从登录页面跳转过来

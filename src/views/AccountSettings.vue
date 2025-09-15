@@ -1112,12 +1112,12 @@ const handleUserName = () => {
 }
 
 const handleLogout = () => {
-  try {
-    authService.logout()
-  } finally {
-    window.scrollTo(0, 0)
-    router.push('/login')
-  }
+  // TopNavbar已经处理了登出逻辑，这里只需要处理UI更新
+  console.log('🚪 处理登出后的UI更新...')
+  
+  // 滚动到页面顶部并跳转到首页
+  window.scrollTo(0, 0)
+  router.push('/home')
 }
 
 // 开始编辑名称

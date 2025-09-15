@@ -29,10 +29,20 @@
               <input 
                 type="text" 
                 class="form-input" 
+                :class="{ 'input-valid': usernameValid === true, 'input-invalid': usernameValid === false }"
                 :placeholder="$t('auth.enterUsername')"
                 v-model="username"
                 autocomplete="off"
+                @focus="handleFocus('username')"
+                @blur="handleBlur('username')"
               />
+            </div>
+            <div 
+              v-show="usernameFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-valid': usernameValid === true, 'hint-invalid': usernameValid === false }"
+            >
+              {{ $t('auth.usernameHint') }}
             </div>
           </div>
           
@@ -43,10 +53,20 @@
               <input 
                 type="email" 
                 class="form-input" 
+                :class="{ 'input-valid': emailValid === true, 'input-invalid': emailValid === false }"
                 :placeholder="$t('auth.enterEmail')"
                 v-model="email"
                 autocomplete="off"
+                @focus="handleFocus('email')"
+                @blur="handleBlur('email')"
               />
+            </div>
+            <div 
+              v-show="emailFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-valid': emailValid === true, 'hint-invalid': emailValid === false }"
+            >
+              {{ $t('auth.emailHint') }}
             </div>
           </div>
           
@@ -57,13 +77,23 @@
               <input 
                 :type="showPassword ? 'text' : 'password'"
                 class="form-input" 
+                :class="{ 'input-valid': passwordValid === true, 'input-invalid': passwordValid === false }"
                 :placeholder="$t('auth.enterPassword')"
                 v-model="password"
                 autocomplete="new-password"
+                @focus="handleFocus('password')"
+                @blur="handleBlur('password')"
               />
               <button class="password-toggle" @click="togglePassword">
                 <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
               </button>
+            </div>
+            <div 
+              v-show="passwordFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-valid': passwordValid === true, 'hint-invalid': passwordValid === false }"
+            >
+              {{ $t('auth.passwordHint') }}
             </div>
           </div>
           
@@ -74,13 +104,23 @@
               <input 
                 :type="showConfirmPassword ? 'text' : 'password'"
                 class="form-input" 
+                :class="{ 'input-valid': confirmPasswordValid === true, 'input-invalid': confirmPasswordValid === false }"
                 :placeholder="$t('auth.enterConfirmPassword')"
                 v-model="confirmPassword"
                 autocomplete="new-password"
+                @focus="handleFocus('confirmPassword')"
+                @blur="handleBlur('confirmPassword')"
               />
               <button class="password-toggle" @click="toggleConfirmPassword">
                 <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
               </button>
+            </div>
+            <div 
+              v-show="confirmPasswordFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-valid': confirmPasswordValid === true, 'hint-invalid': confirmPasswordValid === false }"
+            >
+              {{ $t('auth.confirmPasswordHint') }}
             </div>
           </div>
           
@@ -107,13 +147,23 @@
               <input 
                 type="text" 
                 class="form-input" 
+                :class="{ 'input-valid': verificationCodeValid === true, 'input-invalid': verificationCodeValid === false }"
                 :placeholder="$t('auth.enterVerificationCode')"
                 v-model="verificationCode"
                 autocomplete="off"
+                @focus="handleFocus('verificationCode')"
+                @blur="handleBlur('verificationCode')"
               />
               <button class="verification-button" @click="getVerification">
                 <span class="verification-text">{{ $t('auth.getEmailVerification') }}</span>
               </button>
+            </div>
+            <div 
+              v-show="verificationCodeFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-valid': verificationCodeValid === true, 'hint-invalid': verificationCodeValid === false }"
+            >
+              {{ $t('auth.verificationCodeHint') }}
             </div>
           </div>
         </div>
@@ -166,6 +216,13 @@ const showConfirmPassword = ref(false)
 const submitting = ref(false)
 const showVerification = ref(false)
 
+// 聚焦状态管理
+const usernameFocused = ref(false)
+const emailFocused = ref(false)
+const passwordFocused = ref(false)
+const confirmPasswordFocused = ref(false)
+const verificationCodeFocused = ref(false)
+
 // 校验规则（与后端一致）
 const usernamePattern = /^[a-zA-Z0-9_]{3,50}$/
 const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
@@ -181,6 +238,32 @@ const canSubmit = computed(() => {
          password.value === confirmPassword.value
 })
 
+// 实时验证状态
+const usernameValid = computed(() => {
+  if (!username.value) return null
+  return usernamePattern.test(username.value)
+})
+
+const emailValid = computed(() => {
+  if (!email.value) return null
+  return emailPattern.test(email.value)
+})
+
+const passwordValid = computed(() => {
+  if (!password.value) return null
+  return password.value.length >= 6
+})
+
+const confirmPasswordValid = computed(() => {
+  if (!confirmPassword.value) return null
+  return password.value === confirmPassword.value
+})
+
+const verificationCodeValid = computed(() => {
+  if (!verificationCode.value) return null
+  return codePattern.test(verificationCode.value)
+})
+
 // 切换密码显示
 const togglePassword = () => {
   showPassword.value = !showPassword.value
@@ -188,6 +271,47 @@ const togglePassword = () => {
 
 const toggleConfirmPassword = () => {
   showConfirmPassword.value = !showConfirmPassword.value
+}
+
+// 聚焦处理函数
+const handleFocus = (field) => {
+  switch (field) {
+    case 'username':
+      usernameFocused.value = true
+      break
+    case 'email':
+      emailFocused.value = true
+      break
+    case 'password':
+      passwordFocused.value = true
+      break
+    case 'confirmPassword':
+      confirmPasswordFocused.value = true
+      break
+    case 'verificationCode':
+      verificationCodeFocused.value = true
+      break
+  }
+}
+
+const handleBlur = (field) => {
+  switch (field) {
+    case 'username':
+      usernameFocused.value = false
+      break
+    case 'email':
+      emailFocused.value = false
+      break
+    case 'password':
+      passwordFocused.value = false
+      break
+    case 'confirmPassword':
+      confirmPasswordFocused.value = false
+      break
+    case 'verificationCode':
+      verificationCodeFocused.value = false
+      break
+  }
 }
 
 // 处理下一步
@@ -486,6 +610,34 @@ const goToHome = () => {
   color: #FFFFFF;
 }
 
+.form-hint {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(-5px);
+  max-height: 0;
+  overflow: hidden;
+}
+
+.form-hint.show {
+  opacity: 1;
+  transform: translateY(0);
+  max-height: 50px;
+}
+
+.hint-valid {
+  color: #4CAF50 !important;
+}
+
+.hint-invalid {
+  color: #F44336 !important;
+}
+
 .input-wrapper {
   position: relative;
   width: 100%;
@@ -512,6 +664,16 @@ const goToHome = () => {
 .form-input:focus {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.input-valid {
+  border: 1px solid #4CAF50 !important;
+  background: rgba(76, 175, 80, 0.1) !important;
+}
+
+.input-invalid {
+  border: 1px solid #F44336 !important;
+  background: rgba(244, 67, 54, 0.1) !important;
 }
 
 /* 密码输入框 */

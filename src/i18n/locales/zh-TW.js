@@ -140,7 +140,13 @@ export default {
     resetting: '重置中...',
     done: '完成',
     gotAccount: '已有帳戶？在此登入',
-    cantVerify: '無法驗證？聯繫客服'
+    cantVerify: '無法驗證？聯繫客服',
+    // 驗證提示
+    usernameHint: '3-50個字符，僅限字母、數字和下劃線',
+    passwordHint: '至少6個字符',
+    emailHint: '請輸入有效的電子郵件地址',
+    verificationCodeHint: '6位數字驗證碼',
+    confirmPasswordHint: '密碼必須匹配'
   },
   
   // 儀表板

@@ -140,7 +140,13 @@ export default {
     resetting: 'Redefinindo...',
     done: 'Concluído',
     gotAccount: 'Tem uma conta? Faça login aqui',
-    cantVerify: 'Não consegue verificar? Entre em contato com o suporte'
+    cantVerify: 'Não consegue verificar? Entre em contato com o suporte',
+    // Dicas de validação
+    usernameHint: '3-50 caracteres, apenas letras, números e sublinhados',
+    passwordHint: 'Pelo menos 6 caracteres',
+    emailHint: 'Por favor, digite um endereço de e-mail válido',
+    verificationCodeHint: 'Código de verificação de 6 dígitos',
+    confirmPasswordHint: 'As senhas devem corresponder'
   },
   
   // Painel

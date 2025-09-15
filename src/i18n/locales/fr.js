@@ -140,7 +140,13 @@
     resetting: 'Réinitialisation...',
     done: 'Terminé',
     gotAccount: 'Vous avez un compte ? Connectez-vous ici',
-    cantVerify: 'Impossible de vérifier ? Contacter le support'
+    cantVerify: 'Impossible de vérifier ? Contacter le support',
+    // Conseils de validation
+    usernameHint: '3-50 caractères, lettres, chiffres et tirets bas uniquement',
+    passwordHint: 'Au moins 6 caractères',
+    emailHint: 'Veuillez saisir une adresse e-mail valide',
+    verificationCodeHint: 'Code de vérification à 6 chiffres',
+    confirmPasswordHint: 'Les mots de passe doivent correspondre'
   },
   
   // Tableau de bord

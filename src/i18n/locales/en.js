@@ -138,6 +138,12 @@ export default {
     resetting: 'Resetting...',
     done: 'Done',
     gotAccount: 'Got an account? Sign in here',
+    // Validation hints
+    usernameHint: '3-50 characters, letters, numbers, and underscores only',
+    passwordHint: 'At least 6 characters',
+    emailHint: 'Please enter a valid email address',
+    verificationCodeHint: '6-digit verification code',
+    confirmPasswordHint: 'Passwords must match',
     cantVerify: 'Can\'t verify? Contact Support'
   },
   
