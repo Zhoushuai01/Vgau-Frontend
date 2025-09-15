@@ -40,7 +40,7 @@
         <!-- Email输入框 -->
         <div class="form-group">
           <label class="form-label">{{ $t('auth.email') }}</label>
-          <div class="input-container">
+          <div class="input-container" :class="{ 'input-invalid': emailValid === false || emailNotRegistered }">
             <div class="input-background"></div>
             <input 
               type="email" 
@@ -48,14 +48,23 @@
               :placeholder="$t('auth.enterEmail')"
               v-model="email"
               autocomplete="off"
+              @focus="handleFocus('email')"
+              @blur="handleBlur('email')"
             />
+          </div>
+          <div 
+            v-show="emailFocused" 
+            class="form-hint show" 
+            :class="{ 'hint-invalid': emailValid === false || emailNotRegistered }"
+          >
+            {{ emailHintText }}
           </div>
         </div>
         
         <!-- Email Verification Code输入框 -->
         <div class="form-group">
           <label class="form-label">{{ $t('auth.emailVerificationCode') }}</label>
-          <div class="input-container verification-container">
+          <div class="input-container verification-container" :class="{ 'input-invalid': verificationCodeValid === false }">
             <div class="input-background"></div>
             <input 
               type="text" 
@@ -63,11 +72,20 @@
               :placeholder="$t('auth.enterVerificationCode')"
               v-model="verificationCode"
               autocomplete="off"
+              @focus="handleFocus('verificationCode')"
+              @blur="handleBlur('verificationCode')"
             />
             <button class="verification-button" @click="getVerification" :disabled="!canSendCode || isLoading">
               <div class="verification-bg"></div>
               <span class="verification-text">{{ canSendCode ? $t('auth.getEmailVerification') : `${$t('auth.sent')} (${formatCountdown(countdown)})` }}</span>
             </button>
+          </div>
+          <div 
+            v-show="verificationCodeFocused" 
+            class="form-hint show" 
+            :class="{ 'hint-invalid': verificationCodeValid === false }"
+          >
+            {{ verificationCodeHintText }}
           </div>
         </div>
         
@@ -87,7 +105,7 @@
         <!-- Reset password输入框 -->
         <div class="form-group">
           <label class="form-label">{{ $t('auth.resetPassword') }}</label>
-          <div class="input-container password-wrapper">
+          <div class="input-container password-wrapper" :class="{ 'input-invalid': passwordValid === false }">
             <div class="input-background"></div>
             <input 
               :type="showPassword ? 'text' : 'password'"
@@ -95,17 +113,26 @@
               :placeholder="$t('auth.enterPassword')"
               v-model="newPassword"
               autocomplete="new-password"
+              @focus="handleFocus('password')"
+              @blur="handleBlur('password')"
             />
             <button class="toggle-password" @click="togglePassword">
               <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
             </button>
+          </div>
+          <div 
+            v-show="passwordFocused" 
+            class="form-hint show" 
+            :class="{ 'hint-invalid': passwordValid === false }"
+          >
+            {{ passwordHintText }}
           </div>
         </div>
         
         <!-- Re-enter password输入框 -->
         <div class="form-group">
           <label class="form-label">{{ $t('auth.reEnterPassword') }}</label>
-          <div class="input-container password-wrapper">
+          <div class="input-container password-wrapper" :class="{ 'input-invalid': confirmPasswordValid === false }">
             <div class="input-background"></div>
             <input 
               :type="showConfirmPassword ? 'text' : 'password'"
@@ -113,10 +140,19 @@
               :placeholder="$t('auth.reEnterPassword')"
               v-model="confirmPassword"
               autocomplete="new-password"
+              @focus="handleFocus('confirmPassword')"
+              @blur="handleBlur('confirmPassword')"
             />
             <button class="toggle-password" @click="toggleConfirmPassword">
               <img :src="showConfirmPassword ? showIcon : hideIcon" alt="Toggle password" />
             </button>
+          </div>
+          <div 
+            v-show="confirmPasswordFocused" 
+            class="form-hint show" 
+            :class="{ 'hint-invalid': confirmPasswordValid === false }"
+          >
+            {{ confirmPasswordHintText }}
           </div>
         </div>
       </div>
@@ -143,7 +179,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import hideIcon from '../assets/hide-icon.svg'
@@ -151,7 +187,7 @@ import showIcon from '../assets/show-icon.svg'
 import { ApiClient } from '../utils/ApiClient.js'
 
 const router = useRouter()
-const { locale, t: $t } = useI18n()
+const { locale, t } = useI18n()
 
 // 响应式数据
 const email = ref('')
@@ -165,6 +201,132 @@ const errorMessage = ref('')
 const successMessage = ref('')
 const countdown = ref(0)
 const canSendCode = ref(true)
+
+// 聚焦状态管理
+const emailFocused = ref(false)
+const verificationCodeFocused = ref(false)
+const passwordFocused = ref(false)
+const confirmPasswordFocused = ref(false)
+
+// 邮箱注册状态
+const emailNotRegistered = ref(false)
+
+// 验证规则
+const emailPattern = /.+@.+\..+/
+const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+const codePattern = /^\d{6}$/
+
+// 实时验证状态
+const emailValid = computed(() => {
+  if (!email.value) return null
+  return emailPattern.test(email.value)
+})
+
+const verificationCodeValid = computed(() => {
+  if (!verificationCode.value) return null
+  return codePattern.test(verificationCode.value)
+})
+
+const passwordValid = computed(() => {
+  if (!newPassword.value) return null
+  return newPassword.value.length >= 6
+})
+
+const confirmPasswordValid = computed(() => {
+  if (!confirmPassword.value) return null
+  return newPassword.value === confirmPassword.value
+})
+
+// 提示信息
+const emailHintText = computed(() => {
+  if (!emailFocused.value) return ''
+  if (emailNotRegistered.value) {
+    return t('auth.emailNotRegistered')
+  }
+  if (emailValid.value === false) {
+    return t('auth.emailFormatError')
+  }
+  return t('auth.emailHint')
+})
+
+const verificationCodeHintText = computed(() => {
+  if (!verificationCodeFocused.value) return ''
+  if (verificationCodeValid.value === false) {
+    return t('auth.verificationCodeFormatError')
+  }
+  return t('auth.verificationCodeHint')
+})
+
+const passwordHintText = computed(() => {
+  if (!passwordFocused.value) return ''
+  if (passwordValid.value === false) {
+    return t('auth.passwordLengthError')
+  }
+  return t('auth.passwordLengthError')
+})
+
+const confirmPasswordHintText = computed(() => {
+  if (!confirmPasswordFocused.value) return ''
+  if (confirmPasswordValid.value === false) {
+    return t('auth.passwordsNotConsistent')
+  }
+  return t('auth.confirmPasswordHint')
+})
+
+// 检查邮箱是否已注册
+const checkEmailRegistration = async () => {
+  if (!email.value || !emailPattern.test(email.value)) {
+    emailNotRegistered.value = false
+    return
+  }
+  
+  try {
+    const response = await ApiClient.get('/api/auth/check-availability', {
+      params: { email: email.value }
+    })
+    // 如果 email: true 表示邮箱未被注册（可用），如果 email: false 表示邮箱已注册（不可用）
+    emailNotRegistered.value = response.data.data.email
+  } catch (error) {
+    console.error('检查邮箱注册状态失败:', error)
+    emailNotRegistered.value = false
+  }
+}
+
+// 聚焦处理函数
+const handleFocus = (field) => {
+  switch (field) {
+    case 'email':
+      emailFocused.value = true
+      break
+    case 'verificationCode':
+      verificationCodeFocused.value = true
+      break
+    case 'password':
+      passwordFocused.value = true
+      break
+    case 'confirmPassword':
+      confirmPasswordFocused.value = true
+      break
+  }
+}
+
+const handleBlur = (field) => {
+  switch (field) {
+    case 'email':
+      emailFocused.value = false
+      checkEmailRegistration()
+      break
+    case 'verificationCode':
+      verificationCodeFocused.value = false
+      break
+    case 'password':
+      passwordFocused.value = false
+      break
+    case 'confirmPassword':
+      confirmPasswordFocused.value = false
+      break
+  }
+}
 
 // 倒计时功能
 const startCountdown = () => {
@@ -187,14 +349,20 @@ const formatCountdown = (seconds) => {
 // 发送重置密码验证码
 const getVerification = async () => {
   if (!email.value) {
-    errorMessage.value = $t('auth.enterEmail')
+    errorMessage.value = t('auth.enterEmail')
     return
   }
   
   // 验证邮箱格式
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(email.value)) {
-    errorMessage.value = $t('auth.invalidEmail')
+    errorMessage.value = t('auth.invalidEmail')
+    return
+  }
+  
+  // 检查邮箱是否已注册
+  if (emailNotRegistered.value) {
+    errorMessage.value = t('auth.emailNotRegistered')
     return
   }
   
@@ -212,14 +380,14 @@ const getVerification = async () => {
     
     // 直接处理axios响应数据
     if (response.data && response.data.success) {
-      successMessage.value = $t('auth.resetCodeSent')
+      successMessage.value = t('auth.resetCodeSent')
       startCountdown()
     } else {
-      errorMessage.value = response.data?.message || $t('auth.loginFailed')
+      errorMessage.value = response.data?.message || t('auth.loginFailed')
     }
   } catch (error) {
     console.error('Send verification code error:', error)
-    errorMessage.value = error.response?.data?.message || $t('auth.loginFailed')
+    errorMessage.value = error.response?.data?.message || t('auth.loginFailed')
   } finally {
     isLoading.value = false
   }
@@ -237,17 +405,17 @@ const toggleConfirmPassword = () => {
 const handleDone = async () => {
   // 验证输入
   if (!email.value || !newPassword.value || !confirmPassword.value || !verificationCode.value) {
-    errorMessage.value = $t('auth.fillEmailPassword')
+    errorMessage.value = t('auth.fillEmailPassword')
     return
   }
   
   if (newPassword.value !== confirmPassword.value) {
-    errorMessage.value = $t('auth.passwordsNotMatch')
+    errorMessage.value = t('auth.passwordsNotMatch')
     return
   }
   
   if (newPassword.value.length < 6) {
-    errorMessage.value = $t('auth.passwordTooShort')
+    errorMessage.value = t('auth.passwordTooShort')
     return
   }
   
@@ -264,7 +432,7 @@ const handleDone = async () => {
     
     // 使用统一的响应处理方式
     if (response.data && response.data.success) {
-      successMessage.value = $t('auth.passwordResetSuccess')
+      successMessage.value = t('auth.passwordResetSuccess')
       
       // 清理可能的缓存和会话状态
       localStorage.removeItem('authToken')
@@ -287,11 +455,11 @@ const handleDone = async () => {
         router.push('/login')
       }, 3000)
     } else {
-      errorMessage.value = response.data?.message || $t('auth.loginFailed')
+      errorMessage.value = response.data?.message || t('auth.loginFailed')
     }
   } catch (error) {
     console.error('Reset password error:', error)
-    errorMessage.value = error.response?.data?.message || $t('auth.loginFailed')
+    errorMessage.value = error.response?.data?.message || t('auth.loginFailed')
   } finally {
     isLoading.value = false
   }
@@ -538,6 +706,30 @@ onMounted(() => {
   margin: 0;
 }
 
+.form-hint {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(-5px);
+  max-height: 0;
+  overflow: hidden;
+}
+
+.form-hint.show {
+  opacity: 1;
+  transform: translateY(0);
+  max-height: 50px;
+}
+
+.hint-invalid {
+  color: #F44336 !important;
+}
+
 .input-container {
   position: relative;
   width: 458px;
@@ -584,6 +776,17 @@ onMounted(() => {
 
 .form-input::placeholder {
   color: rgba(255, 255, 255, 0.2);
+}
+
+/* 验证状态样式 - 在输入框外面显示红色边框 */
+.input-container.input-invalid {
+  border: 1px solid #F44336 !important;
+  border-radius: 5.23px;
+}
+
+/* 聚焦状态下的验证样式 */
+.input-container.input-invalid:focus-within {
+  border: 1px solid #F44336 !important;
 }
 
 /* 验证码支持链接样式 */

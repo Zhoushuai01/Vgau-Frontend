@@ -143,10 +143,23 @@
     cantVerify: 'Impossible de vérifier ? Contacter le support',
     // Conseils de validation
     usernameHint: '3-50 caractères, lettres, chiffres et tirets bas uniquement',
-    passwordHint: 'Au moins 6 caractères',
+      passwordHint: '',
     emailHint: 'Veuillez saisir une adresse e-mail valide',
     verificationCodeHint: 'Code de vérification à 6 chiffres',
-    confirmPasswordHint: 'Les mots de passe doivent correspondre'
+    confirmPasswordHint: 'Les mots de passe doivent correspondre',
+    // Messages de validation supplémentaires
+    passwordsNotConsistent: 'Les deux mots de passe saisis sont incohérents',
+    usernameFormatError: 'Le nom d\'utilisateur doit contenir 3-50 caractères, lettres, chiffres et tirets bas uniquement',
+    emailFormatError: 'Veuillez saisir une adresse e-mail valide',
+    passwordLengthError: 'Le mot de passe doit contenir au moins 6 caractères',
+    usernameAlreadyTaken: 'Le nom d\'utilisateur est déjà pris',
+    emailAlreadyTaken: 'L\'e-mail est déjà pris',
+    pleaseEnterEmail: 'Veuillez d\'abord saisir l\'adresse e-mail',
+    verificationCodeSent: 'Code de vérification envoyé à votre e-mail',
+    pleaseEnterVerificationCode: 'Veuillez saisir le code de vérification',
+    verificationCodeFormatError: 'Le code de vérification doit contenir 6 chiffres',
+    twoFASuccessButProcessFailed: 'Vérification 2FA réussie, mais traitement échoué. Veuillez actualiser la page et réessayer',
+    emailNotRegistered: 'Cette adresse e-mail n\'est pas enregistrée'
   },
   
   // Tableau de bord

@@ -143,10 +143,23 @@ export default {
     cantVerify: 'Não consegue verificar? Entre em contato com o suporte',
     // Dicas de validação
     usernameHint: '3-50 caracteres, apenas letras, números e sublinhados',
-    passwordHint: 'Pelo menos 6 caracteres',
+      passwordHint: '',
     emailHint: 'Por favor, digite um endereço de e-mail válido',
     verificationCodeHint: 'Código de verificação de 6 dígitos',
-    confirmPasswordHint: 'As senhas devem corresponder'
+    confirmPasswordHint: 'As senhas devem corresponder',
+    // Mensagens de validação adicionais
+    passwordsNotConsistent: 'As duas senhas inseridas são inconsistentes',
+    usernameFormatError: 'Nome de usuário deve ter 3-50 caracteres, apenas letras, números e sublinhados',
+    emailFormatError: 'Por favor, digite um endereço de e-mail válido',
+    passwordLengthError: 'A senha deve ter pelo menos 6 caracteres',
+    usernameAlreadyTaken: 'Nome de usuário já está em uso',
+    emailAlreadyTaken: 'E-mail já está em uso',
+    pleaseEnterEmail: 'Por favor, digite o endereço de e-mail primeiro',
+    verificationCodeSent: 'Código de verificação enviado para seu e-mail',
+    pleaseEnterVerificationCode: 'Por favor, digite o código de verificação',
+    verificationCodeFormatError: 'Código de verificação deve ter 6 dígitos',
+    twoFASuccessButProcessFailed: 'Verificação 2FA bem-sucedida, mas processamento falhou. Atualize a página e tente novamente',
+    emailNotRegistered: 'Este e-mail não está registrado'
   },
   
   // Painel

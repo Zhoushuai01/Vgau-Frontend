@@ -140,11 +140,24 @@ export default {
     gotAccount: 'Got an account? Sign in here',
     // Validation hints
     usernameHint: '3-50 characters, letters, numbers, and underscores only',
-    passwordHint: 'At least 6 characters',
+      passwordHint: '',
     emailHint: 'Please enter a valid email address',
     verificationCodeHint: '6-digit verification code',
     confirmPasswordHint: 'Passwords must match',
-    cantVerify: 'Can\'t verify? Contact Support'
+    cantVerify: 'Can\'t verify? Contact Support',
+    // Additional validation messages
+    passwordsNotConsistent: 'The two passwords entered are inconsistent',
+    usernameFormatError: 'Username must be 3-50 characters, letters, numbers, or underscores only',
+    emailFormatError: 'Please enter a valid email address',
+    passwordLengthError: 'Password must be at least 6 characters',
+    usernameAlreadyTaken: 'Username is already taken',
+    emailAlreadyTaken: 'Email is already taken',
+    pleaseEnterEmail: 'Please enter email address first',
+    verificationCodeSent: 'Verification code sent to your email',
+    pleaseEnterVerificationCode: 'Please enter verification code',
+    verificationCodeFormatError: 'Verification code must be 6 digits',
+    twoFASuccessButProcessFailed: '2FA verification successful, but processing failed. Please refresh the page and try again',
+    emailNotRegistered: 'This email is not registered'
   },
   
   // Dashboard

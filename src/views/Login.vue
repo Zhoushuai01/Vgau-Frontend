@@ -40,29 +40,47 @@
       <!-- Email输入框 -->
       <div class="form-group">
         <label class="form-label">{{ $t('auth.email') }}</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" :class="{ 'input-invalid': emailValid === false || emailNotRegistered }">
           <input 
             type="email" 
             class="form-input" 
             :placeholder="$t('auth.enterEmail')"
             v-model="email"
+            @focus="handleFocus('email')"
+            @blur="handleBlur('email')"
           />
+        </div>
+        <div 
+          v-show="emailFocused" 
+          class="form-hint show" 
+          :class="{ 'hint-invalid': emailValid === false || emailNotRegistered }"
+        >
+          {{ emailHintText }}
         </div>
       </div>
       
       <!-- Password输入框 -->
       <div class="form-group">
         <label class="form-label">{{ $t('auth.password') }}</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" :class="{ 'input-invalid': passwordValid === false }">
           <input 
             :type="showPassword ? 'text' : 'password'"
             class="form-input" 
             :placeholder="$t('auth.enterPassword')"
             v-model="password"
+            @focus="handleFocus('password')"
+            @blur="handleBlur('password')"
           />
           <button class="toggle-password" @click="togglePassword">
             <img :src="showPassword ? showIcon : hideIcon" alt="Toggle password" />
           </button>
+        </div>
+        <div 
+          v-show="passwordFocused" 
+          class="form-hint show" 
+          :class="{ 'hint-invalid': passwordValid === false }"
+        >
+          {{ passwordHintText }}
         </div>
         <a href="#" @click.prevent="goToForgotPassword" class="forgot-password">{{ $t('auth.passwordForgotten') }}</a>
       </div>
@@ -112,14 +130,100 @@ import hideIcon from '../assets/hide-icon.svg'
 import showIcon from '../assets/show-icon.svg'
 import authService from '../services/authService'
 import TwoFactorAuthModal from '../components/TwoFactorAuthModal.vue'
+import { ApiClient } from '../utils/ApiClient.js'
 
 const router = useRouter()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 // 响应式数据
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false) // 默认密码隐藏
+
+// 聚焦状态管理
+const emailFocused = ref(false)
+const passwordFocused = ref(false)
+
+// 邮箱注册状态
+const emailNotRegistered = ref(false)
+
+// 验证规则
+const emailPattern = /.+@.+\..+/
+const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+
+// 实时验证状态
+const emailValid = computed(() => {
+  if (!email.value) return null
+  return emailPattern.test(email.value)
+})
+
+const passwordValid = computed(() => {
+  if (!password.value) return null
+  return password.value.length >= 6
+})
+
+// 提示信息
+const emailHintText = computed(() => {
+  if (!emailFocused.value) return ''
+  if (emailNotRegistered.value) {
+    return t('auth.emailNotRegistered')
+  }
+  if (emailValid.value === false) {
+    return t('auth.emailFormatError')
+  }
+  return t('auth.emailHint')
+})
+
+const passwordHintText = computed(() => {
+  if (!passwordFocused.value) return ''
+  if (passwordValid.value === false) {
+    return t('auth.passwordLengthError')
+  }
+  return t('auth.passwordLengthError')
+})
+
+// 检查邮箱是否已注册
+const checkEmailRegistration = async () => {
+  if (!email.value || !emailPattern.test(email.value)) {
+    emailNotRegistered.value = false
+    return
+  }
+  
+  try {
+    const response = await ApiClient.get('/api/auth/check-availability', {
+      params: { email: email.value }
+    })
+    // 如果 email: true 表示邮箱未被注册（可用），如果 email: false 表示邮箱已注册（不可用）
+    emailNotRegistered.value = response.data.data.email
+  } catch (error) {
+    console.error('检查邮箱注册状态失败:', error)
+    emailNotRegistered.value = false
+  }
+}
+
+// 聚焦处理函数
+const handleFocus = (field) => {
+  switch (field) {
+    case 'email':
+      emailFocused.value = true
+      break
+    case 'password':
+      passwordFocused.value = true
+      break
+  }
+}
+
+const handleBlur = (field) => {
+  switch (field) {
+    case 'email':
+      emailFocused.value = false
+      checkEmailRegistration()
+      break
+    case 'password':
+      passwordFocused.value = false
+      break
+  }
+}
 
 // 检查并填充注册的账户信息
 const loadRegisteredAccount = () => {
@@ -212,7 +316,7 @@ const togglePassword = () => {
 const handleSignIn = async () => {
   // 基本验证
   if (!email.value || !password.value) {
-    alert(locale.value === 'zh-TW' ? '請填寫郵箱和密碼' : $t('auth.fillEmailPassword'))
+    alert($t('auth.fillEmailPassword'))
     return
   }
   
@@ -355,7 +459,7 @@ const handleSignIn = async () => {
 
     // 登录失败
     console.log('❌ 登录失败:', result.message)
-    alert(result.message || (locale.value === 'zh-TW' ? '登入失敗，請檢查郵箱和密碼' : $t('auth.loginFailed')))
+    alert(result.message || $t('auth.loginFailed'))
   } catch (error) {
     console.error('❌ 登录错误:', error)
     
@@ -456,7 +560,7 @@ const handle2FASuccess = async (result) => {
     
   } catch (error) {
     console.error('❌ 2FA成功处理失败:', error)
-    alert('2FA验证成功，但处理失败，请刷新页面重试')
+    alert($t('auth.twoFASuccessButProcessFailed'))
     // 即使处理失败，也要关闭模态框
     twoFAVisible.value = false
   }
@@ -693,6 +797,30 @@ const handle2FAPartialSuccess = (result) => {
   color: #FFFFFF;
 }
 
+.form-hint {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(-5px);
+  max-height: 0;
+  overflow: hidden;
+}
+
+.form-hint.show {
+  opacity: 1;
+  transform: translateY(0);
+  max-height: 50px;
+}
+
+.hint-invalid {
+  color: #F44336 !important;
+}
+
 .input-wrapper {
   position: relative;
   width: 324px;
@@ -748,6 +876,17 @@ const handle2FAPartialSuccess = (result) => {
 .form-input:active {
   background: rgba(255, 255, 255, 0.05) !important;
   background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* 验证状态样式 - 在输入框外面显示红色边框 */
+.input-wrapper.input-invalid {
+  border: 1px solid #F44336 !important;
+  border-radius: 5.23px;
+}
+
+/* 聚焦状态下的验证样式 */
+.input-wrapper.input-invalid:focus-within {
+  border: 1px solid #F44336 !important;
 }
 
 /* 处理浏览器自动填充样式 - 强力覆盖 */

@@ -25,59 +25,58 @@
           <!-- Username输入框 -->
           <div class="form-group">
             <label class="form-label">{{ $t('auth.username') }} ({{ $t('auth.cannotBeChanged') }})</label>
-            <div class="input-wrapper">
+            <div class="input-wrapper" :class="{ 'input-invalid': usernameValid === false || usernameTaken }">
               <input 
                 type="text" 
                 class="form-input" 
-                :class="{ 'input-valid': usernameValid === true, 'input-invalid': usernameValid === false }"
                 :placeholder="$t('auth.enterUsername')"
                 v-model="username"
                 autocomplete="off"
                 @focus="handleFocus('username')"
                 @blur="handleBlur('username')"
+                @input="checkUsernameAvailability"
               />
             </div>
             <div 
               v-show="usernameFocused" 
               class="form-hint show" 
-              :class="{ 'hint-valid': usernameValid === true, 'hint-invalid': usernameValid === false }"
+              :class="{ 'hint-invalid': usernameValid === false || usernameTaken }"
             >
-              {{ $t('auth.usernameHint') }}
+              {{ usernameHintText }}
             </div>
           </div>
           
           <!-- Email输入框 -->
           <div class="form-group">
             <label class="form-label">{{ $t('auth.email') }}</label>
-            <div class="input-wrapper">
+            <div class="input-wrapper" :class="{ 'input-invalid': emailValid === false || emailTaken }">
               <input 
                 type="email" 
                 class="form-input" 
-                :class="{ 'input-valid': emailValid === true, 'input-invalid': emailValid === false }"
                 :placeholder="$t('auth.enterEmail')"
                 v-model="email"
                 autocomplete="off"
                 @focus="handleFocus('email')"
                 @blur="handleBlur('email')"
+                @input="checkEmailAvailability"
               />
             </div>
             <div 
               v-show="emailFocused" 
               class="form-hint show" 
-              :class="{ 'hint-valid': emailValid === true, 'hint-invalid': emailValid === false }"
+              :class="{ 'hint-invalid': emailValid === false || emailTaken }"
             >
-              {{ $t('auth.emailHint') }}
+              {{ emailHintText }}
             </div>
           </div>
           
           <!-- Login Password输入框 -->
           <div class="form-group">
             <label class="form-label">{{ $t('auth.loginPassword') }}</label>
-            <div class="input-wrapper password-wrapper">
+            <div class="input-wrapper password-wrapper" :class="{ 'input-invalid': passwordValid === false }">
               <input 
                 :type="showPassword ? 'text' : 'password'"
                 class="form-input" 
-                :class="{ 'input-valid': passwordValid === true, 'input-invalid': passwordValid === false }"
                 :placeholder="$t('auth.enterPassword')"
                 v-model="password"
                 autocomplete="new-password"
@@ -91,20 +90,19 @@
             <div 
               v-show="passwordFocused" 
               class="form-hint show" 
-              :class="{ 'hint-valid': passwordValid === true, 'hint-invalid': passwordValid === false }"
+              :class="{ 'hint-invalid': passwordValid === false }"
             >
-              {{ $t('auth.passwordHint') }}
+              {{ passwordHintText }}
             </div>
           </div>
           
           <!-- Re-enter password输入框 -->
           <div class="form-group">
             <label class="form-label">{{ $t('auth.reEnterPassword') }}</label>
-            <div class="input-wrapper password-wrapper">
+            <div class="input-wrapper password-wrapper" :class="{ 'input-invalid': confirmPasswordValid === false }">
               <input 
                 :type="showConfirmPassword ? 'text' : 'password'"
                 class="form-input" 
-                :class="{ 'input-valid': confirmPasswordValid === true, 'input-invalid': confirmPasswordValid === false }"
                 :placeholder="$t('auth.enterConfirmPassword')"
                 v-model="confirmPassword"
                 autocomplete="new-password"
@@ -118,9 +116,9 @@
             <div 
               v-show="confirmPasswordFocused" 
               class="form-hint show" 
-              :class="{ 'hint-valid': confirmPasswordValid === true, 'hint-invalid': confirmPasswordValid === false }"
+              :class="{ 'hint-invalid': confirmPasswordValid === false }"
             >
-              {{ $t('auth.confirmPasswordHint') }}
+              {{ confirmPasswordHintText }}
             </div>
           </div>
           
@@ -143,11 +141,10 @@
         <div class="verification-form" v-if="showVerification">
           <div class="form-group">
             <label class="form-label">{{ $t('auth.emailVerificationCode') }}</label>
-            <div class="input-wrapper verification-wrapper">
+            <div class="input-wrapper verification-wrapper" :class="{ 'input-invalid': verificationCodeValid === false }">
               <input 
                 type="text" 
                 class="form-input" 
-                :class="{ 'input-valid': verificationCodeValid === true, 'input-invalid': verificationCodeValid === false }"
                 :placeholder="$t('auth.enterVerificationCode')"
                 v-model="verificationCode"
                 autocomplete="off"
@@ -161,9 +158,9 @@
             <div 
               v-show="verificationCodeFocused" 
               class="form-hint show" 
-              :class="{ 'hint-valid': verificationCodeValid === true, 'hint-invalid': verificationCodeValid === false }"
+              :class="{ 'hint-invalid': verificationCodeValid === false }"
             >
-              {{ $t('auth.verificationCodeHint') }}
+              {{ verificationCodeHintText }}
             </div>
           </div>
         </div>
@@ -202,7 +199,7 @@ import { ApiClient, ApiErrorHandler } from '../utils/ApiClient'
 
 const router = useRouter()
 const route = useRoute()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 // 响应式数据
 const username = ref('')
@@ -235,7 +232,9 @@ const canSubmit = computed(() => {
          emailPattern.test(email.value || '') &&
          password.value.length >= 6 &&
          !!confirmPassword.value &&
-         password.value === confirmPassword.value
+         password.value === confirmPassword.value &&
+         !usernameTaken.value &&
+         !emailTaken.value
 })
 
 // 实时验证状态
@@ -248,6 +247,14 @@ const emailValid = computed(() => {
   if (!email.value) return null
   return emailPattern.test(email.value)
 })
+
+// 用户名和邮箱占用状态
+const usernameTaken = ref(false)
+const emailTaken = ref(false)
+
+// 防抖定时器
+let usernameCheckTimer = null
+let emailCheckTimer = null
 
 const passwordValid = computed(() => {
   if (!password.value) return null
@@ -264,6 +271,53 @@ const verificationCodeValid = computed(() => {
   return codePattern.test(verificationCode.value)
 })
 
+// 提示信息
+const usernameHintText = computed(() => {
+  if (!usernameFocused.value) return ''
+  if (usernameTaken.value) {
+    return t('auth.usernameAlreadyTaken')
+  }
+  if (usernameValid.value === false) {
+    return t('auth.usernameFormatError')
+  }
+  return t('auth.usernameHint')
+})
+
+const emailHintText = computed(() => {
+  if (!emailFocused.value) return ''
+  if (emailTaken.value) {
+    return t('auth.emailAlreadyTaken')
+  }
+  if (emailValid.value === false) {
+    return t('auth.emailFormatError')
+  }
+  return t('auth.emailHint')
+})
+
+const passwordHintText = computed(() => {
+  if (!passwordFocused.value) return ''
+  if (passwordValid.value === false) {
+    return t('auth.passwordLengthError')
+  }
+  return t('auth.passwordLengthError')
+})
+
+const confirmPasswordHintText = computed(() => {
+  if (!confirmPasswordFocused.value) return ''
+  if (confirmPasswordValid.value === false) {
+    return t('auth.passwordsNotConsistent')
+  }
+  return t('auth.confirmPasswordHint')
+})
+
+const verificationCodeHintText = computed(() => {
+  if (!verificationCodeFocused.value) return ''
+  if (verificationCodeValid.value === false) {
+    return t('auth.verificationCodeFormatError')
+  }
+  return t('auth.verificationCodeHint')
+})
+
 // 切换密码显示
 const togglePassword = () => {
   showPassword.value = !showPassword.value
@@ -271,6 +325,54 @@ const togglePassword = () => {
 
 const toggleConfirmPassword = () => {
   showConfirmPassword.value = !showConfirmPassword.value
+}
+
+// 检查用户名是否被占用（带防抖）
+const checkUsernameAvailability = async () => {
+  if (usernameCheckTimer) {
+    clearTimeout(usernameCheckTimer)
+  }
+  
+  usernameCheckTimer = setTimeout(async () => {
+    if (!username.value || !usernamePattern.test(username.value)) {
+      usernameTaken.value = false
+      return
+    }
+    
+    try {
+      const response = await ApiClient.get('/api/auth/check-availability', {
+        params: { username: username.value }
+      })
+      usernameTaken.value = !response.data.data.username
+    } catch (error) {
+      console.error('检查用户名失败:', error)
+      usernameTaken.value = false
+    }
+  }, 500) // 500ms 防抖
+}
+
+// 检查邮箱是否被占用（带防抖）
+const checkEmailAvailability = async () => {
+  if (emailCheckTimer) {
+    clearTimeout(emailCheckTimer)
+  }
+  
+  emailCheckTimer = setTimeout(async () => {
+    if (!email.value || !emailPattern.test(email.value)) {
+      emailTaken.value = false
+      return
+    }
+    
+    try {
+      const response = await ApiClient.get('/api/auth/check-availability', {
+        params: { email: email.value }
+      })
+      emailTaken.value = !response.data.data.email
+    } catch (error) {
+      console.error('检查邮箱失败:', error)
+      emailTaken.value = false
+    }
+  }, 500) // 500ms 防抖
 }
 
 // 聚焦处理函数
@@ -298,9 +400,11 @@ const handleBlur = (field) => {
   switch (field) {
     case 'username':
       usernameFocused.value = false
+      checkUsernameAvailability()
       break
     case 'email':
       emailFocused.value = false
+      checkEmailAvailability()
       break
     case 'password':
       passwordFocused.value = false
@@ -319,22 +423,22 @@ const handleNext = async () => {
   if (!canSubmit.value) return
   
   if (password.value !== confirmPassword.value) {
-    alert('两次输入的密码不一致')
+    alert($t('auth.passwordsNotConsistent'))
     return
   }
   try {
     submitting.value = true
     // 可选：检查用户名/邮箱可用性
     if (!usernamePattern.test(username.value)) {
-      alert('用户名需为3-50位字母、数字或下划线')
+      alert($t('auth.usernameFormatError'))
       return
     }
     if (!emailPattern.test(email.value)) {
-      alert('请输入有效的邮箱地址')
+      alert($t('auth.emailFormatError'))
       return
     }
     if (!passwordPattern.test(password.value)) {
-      alert('密码至少需要6位')
+      alert($t('auth.passwordLengthError'))
       return
     }
     const resp = await ApiClient.get('/api/auth/check-availability', {
@@ -342,8 +446,8 @@ const handleNext = async () => {
     })
     const available = resp?.data?.data
     if (available && (available.username === false || available.email === false)) {
-      if (available.username === false) alert('用户名已被占用')
-      if (available.email === false) alert('邮箱已被占用')
+      if (available.username === false) alert($t('auth.usernameAlreadyTaken'))
+      if (available.email === false) alert($t('auth.emailAlreadyTaken'))
       return
     }
     // 进入验证码步骤
@@ -358,11 +462,11 @@ const handleNext = async () => {
 // 获取验证码
 const getVerification = async () => {
   if (!email.value) {
-    alert('请先输入邮箱地址')
+    alert($t('auth.pleaseEnterEmail'))
     return
   }
   if (!emailPattern.test(email.value)) {
-    alert('请输入有效的邮箱地址')
+    alert($t('auth.emailFormatError'))
     return
   }
   try {
@@ -370,7 +474,7 @@ const getVerification = async () => {
     await ApiClient.post('/api/auth/send-registry-email-verify-code', null, {
       params: { email: email.value }
     })
-    alert('验证码已发送到您的邮箱')
+    alert($t('auth.verificationCodeSent'))
   } catch (error) {
     console.error('发送注册验证码失败:', error?.response?.data || error)
     alert(ApiErrorHandler.getErrorMessage(error))
@@ -382,11 +486,11 @@ const getVerification = async () => {
 // 处理注册
 const handleSignUp = async () => {
   if (!verificationCode.value) {
-    alert('请输入验证码')
+    alert($t('auth.pleaseEnterVerificationCode'))
     return
   }
   if (!codePattern.test(verificationCode.value)) {
-    alert('验证码为6位数字')
+    alert($t('auth.verificationCodeFormatError'))
     return
   }
   try {
@@ -630,10 +734,6 @@ const goToHome = () => {
   max-height: 50px;
 }
 
-.hint-valid {
-  color: #4CAF50 !important;
-}
-
 .hint-invalid {
   color: #F44336 !important;
 }
@@ -666,14 +766,15 @@ const goToHome = () => {
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.input-valid {
-  border: 1px solid #4CAF50 !important;
-  background: rgba(76, 175, 80, 0.1) !important;
+/* 验证状态样式 - 在输入框外面显示红色边框 */
+.input-wrapper.input-invalid {
+  border: 1px solid #F44336 !important;
+  border-radius: 8px;
 }
 
-.input-invalid {
+/* 聚焦状态下的验证样式 */
+.input-wrapper.input-invalid:focus-within {
   border: 1px solid #F44336 !important;
-  background: rgba(244, 67, 54, 0.1) !important;
 }
 
 /* 密码输入框 */

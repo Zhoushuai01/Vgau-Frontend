@@ -143,10 +143,23 @@ export default {
     cantVerify: '無法驗證？聯繫客服',
     // 驗證提示
     usernameHint: '3-50個字符，僅限字母、數字和下劃線',
-    passwordHint: '至少6個字符',
+      passwordHint: '',
     emailHint: '請輸入有效的電子郵件地址',
     verificationCodeHint: '6位數字驗證碼',
-    confirmPasswordHint: '密碼必須匹配'
+    confirmPasswordHint: '密碼必須匹配',
+    // 額外驗證消息
+    passwordsNotConsistent: '兩次輸入的密碼不一致',
+    usernameFormatError: '用戶名需為3-50位字母、數字或下劃線',
+    emailFormatError: '請輸入有效的郵箱地址',
+    passwordLengthError: '密碼至少需要6位',
+    usernameAlreadyTaken: '用戶名已被占用',
+    emailAlreadyTaken: '郵箱已被占用',
+    pleaseEnterEmail: '請先輸入郵箱地址',
+    verificationCodeSent: '驗證碼已發送到您的郵箱',
+    pleaseEnterVerificationCode: '請輸入驗證碼',
+    verificationCodeFormatError: '驗證碼為6位數字',
+    twoFASuccessButProcessFailed: '2FA驗證成功，但處理失敗，請刷新頁面重試',
+    emailNotRegistered: '此郵箱未註冊'
   },
   
   // 儀表板

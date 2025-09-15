@@ -143,10 +143,23 @@ export default {
     cantVerify: 'لا يمكن التحقق؟ اتصل بالدعم',
     // تلميحات التحقق
     usernameHint: '3-50 حرف، أحرف وأرقام وشرطة سفلية فقط',
-    passwordHint: '6 أحرف على الأقل',
+      passwordHint: '',
     emailHint: 'يرجى إدخال عنوان بريد إلكتروني صحيح',
     verificationCodeHint: 'رمز التحقق المكون من 6 أرقام',
-    confirmPasswordHint: 'يجب أن تتطابق كلمات المرور'
+    confirmPasswordHint: 'يجب أن تتطابق كلمات المرور',
+    // رسائل التحقق الإضافية
+    passwordsNotConsistent: 'كلمات المرور المدخلة غير متسقة',
+    usernameFormatError: 'اسم المستخدم يجب أن يكون 3-50 حرف، أحرف وأرقام وشرطة سفلية فقط',
+    emailFormatError: 'يرجى إدخال عنوان بريد إلكتروني صحيح',
+    passwordLengthError: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
+    usernameAlreadyTaken: 'اسم المستخدم مستخدم بالفعل',
+    emailAlreadyTaken: 'البريد الإلكتروني مستخدم بالفعل',
+    pleaseEnterEmail: 'يرجى إدخال عنوان البريد الإلكتروني أولاً',
+    verificationCodeSent: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني',
+    pleaseEnterVerificationCode: 'يرجى إدخال رمز التحقق',
+    verificationCodeFormatError: 'رمز التحقق يجب أن يكون 6 أرقام',
+    twoFASuccessButProcessFailed: 'تم التحقق من 2FA بنجاح، لكن فشل المعالجة. يرجى تحديث الصفحة والمحاولة مرة أخرى',
+    emailNotRegistered: 'هذا البريد الإلكتروني غير مسجل'
   },
   
   // لوحة التحكم
