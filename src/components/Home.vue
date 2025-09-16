@@ -8,7 +8,15 @@
       
       <div class="navbar-buttons">
         <button class="btn btn-dapp" @click="goToDapp">Dapp</button>
-        <button class="btn btn-login" @click="goToLogin">{{ $t('home.loginSignUp') }}</button>
+        <!-- 未登录状态：显示登录和注册按钮 -->
+        <template v-if="!isLoggedIn">
+          <button class="btn btn-login" @click="goToLogin">{{ $t('home.login') }}</button>
+          <button class="btn btn-register" @click="goToRegister">{{ $t('home.register') }}</button>
+        </template>
+        <!-- 已登录状态：显示登出按钮 -->
+        <template v-else>
+          <button class="btn btn-logout" @click="handleLogout">{{ $t('home.logout') }}</button>
+        </template>
         <div class="language-container" @mouseenter="handleLanguageContainerEnter" @mouseleave="handleLanguageContainerLeave">
           <button class="btn btn-language">{{ $t('common.language') }}</button>
           <!-- 语言选择下拉框 -->
@@ -223,10 +231,14 @@
 import { useRouter } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import authService from '../services/authService'
 
 // 语言选择下拉框状态
 const showLanguageDropdown = ref(false)
 let hideTimeout = null
+
+// 登录状态
+const isLoggedIn = ref(false)
 
 // 获取路由实例和i18n实例
 const router = useRouter()
@@ -237,6 +249,11 @@ const goToLogin = () => {
   router.push('/login')
 }
 
+// 导航到注册页面的方法
+const goToRegister = () => {
+  router.push('/register')
+}
+
 // 导航到Dashboard页面的方法
 const goToDashboard = () => {
   router.push('/dashboard')
@@ -245,6 +262,32 @@ const goToDashboard = () => {
 // 导航到Dapp页面的方法
 const goToDapp = () => {
   window.open('https://dapp.verigold.ai/', '_blank')
+}
+
+// 登出功能
+const handleLogout = async () => {
+  try {
+    console.log('🚪 开始执行登出...')
+    
+    // 调用authService的logout方法
+    await authService.logout()
+    
+    // 更新登录状态
+    isLoggedIn.value = false
+    
+    console.log('✅ 登出成功')
+    
+    // 可以显示成功消息或重定向到首页
+    // 这里可以选择刷新页面或显示提示
+    window.location.reload()
+    
+  } catch (error) {
+    console.error('❌ 登出失败:', error)
+    
+    // 即使API调用失败，也要清理本地状态
+    isLoggedIn.value = false
+    window.location.reload()
+  }
 }
 
 // 处理语言容器进入事件
@@ -319,8 +362,9 @@ const selectLanguage = (language) => {
   }
 }
 
-// 页面加载时设置初始语言方向
+// 页面加载时设置初始语言方向和检查登录状态
 onMounted(() => {
+  // 设置语言方向
   const savedLocale = localStorage.getItem('locale') || 'en'
   if (savedLocale === 'ar') {
     document.documentElement.dir = 'rtl'
@@ -329,7 +373,16 @@ onMounted(() => {
     document.documentElement.dir = 'ltr'
     document.documentElement.lang = savedLocale
   }
+  
+  // 检查登录状态
+  checkLoginStatus()
 })
+
+// 检查登录状态
+const checkLoginStatus = () => {
+  isLoggedIn.value = authService.isLoggedIn()
+  console.log('🔍 检查登录状态:', isLoggedIn.value)
+}
 </script>
 
 <style scoped>
@@ -395,12 +448,24 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
-.btn-login, .btn-language {
+.btn-login, .btn-register, .btn-language, .btn-logout {
   background: #FFFFFF;
   color: #000000;
 }
 
-.btn-login:hover, .btn-language:hover {
+.btn-login:hover, .btn-register:hover, .btn-language:hover, .btn-logout:hover {
+  background: #000000;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* 登出按钮样式 - 与其他按钮保持一致 */
+.btn-logout {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.btn-logout:hover {
   background: #000000;
   color: #FFFFFF;
   transform: translateY(-2px);

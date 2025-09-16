@@ -80,11 +80,11 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">{{ $t('accountSettings.account.linkedWalletAddress') }}</label>
+                    <label class="form-label">{{ $t('accountSettings.account.boundWalletAddress') }}</label>
                   </div>
                   <div class="input-container">
                     <input type="text" class="form-input" v-model="userInfo.walletAddress"
-                      :placeholder="$t('accountSettings.account.walletPlaceholder')" readonly>
+                      :placeholder="userInfo.walletAddress ? '' : $t('accountSettings.account.noWalletBound')" readonly>
                   </div>
                 </div>
               </div>
@@ -1114,6 +1114,9 @@ const handleUserName = () => {
 const handleLogout = () => {
   // TopNavbar已经处理了登出逻辑，这里只需要处理UI更新
   console.log('🚪 处理登出后的UI更新...')
+  
+  // 清空钱包地址
+  userInfo.value.walletAddress = ''
   
   // 滚动到页面顶部并跳转到首页
   window.scrollTo(0, 0)

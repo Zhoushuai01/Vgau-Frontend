@@ -72,10 +72,10 @@
           </button>
         </div>
         
-        <!-- 未登录状态：显示登录/注册按钮 -->
+        <!-- 未登录状态：显示登录按钮 -->
         <div v-else class="login-section">
           <button class="login-button" @click="handleLoginRegister">
-            <span class="login-text">{{ $t('nav.loginRegister') }}</span>
+            <span class="login-text">{{ $t('nav.login') }}</span>
           </button>
         </div>
       </div>

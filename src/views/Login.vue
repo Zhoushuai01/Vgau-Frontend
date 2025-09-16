@@ -815,6 +815,7 @@ const handle2FAPartialSuccess = (result) => {
   opacity: 1;
   transform: translateY(0);
   max-height: 50px;
+  white-space: pre-line;
 }
 
 .hint-invalid {
