@@ -149,7 +149,7 @@ const emailNotRegistered = ref(false)
 
 // 验证规则
 const emailPattern = /.+@.+\..+/
-const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[\]{};:,.<>?/~`]).{8,}$/  // 至少8位，包含大小写字母、数字和特殊符号
 
 // 实时验证状态
 const emailValid = computed(() => {
@@ -159,7 +159,7 @@ const emailValid = computed(() => {
 
 const passwordValid = computed(() => {
   if (!password.value) return null
-  return password.value.length >= 6
+  return passwordPattern.test(password.value)
 })
 
 // 提示信息

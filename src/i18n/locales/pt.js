@@ -151,7 +151,7 @@ export default {
     passwordsNotConsistent: 'As duas senhas inseridas são inconsistentes',
     usernameFormatError: 'Nome de usuário deve ter 3-50 caracteres, apenas letras, números e sublinhados',
     emailFormatError: 'Por favor, digite um endereço de e-mail válido',
-    passwordLengthError: 'A senha deve ter pelo menos 6 caracteres',
+    passwordLengthError: 'A senha deve ter pelo menos 8 caracteres, incluindo maiúsculas, minúsculas, números e símbolos especiais (! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `)',
     usernameAlreadyTaken: 'Nome de usuário já está em uso',
     emailAlreadyTaken: 'E-mail já está em uso',
     pleaseEnterEmail: 'Por favor, digite o endereço de e-mail primeiro',

@@ -213,7 +213,7 @@ const emailNotRegistered = ref(false)
 
 // 验证规则
 const emailPattern = /.+@.+\..+/
-const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[\]{};:,.<>?/~`]).{8,}$/  // 至少8位，包含大小写字母、数字和特殊符号
 const codePattern = /^\d{6}$/
 
 // 实时验证状态
@@ -229,7 +229,7 @@ const verificationCodeValid = computed(() => {
 
 const passwordValid = computed(() => {
   if (!newPassword.value) return null
-  return newPassword.value.length >= 6
+  return passwordPattern.test(newPassword.value)
 })
 
 const confirmPasswordValid = computed(() => {
@@ -414,8 +414,8 @@ const handleDone = async () => {
     return
   }
   
-  if (newPassword.value.length < 6) {
-    errorMessage.value = t('auth.passwordTooShort')
+  if (!passwordPattern.test(newPassword.value)) {
+    errorMessage.value = t('auth.passwordLengthError')
     return
   }
   

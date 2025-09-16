@@ -222,7 +222,7 @@ const verificationCodeFocused = ref(false)
 
 // 校验规则（与后端一致）
 const usernamePattern = /^[a-zA-Z0-9_]{3,50}$/
-const passwordPattern = /^.{6,}$/  // 至少6位，无字符限制
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[\]{};:,.<>?/~`]).{8,}$/  // 至少8位，包含大小写字母、数字和特殊符号
 const emailPattern = /.+@.+\..+/
 const codePattern = /^\d{6}$/
 
@@ -230,7 +230,7 @@ const codePattern = /^\d{6}$/
 const canSubmit = computed(() => {
   return usernamePattern.test(username.value || '') &&
          emailPattern.test(email.value || '') &&
-         password.value.length >= 6 &&
+         passwordPattern.test(password.value || '') &&
          !!confirmPassword.value &&
          password.value === confirmPassword.value &&
          !usernameTaken.value &&
@@ -258,7 +258,7 @@ let emailCheckTimer = null
 
 const passwordValid = computed(() => {
   if (!password.value) return null
-  return password.value.length >= 6
+  return passwordPattern.test(password.value)
 })
 
 const confirmPasswordValid = computed(() => {

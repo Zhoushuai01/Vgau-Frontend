@@ -151,9 +151,11 @@ export default {
     passwordsNotConsistent: '兩次輸入的密碼不一致',
     usernameFormatError: '用戶名需為3-50位字母、數字或下劃線',
     emailFormatError: '請輸入有效的郵箱地址',
-    passwordLengthError: '密碼至少需要6位',
+    passwordLengthError: '密碼至少需要8位，包含大小寫字母、數字和特殊符號（! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `）',
     usernameAlreadyTaken: '用戶名已被占用',
     emailAlreadyTaken: '郵箱已被占用',
+
+     
     pleaseEnterEmail: '請先輸入郵箱地址',
     verificationCodeSent: '驗證碼已發送到您的郵箱',
     pleaseEnterVerificationCode: '請輸入驗證碼',
