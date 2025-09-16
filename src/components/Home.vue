@@ -738,7 +738,7 @@ const checkLoginStatus = () => {
   justify-content: space-between;
   align-items: center;
   gap: 4rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   padding: 2rem;
@@ -831,7 +831,7 @@ const checkLoginStatus = () => {
   justify-content: space-between;
   align-items: center;
   gap: 4rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   padding: 2rem;
