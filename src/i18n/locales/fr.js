@@ -155,7 +155,7 @@
     passwordsNotConsistent: 'Les deux mots de passe saisis sont incohérents',
     usernameFormatError: 'Le nom d\'utilisateur doit contenir 3-50 caractères, lettres, chiffres et tirets bas uniquement',
     emailFormatError: 'Veuillez saisir une adresse e-mail valide',
-    passwordLengthError: 'Le mot de passe doit contenir au moins 8 caractères, incluant majuscules, minuscules, chiffres et symboles spéciaux:\n! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `',
+    passwordLengthError: 'Le mot de passe doit contenir au moins 8 caractères, incluant majuscules, minuscules, chiffres et symboles spéciaux',
     usernameAlreadyTaken: 'Le nom d\'utilisateur est déjà pris',
     emailAlreadyTaken: 'L\'e-mail est déjà pris',
     pleaseEnterEmail: 'Veuillez d\'abord saisir l\'adresse e-mail',

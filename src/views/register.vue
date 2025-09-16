@@ -94,6 +94,14 @@
             >
               {{ passwordHintText }}
             </div>
+            <div 
+              v-show="passwordFocused" 
+              class="form-hint show" 
+              :class="{ 'hint-invalid': passwordValid === false }"
+              style="display: block !important; opacity: 1 !important; transform: none !important; max-height: none !important;"
+            >
+              ! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `
+            </div>
           </div>
           
           <!-- Re-enter password输入框 -->
@@ -938,6 +946,7 @@ const goToHome = () => {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
 
 /* 响应式设计 */
 @media (max-width: 768px) {

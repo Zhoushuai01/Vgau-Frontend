@@ -153,7 +153,7 @@ export default {
     passwordsNotConsistent: 'The two passwords entered are inconsistent',
     usernameFormatError: 'Username must be 3-50 characters, letters, numbers, or underscores only',
     emailFormatError: 'Please enter a valid email address',
-      passwordLengthError: 'Password must be at least 8 characters, including uppercase, lowercase, numbers, and special symbols:\n! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `',
+      passwordLengthError: 'Password must be at least 8 characters, including uppercase, lowercase, numbers, and special symbols',
     usernameAlreadyTaken: 'Username is already taken',
     emailAlreadyTaken: 'Email is already taken',
     pleaseEnterEmail: 'Please enter email address first',

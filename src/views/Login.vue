@@ -82,6 +82,14 @@
         >
           {{ passwordHintText }}
         </div>
+        <div 
+          v-show="passwordFocused" 
+          class="form-hint show" 
+          :class="{ 'hint-invalid': passwordValid === false }"
+          style="display: block !important; opacity: 1 !important; transform: none !important; max-height: none !important;"
+        >
+          ! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `
+        </div>
         <a href="#" @click.prevent="goToForgotPassword" class="forgot-password">{{ $t('auth.passwordForgotten') }}</a>
       </div>
     </div>
@@ -1095,6 +1103,7 @@ const handle2FAPartialSuccess = (result) => {
   transform: translateX(-50%);
   z-index: 5;
 }
+
 
 
 

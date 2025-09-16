@@ -127,6 +127,14 @@
           >
             {{ passwordHintText }}
           </div>
+          <div 
+            v-show="passwordFocused" 
+            class="form-hint show" 
+            :class="{ 'hint-invalid': passwordValid === false }"
+            style="display: block !important; opacity: 1 !important; transform: none !important; max-height: none !important;"
+          >
+            ! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / < > ~ `
+          </div>
         </div>
         
         <!-- Re-enter password输入框 -->
@@ -1142,6 +1150,7 @@ onMounted(() => {
   transform: translateX(-50%);
   z-index: 100;
 }
+
 
 /* 响应式设计 */
 @media (max-width: 768px) {

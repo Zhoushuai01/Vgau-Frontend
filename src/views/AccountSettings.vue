@@ -946,25 +946,25 @@ const validatePasswordForm = () => {
 
   // 验证当前密码
   if (!passwordForm.value.oldPassword.trim()) {
-    passwordErrors.value.oldPassword = 'Current password is required'
+    passwordErrors.value.oldPassword = t('accountSettings.password.currentPasswordRequired')
     isValid = false
   }
 
   // 验证新密码
   if (!passwordForm.value.newPassword.trim()) {
-    passwordErrors.value.newPassword = 'New password is required'
+    passwordErrors.value.newPassword = t('accountSettings.password.newPasswordRequired')
     isValid = false
-  } else if (passwordForm.value.newPassword.length < 6) {
-    passwordErrors.value.newPassword = 'New password must be at least 6 characters'
+  } else if (passwordForm.value.newPassword.length < 8) {
+    passwordErrors.value.newPassword = t('auth.passwordLengthError')
     isValid = false
   }
 
   // 验证确认密码
   if (!passwordForm.value.confirmPassword.trim()) {
-    passwordErrors.value.confirmPassword = 'Please confirm your new password'
+    passwordErrors.value.confirmPassword = t('accountSettings.password.confirmPasswordRequired')
     isValid = false
   } else if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
-    passwordErrors.value.confirmPassword = 'Passwords do not match'
+    passwordErrors.value.confirmPassword = t('accountSettings.password.passwordsDoNotMatch')
     isValid = false
   }
 
@@ -2327,6 +2327,7 @@ onUnmounted(() => {
   margin-left: 4px;
   animation: fadeIn 0.3s ease;
 }
+
 
 /* 成功消息样式 */
 .success-message {
