@@ -303,11 +303,13 @@
     },
     account: {
       name: 'Nom',
+      nickname: 'Surnom d\'utilisateur',
       email: 'E-mail',
       boundWalletAddress: 'Adresse du portefeuille lié',
       referrer: 'Inviteur',
       kycVerification: 'Vérification KYC',
       namePlaceholder: 'Nom d\'utilisateur',
+      nicknamePlaceholder: 'Entrez le surnom d\'utilisateur',
       emailPlaceholder: 'email@example.com',
       walletPlaceholder: '0x...',
       noWalletBound: 'Aucun portefeuille lié',

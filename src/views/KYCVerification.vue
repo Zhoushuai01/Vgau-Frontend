@@ -1735,12 +1735,7 @@ const loadUserName = () => {
   }
 }
 
-// 监听用户名更新事件
-const handleUserNameUpdate = (event) => {
-  if (event.detail && event.detail.userName) {
-    userName.value = event.detail.userName
-  }
-}
+// 用户名现在只从API获取，不需要通过事件更新
 
 // 组件挂载时
 onMounted(() => {
@@ -1751,8 +1746,7 @@ onMounted(() => {
   document.documentElement.dir = savedLocale === 'ar' ? 'rtl' : 'ltr'
   loadUserName()
 
-  // 监听用户名更新事件
-  window.addEventListener('userNameUpdated', handleUserNameUpdate)
+  // 用户名现在只从API获取，不需要通过事件更新
 
   // 监听点击外部关闭国籍下拉框
   document.addEventListener('click', handleClickOutside)
@@ -1760,7 +1754,6 @@ onMounted(() => {
 
 // 组件卸载时
 onUnmounted(() => {
-  window.removeEventListener('userNameUpdated', handleUserNameUpdate)
   document.removeEventListener('click', handleClickOutside)
 })
 

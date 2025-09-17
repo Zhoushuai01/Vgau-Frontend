@@ -305,11 +305,13 @@ export default {
     },
     account: {
       name: '姓名',
+      nickname: '用戶暱稱',
       email: '電子郵件',
       boundWalletAddress: '已綁定的錢包地址',
       referrer: '邀請人',
       kycVerification: 'KYC 驗證',
       namePlaceholder: '使用者名稱',
+      nicknamePlaceholder: '輸入用戶暱稱',
       emailPlaceholder: 'email@example.com',
       walletPlaceholder: '0x...',
       noWalletBound: '未綁定錢包',

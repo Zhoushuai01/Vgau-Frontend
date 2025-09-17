@@ -303,11 +303,13 @@ export default {
     },
     account: {
       name: 'Nome',
+      nickname: 'Apelido do usuário',
       email: 'E-mail',
       boundWalletAddress: 'Endereço da Carteira Vinculada',
       referrer: 'Convidante',
       kycVerification: 'Verificação KYC',
       namePlaceholder: 'Nome de usuário',
+      nicknamePlaceholder: 'Digite o apelido do usuário',
       emailPlaceholder: 'email@example.com',
       walletPlaceholder: '0x...',
       noWalletBound: 'Nenhuma carteira vinculada',

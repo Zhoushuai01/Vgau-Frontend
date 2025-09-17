@@ -303,11 +303,13 @@ export default {
     },
     account: {
       name: 'الاسم',
+      nickname: 'اسم المستخدم المستعار',
       email: 'البريد الإلكتروني',
       boundWalletAddress: 'عنوان المحفظة المربوطة',
       referrer: 'المُدعِي',
       kycVerification: 'التحقق من الهوية',
       namePlaceholder: 'اسم المستخدم',
+      nicknamePlaceholder: 'أدخل اسم المستخدم المستعار',
       emailPlaceholder: 'email@example.com',
       walletPlaceholder: '0x...',
       noWalletBound: 'لا توجد محفظة مربوطة',

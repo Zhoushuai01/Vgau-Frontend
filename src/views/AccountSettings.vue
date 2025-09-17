@@ -36,11 +36,11 @@
               <div class="form-row">
                 <div class="form-group">
                   <div class="label-container">
-                    <label class="form-label">{{ $t('accountSettings.account.name') }}</label>
+                    <label class="form-label">{{ $t('accountSettings.account.nickname') }}</label>
                   </div>
                   <div class="input-container name-input-container">
                     <input type="text" class="form-input" v-model="userInfo.username"
-                      :placeholder="userInfo.username ? '' : $t('accountSettings.account.namePlaceholder')"
+                      :placeholder="userInfo.username ? '' : $t('accountSettings.account.nicknamePlaceholder')"
                       :readonly="!isEditingName" ref="nameInput" @click="startNameEdit($event)" @keydown="handleKeyDown"
                       maxlength="12">
                     <div class="action-container" @click.stop>
@@ -507,12 +507,12 @@ const totpErrors = ref({
 const loadUserData = async () => {
   // 本地回退数据
   const savedEmailFallback = localStorage.getItem('userEmail') || 'email@example.com'
-  const savedUserNameFallback = localStorage.getItem('userName') || ''
+  const savedNicknameFallback = localStorage.getItem('userNickname') || ''
   const savedReferrerFallback = localStorage.getItem('userReferrer') || ''
 
   // 先渲染本地占位，避免空白
   userInfo.value = {
-    username: savedUserNameFallback,
+    username: savedNicknameFallback, // 显示昵称而不是用户名
     email: savedEmailFallback,
     walletAddress: '',
     referrer: savedReferrerFallback
@@ -525,27 +525,36 @@ const loadUserData = async () => {
   try {
     const { default: authService } = await import('../services/authService.js')
     const currentUser = await authService.getCurrentUser()
-    if (currentUser && currentUser.success && currentUser.data) {
-      const data = currentUser.data
+    console.log('🔍 获取到的用户数据:', currentUser)
+    console.log('🔍 用户数据中的nickname:', currentUser?.nickname)
+    console.log('🔍 用户数据中的username:', currentUser?.username)
+    
+    if (currentUser && currentUser.nickname) {
+      const data = currentUser
       const backendEmail = data.email || savedEmailFallback
-      const backendUsername = data.username || data.nickname || savedUserNameFallback
+      // 使用nickname作为显示名称，如果nickname不存在则使用username
+      const backendNickname = data.nickname || data.username || savedNicknameFallback
 
-      userInfo.value.username = backendUsername
+      console.log('📝 设置昵称:', backendNickname)
+      console.log('📝 当前userInfo.value.username:', userInfo.value.username)
+      userInfo.value.username = backendNickname // 显示昵称
       userInfo.value.email = backendEmail
+      console.log('📝 设置后userInfo.value.username:', userInfo.value.username)
 
-      // 同步到本地，仅存 userInfo（不单独缓存 userName）
+      // 同步到本地，保存昵称信息
       authService.saveUserInfo({
         id: data.id,
-        username: backendUsername,
+        username: data.username, // 保存原始用户名
         email: backendEmail,
-        nickname: data.nickname || backendUsername,
+        nickname: backendNickname, // 保存昵称
         authorities: data.authorities || []
       })
 
-      // 通知导航栏用户名更新（不写入localStorage.userName）
-      try {
-        window.dispatchEvent(new CustomEvent('userNameUpdated', { detail: { userName: backendUsername } }))
-      } catch (e) { }
+      // 保存昵称到本地存储
+      localStorage.setItem('userNickname', backendNickname)
+      console.log('✅ 昵称已保存到本地存储:', backendNickname)
+    } else {
+      console.log('⚠️ 未获取到昵称数据，使用默认值')
     }
   } catch (e) {
     // 静默回退到本地数据
@@ -1131,7 +1140,7 @@ const startNameEdit = (event) => {
   }
 
   if (!isEditingName.value) {
-    // 保存原始值，以便取消时恢复
+    // 保存原始昵称值，以便取消时恢复
     originalUsername = userInfo.value.username
     isEditingName.value = true
 
@@ -1149,40 +1158,160 @@ const startNameEdit = (event) => {
 }
 
 // 保存名称编辑
-const saveNameEdit = (event) => {
+const saveNameEdit = async (event) => {
   // 防止事件冒泡，避免触发handleClickOutside
   if (event) {
     event.stopPropagation()
   }
 
-  isEditingName.value = false
-
-  // 标记昵称已保存
-  hasNameBeenSaved.value = true
-
-  // 保存用户名到localStorage
-  // 不再缓存 userName 到 localStorage，改为实时从后端获取
-
-  // 触发自定义事件，通知其他组件用户名已更新
-  window.dispatchEvent(new CustomEvent('userNameUpdated', {
-    detail: { userName: userInfo.value.username }
-  }))
-
-  // 显示保存成功消息
-  showSavedMessage.value = true
-
-  // 清除之前的定时器（如果存在）
-  if (savedMessageTimeout) {
-    clearTimeout(savedMessageTimeout)
+  // 验证昵称
+  if (!userInfo.value.username.trim()) {
+    alert('请输入昵称')
+    return
   }
 
-  // 1.5秒后隐藏成功消息
-  savedMessageTimeout = setTimeout(() => {
-    showSavedMessage.value = false
-  }, 1500)
+  if (userInfo.value.username.length > 12) {
+    alert('昵称不能超过12个字符')
+    return
+  }
 
-  // 这里可以添加保存到服务器的逻辑
-  console.log('名称已保存:', userInfo.value.username)
+  isEditingName.value = false
+
+  try {
+    // 调用API保存昵称
+    const { default: ApiClient } = await import('../utils/ApiClient')
+    
+    const requestData = {
+      nickname: userInfo.value.username.trim()
+    }
+    
+    console.log('📤 发送昵称修改请求:', requestData)
+    console.log('📤 请求URL: PUT /api/user/info')
+    console.log('📤 请求头信息:', {
+      'Content-Type': 'application/json',
+      'Authorization': localStorage.getItem('authToken') ? 'Bearer ' + localStorage.getItem('authToken') : 'No token'
+    })
+    
+    const response = await ApiClient.put('/api/user/info', requestData)
+    
+    console.log('📥 收到昵称修改响应:', response)
+    console.log('📥 响应状态码:', response.status)
+    console.log('📥 响应数据:', response.data)
+    console.log('📥 完整响应对象:', JSON.stringify(response, null, 2))
+    
+    // 检查响应是否真的表示成功
+    console.log('🔍 响应成功检查:', {
+      hasData: !!response.data,
+      hasSuccess: response.data && response.data.success,
+      hasCode: response.data && response.data.code,
+      codeValue: response.data && response.data.code,
+      statusCode: response.status
+    })
+
+    // 检查响应是否成功
+    if (response.data && response.data.success) {
+      // 保存成功
+      console.log('✅ 昵称保存成功:', userInfo.value.username)
+      
+      // 标记昵称已保存
+      hasNameBeenSaved.value = true
+
+      // 保存到本地存储
+      localStorage.setItem('userNickname', userInfo.value.username)
+
+      // 重新获取用户数据以确保数据同步
+      try {
+        console.log('🔄 重新获取用户数据以确保同步...')
+        await loadUserData()
+        console.log('✅ 用户数据重新加载完成')
+      } catch (error) {
+        console.error('❌ 重新加载用户数据失败:', error)
+      }
+
+      // 显示保存成功消息
+      showSavedMessage.value = true
+
+      // 清除之前的定时器（如果存在）
+      if (savedMessageTimeout) {
+        clearTimeout(savedMessageTimeout)
+      }
+
+      // 1.5秒后隐藏成功消息
+      savedMessageTimeout = setTimeout(() => {
+        showSavedMessage.value = false
+      }, 1500)
+    } else if (response.data && response.data.code === 0) {
+      // 如果响应格式是 { code: 0, data: {...} } 格式
+      console.log('✅ 昵称保存成功 (code=0):', userInfo.value.username)
+      
+      // 标记昵称已保存
+      hasNameBeenSaved.value = true
+
+      // 保存到本地存储
+      localStorage.setItem('userNickname', userInfo.value.username)
+
+      // 重新获取用户数据以确保数据同步
+      try {
+        console.log('🔄 重新获取用户数据以确保同步...')
+        await loadUserData()
+        console.log('✅ 用户数据重新加载完成')
+      } catch (error) {
+        console.error('❌ 重新加载用户数据失败:', error)
+      }
+
+      // 显示保存成功消息
+      showSavedMessage.value = true
+
+      // 清除之前的定时器（如果存在）
+      if (savedMessageTimeout) {
+        clearTimeout(savedMessageTimeout)
+      }
+
+      // 1.5秒后隐藏成功消息
+      savedMessageTimeout = setTimeout(() => {
+        showSavedMessage.value = false
+      }, 1500)
+    } else {
+      // 处理业务逻辑错误
+      const errorMessage = response.data?.message || response.message || '保存昵称失败'
+      console.error('❌ 保存昵称失败:', errorMessage)
+      alert(errorMessage)
+      
+      // 恢复原始昵称
+      userInfo.value.username = originalUsername
+    }
+  } catch (error) {
+    console.error('❌ 保存昵称失败:', error)
+    
+    // 处理不同类型的错误
+    if (error.response) {
+      const { status, data } = error.response
+      
+      switch (status) {
+        case 400:
+          alert(data?.message || '昵称格式错误')
+          break
+        case 401:
+          alert('您没有权限修改昵称')
+          break
+        case 409:
+          alert('昵称已被使用，请选择其他昵称')
+          break
+        case 500:
+          alert('服务器错误，请稍后重试')
+          break
+        default:
+          alert(data?.message || '保存昵称失败')
+      }
+    } else if (error.request) {
+      alert('网络错误，请检查连接后重试')
+    } else {
+      alert('保存昵称时发生未知错误')
+    }
+    
+    // 恢复原始昵称
+    userInfo.value.username = originalUsername
+  }
 }
 
 // 取消名称编辑（如果需要）

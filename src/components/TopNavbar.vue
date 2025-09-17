@@ -186,19 +186,36 @@ const walletDisplayText = computed(() => {
   return `${$t('nav.wallet')}: ${address.substring(0, 5)}...`
 })
 
-// 加载用户名
-const loadUserName = () => {
+// 加载用户名 - 从API获取，不可更改
+const loadUserName = async () => {
   try {
-    const raw = localStorage.getItem('userInfo')
-    if (raw) {
-      const info = JSON.parse(raw)
-      const name = info?.username || info?.nickname || ''
-      if (name && String(name).trim()) {
-        userName.value = name
-      }
+    console.log('🔍 开始加载用户名，当前登录状态:', isLoggedIn.value)
+    
+    // 检查是否已登录
+    if (!isLoggedIn.value) {
+      console.log('❌ 用户未登录，设置默认用户名')
+      userName.value = 'User name'
+      return
     }
-  } catch (e) {
-    // 忽略解析异常
+    
+    console.log('📡 调用API获取用户信息...')
+    // 从API获取用户信息
+    const userInfo = await authService.getCurrentUser()
+    console.log('📥 API返回的用户信息:', userInfo)
+    console.log('🔍 用户信息类型:', typeof userInfo)
+    console.log('🔍 用户信息键:', userInfo ? Object.keys(userInfo) : 'null')
+    
+    if (userInfo && userInfo.username) {
+      userName.value = userInfo.username
+      console.log('✅ 从API获取用户名:', userInfo.username)
+    } else {
+      userName.value = 'User name'
+      console.log('⚠️ API未返回用户名，使用默认值')
+      console.log('🔍 用户信息详情:', JSON.stringify(userInfo, null, 2))
+    }
+  } catch (error) {
+    console.error('❌ 获取用户名失败:', error)
+    userName.value = 'User name'
   }
 }
 
@@ -381,13 +398,7 @@ const handleWalletDisconnected = () => {
   }, 0)
 }
 
-// 监听用户名更新事件
-const handleUserNameUpdate = (event) => {
-  const newUserName = event.detail.userName
-  if (newUserName && newUserName.trim()) {
-    userName.value = newUserName
-  }
-}
+// 用户名不再通过事件更新，只从API获取
 
 
 
@@ -624,10 +635,14 @@ const handleUserLoggedOut = () => {
 }
 
 // 处理用户登录事件
-const handleUserLoggedIn = () => {
+const handleUserLoggedIn = async () => {
   console.log('🔐 用户已登录，更新登录状态')
   checkLoginStatus()
-  loadUserName()
+  
+  // 等待一个tick确保登录状态更新完成
+  await nextTick()
+  
+  await loadUserName()
 }
 
 // 处理页面可见性变化
@@ -640,12 +655,15 @@ const handleVisibilityChange = () => {
 
 
 
-onMounted(() => {
-  // 加载用户名
-  loadUserName()
-  
+onMounted(async () => {
   // 检查登录状态
   checkLoginStatus()
+  
+  // 等待一个tick确保登录状态更新完成
+  await nextTick()
+  
+  // 加载用户名（需要先检查登录状态）
+  await loadUserName()
   
   // 加载钱包状态
   loadWalletState()
@@ -656,15 +674,11 @@ onMounted(() => {
   }, 5000)
   
   // 先移除可能存在的旧监听器，避免重复注册
-  window.removeEventListener('userNameUpdated', handleUserNameUpdate)
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('userLoggedOut', handleUserLoggedOut)
   window.removeEventListener('userLoggedIn', handleUserLoggedIn)
-  
-  // 监听用户名更新事件
-  window.addEventListener('userNameUpdated', handleUserNameUpdate)
   
   // 监听钱包连接事件
   window.addEventListener('walletConnected', handleWalletConnected)
@@ -699,7 +713,6 @@ onUnmounted(() => {
   }
   
   // 清理事件监听器
-  window.removeEventListener('userNameUpdated', handleUserNameUpdate)
   window.removeEventListener('walletConnected', handleWalletConnected)
   window.removeEventListener('walletDisconnected', handleWalletDisconnected)
   window.removeEventListener('keydown', handleKeydown)

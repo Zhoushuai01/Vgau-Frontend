@@ -181,7 +181,8 @@ class AuthService {
             const responseData = response.getData();
             console.log('📊 解析后的用户信息:', responseData);
             
-            return responseData;
+            // 返回data字段中的用户信息，而不是整个responseData
+            return responseData.data || responseData;
             
         } catch (error) {
             console.error('❌ 获取用户信息失败:', error);

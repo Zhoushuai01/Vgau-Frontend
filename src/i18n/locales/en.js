@@ -301,11 +301,13 @@ export default {
     },
     account: {
       name: 'Name',
+      nickname: 'User Nickname',
       email: 'Email',
       boundWalletAddress: 'Bound Wallet Address',
       referrer: 'Inviter',
       kycVerification: 'KYC Verification',
       namePlaceholder: 'Username',
+      nicknamePlaceholder: 'Enter user nickname',
       emailPlaceholder: 'email@example.com',
       walletPlaceholder: '0x...',
       noWalletBound: 'No wallet bound',
