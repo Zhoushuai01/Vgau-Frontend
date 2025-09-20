@@ -182,7 +182,7 @@ export default {
     platformMarketPrice: 'سعر السوق للمنصة',
     currentGoldRate: 'معدل الذهب الحالي',
     contractVgauBalance: 'رصيد عقد VGAU',
-    remainingQuantity: 'الكمية المتبقية',
+    goldInventory: 'مخزون الذهب',
     applyToWithdrawGold: 'التقدم لسحب الذهب',
     enterVgtTransactionAmount: 'أدخل مبلغ معاملة VGT',
     enterVgtAmountToWithdraw: 'أدخل مبلغ VGT للسحب',

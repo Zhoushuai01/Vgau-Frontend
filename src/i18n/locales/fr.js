@@ -182,7 +182,7 @@
     platformMarketPrice: 'Prix du marché de la plateforme',
     currentGoldRate: 'Taux d\'or actuel',
     contractVgauBalance: 'Solde VGAU du contrat',
-    remainingQuantity: 'Quantité restante',
+    goldInventory: 'Inventaire d\'Or',
     applyToWithdrawGold: 'Demander le retrait d\'or',
     enterVgtTransactionAmount: 'Entrez le montant de la transaction VGT',
     enterVgtAmountToWithdraw: 'Entrez le montant VGT à retirer',

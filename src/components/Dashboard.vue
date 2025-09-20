@@ -183,7 +183,7 @@
           <div class="card-background"></div>
           <div class="card-content">
             <div class="card-header">
-              <span class="card-title">{{ $t('dashboard.remainingQuantity') }}</span>
+              <span class="card-title">{{ $t('dashboard.goldInventory') }}</span>
             </div>
             <div class="card-value">
               <span class="value-number">11</span>

@@ -180,7 +180,7 @@ export default {
     platformMarketPrice: 'Platform Market Price',
     currentGoldRate: 'Current Gold Rate',
     contractVgauBalance: 'Contract VGAU Balance',
-    remainingQuantity: 'Remaining Quantity',
+    goldInventory: 'Gold Inventory',
     applyToWithdrawGold: 'Apply to Withdraw Gold',
     enterVgtTransactionAmount: 'Enter VGT transaction amount',
     enterVgtAmountToWithdraw: 'Enter VGT amount to withdraw',

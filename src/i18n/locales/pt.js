@@ -182,7 +182,7 @@ export default {
     platformMarketPrice: 'Preço de mercado da plataforma',
     currentGoldRate: 'Taxa de ouro atual',
     contractVgauBalance: 'Saldo VGAU do contrato',
-    remainingQuantity: 'Quantidade restante',
+    goldInventory: 'Inventário de Ouro',
     applyToWithdrawGold: 'Solicitar retirada de ouro',
     enterVgtTransactionAmount: 'Digite o valor da transação VGT',
     enterVgtAmountToWithdraw: 'Digite o valor VGT para retirar',

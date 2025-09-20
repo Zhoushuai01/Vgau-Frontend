@@ -184,7 +184,7 @@ export default {
     platformMarketPrice: '平台市場價格',
     currentGoldRate: '當前黃金匯率',
     contractVgauBalance: '合約VGAU餘額',
-    remainingQuantity: '剩餘數量',
+    goldInventory: '黃金庫存',
     applyToWithdrawGold: '申請提取黃金',
     enterVgtTransactionAmount: '輸入VGT交易數量',
     enterVgtAmountToWithdraw: '輸入要提取的VGT數量',
