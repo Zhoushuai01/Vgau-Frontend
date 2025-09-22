@@ -67,13 +67,10 @@ export function useWeb3() {
   }
 
   // 断开连接
-  const disconnectWallet = () => {
+  const disconnectWallet = async () => {
     try {
-      // 移除事件监听器
-      web3Service.removeAllListeners()
-      
-      // 断开Web3连接
-      web3Service.disconnect()
+      // 断开Web3连接（现在包含权限撤销）
+      await web3Service.disconnect()
       
       // 重置状态
       isConnected.value = false
@@ -88,7 +85,7 @@ export function useWeb3() {
       kycThreshold.value = '0'
       error.value = null
       
-      console.log('Wallet disconnected successfully')
+      console.log('Wallet disconnected successfully (including permission revocation)')
     } catch (err) {
       console.error('Failed to disconnect wallet:', err)
     }

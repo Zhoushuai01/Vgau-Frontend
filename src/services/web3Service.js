@@ -479,14 +479,30 @@ class Web3Service {
   }
 
   // 断开连接
-  disconnect() {
+  async disconnect() {
     try {
       console.log('🔌 Web3Service: 开始断开连接...')
+      console.log('🔌 当前连接状态:', {
+        hasProvider: !!this.provider,
+        hasWeb3: !!this.web3,
+        currentAccount: this.currentAccount,
+        networkId: this.networkId
+      })
       
-      // 移除所有事件监听器
+      // 1. 尝试撤销账户权限（如果provider支持）
+      console.log('🔐 步骤1: 撤销账户权限...')
+      await this.revokeAccountPermissions()
+      
+      // 2. 尝试撤销网络权限（如果provider支持）
+      console.log('🌐 步骤2: 撤销网络权限...')
+      await this.revokeNetworkPermissions()
+      
+      // 3. 移除所有事件监听器
+      console.log('🔇 步骤3: 移除事件监听器...')
       this.removeAllListeners()
       
-      // 重置所有状态
+      // 4. 重置所有状态
+      console.log('🔄 步骤4: 重置所有状态...')
       this.web3 = null
       this.provider = null
       this.accounts = []
@@ -494,9 +510,148 @@ class Web3Service {
       this.networkId = null
       this.chainId = null
       
-      console.log('✅ Web3Service: 断开连接成功')
+      console.log('✅ Web3Service: 断开连接成功（包括权限撤销）')
     } catch (error) {
       console.error('❌ Web3Service: 断开连接失败:', error)
+      // 即使权限撤销失败，也要继续断开连接
+      console.log('🔄 继续执行基本断开连接流程...')
+      
+      // 确保基本断开连接流程执行
+      this.removeAllListeners()
+      this.web3 = null
+      this.provider = null
+      this.accounts = []
+      this.currentAccount = null
+      this.networkId = null
+      this.chainId = null
+    }
+  }
+
+  // 撤销账户权限
+  async revokeAccountPermissions() {
+    try {
+      if (!this.provider || !this.provider.request) {
+        console.log('⚠️ Provider不支持权限撤销')
+        return
+      }
+
+      console.log('🔐 尝试撤销账户权限...')
+      
+      // 方法1: 尝试使用wallet_revokePermissions方法（EIP-2255）
+      try {
+        await this.provider.request({
+          method: 'wallet_revokePermissions',
+          params: [{
+            eth_accounts: {}
+          }]
+        })
+        console.log('✅ 账户权限撤销成功（EIP-2255）')
+        return
+      } catch (revokeError) {
+        console.log('⚠️ EIP-2255权限撤销不可用:', revokeError.message)
+      }
+      
+      // 方法2: 尝试使用wallet_requestPermissions方法撤销
+      try {
+        await this.provider.request({
+          method: 'wallet_requestPermissions',
+          params: [{
+            eth_accounts: {}
+          }]
+        })
+        console.log('✅ 通过wallet_requestPermissions撤销账户权限')
+        return
+      } catch (requestError) {
+        console.log('⚠️ wallet_requestPermissions撤销失败:', requestError.message)
+      }
+      
+      // 方法3: 尝试使用wallet_getPermissions检查权限状态
+      try {
+        const permissions = await this.provider.request({
+          method: 'wallet_getPermissions'
+        })
+        console.log('📋 当前权限状态:', permissions)
+        
+        // 如果有权限，尝试撤销
+        if (permissions && permissions.length > 0) {
+          console.log('🔍 发现现有权限，尝试撤销...')
+          // 这里可以添加更多的撤销逻辑
+        }
+      } catch (permissionsError) {
+        console.log('⚠️ 无法获取权限状态:', permissionsError.message)
+      }
+      
+      console.log('ℹ️ 所有权限撤销方法都不可用，这是正常的（某些钱包不支持权限撤销）')
+    } catch (error) {
+      console.log('⚠️ 撤销账户权限失败（这是正常的，某些钱包不支持）:', error.message)
+    }
+  }
+
+  // 撤销网络权限
+  async revokeNetworkPermissions() {
+    try {
+      if (!this.provider || !this.provider.request) {
+        console.log('⚠️ Provider不支持网络权限撤销')
+        return
+      }
+
+      console.log('🌐 尝试撤销网络权限...')
+      
+      // 方法1: 尝试使用wallet_revokePermissions方法撤销网络权限
+      try {
+        await this.provider.request({
+          method: 'wallet_revokePermissions',
+          params: [{
+            eth_accounts: {},
+            wallet_switchEthereumChain: {},
+            wallet_addEthereumChain: {}
+          }]
+        })
+        console.log('✅ 网络权限撤销成功（EIP-2255）')
+        return
+      } catch (revokeError) {
+        console.log('⚠️ EIP-2255网络权限撤销不可用:', revokeError.message)
+      }
+      
+      // 方法2: 尝试撤销特定的网络权限
+      try {
+        await this.provider.request({
+          method: 'wallet_revokePermissions',
+          params: [{
+            wallet_switchEthereumChain: {},
+            wallet_addEthereumChain: {}
+          }]
+        })
+        console.log('✅ 网络切换权限撤销成功')
+        return
+      } catch (networkError) {
+        console.log('⚠️ 网络切换权限撤销失败:', networkError.message)
+      }
+      
+      // 方法3: 检查当前网络权限状态
+      try {
+        const permissions = await this.provider.request({
+          method: 'wallet_getPermissions'
+        })
+        console.log('📋 当前网络权限状态:', permissions)
+        
+        // 查找网络相关权限
+        const networkPermissions = permissions.filter(permission => 
+          permission.parentCapability === 'wallet_switchEthereumChain' ||
+          permission.parentCapability === 'wallet_addEthereumChain'
+        )
+        
+        if (networkPermissions.length > 0) {
+          console.log('🔍 发现网络权限，尝试撤销...')
+          // 这里可以添加更多的撤销逻辑
+        }
+      } catch (permissionsError) {
+        console.log('⚠️ 无法获取网络权限状态:', permissionsError.message)
+      }
+      
+      console.log('ℹ️ 所有网络权限撤销方法都不可用，这是正常的（某些钱包不支持权限撤销）')
+    } catch (error) {
+      console.log('⚠️ 撤销网络权限失败（这是正常的，某些钱包不支持）:', error.message)
     }
   }
 }

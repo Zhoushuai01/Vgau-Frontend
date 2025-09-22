@@ -629,6 +629,13 @@ const handleWalletDisconnected = () => {
     kycThreshold: '0.00',
     userTotalExchangeUsdtAmount: '0.00'
   })
+  
+  // 清空兑换相关数据
+  vgauAmount.value = ''
+  exchangeError.value = ''
+  exchangeRate.value = '0.00'
+  
+  console.log('✅ 钱包断开连接处理完成，所有数据已清空')
 }
 
 // 定期刷新数据

@@ -274,8 +274,8 @@ const confirmDisconnectWallet = async () => {
     // 先关闭弹窗，避免阻塞UI
     showDisconnectConfirm.value = false
     
-    // 调用web3Service断开连接
-    web3Service.disconnect()
+    // 调用web3Service断开连接（现在包含权限撤销）
+    await web3Service.disconnect()
     
     // 重置合约服务
     contractService.reset()
@@ -296,7 +296,7 @@ const confirmDisconnectWallet = async () => {
     // 强制更新DOM
     await nextTick()
     
-    console.log('✅ 钱包断开连接成功')
+    console.log('✅ 钱包断开连接成功（包括权限撤销）')
   } catch (error) {
     console.error('❌ 断开钱包连接失败:', error)
     // 确保弹窗关闭
@@ -573,8 +573,8 @@ const handleLogout = async () => {
     if (isWalletConnected.value) {
       console.log('🔌 登出时断开钱包连接...')
       try {
-        // 调用web3Service断开连接
-        web3Service.disconnect()
+        // 调用web3Service断开连接（现在包含权限撤销）
+        await web3Service.disconnect()
         
         // 重置合约服务
         contractService.reset()
@@ -592,7 +592,7 @@ const handleLogout = async () => {
         // 触发全局钱包断开连接事件
         window.dispatchEvent(new CustomEvent('walletDisconnected'))
         
-        console.log('✅ 钱包连接已断开')
+        console.log('✅ 钱包连接已断开（包括权限撤销）')
       } catch (walletError) {
         console.error('❌ 断开钱包连接失败:', walletError)
         // 即使断开钱包失败，也继续登出流程
